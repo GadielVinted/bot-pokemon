@@ -1,0 +1,19 @@
+{
+  "seuil_bonne_affaire": 0.60,
+  "cote_minimum": 5,
+  "prix_avec_frais_protection": true,
+  "type_cote": "prudent",
+  "langue_par_defaut": "fr",
+  "ignorer_gradees": true,
+  "envoyer_probables_faux": false,
+  "lire_descriptions": false,
+  "coef_etat": { "NM": 1.0, "EX": 0.85, "GD": 0.70, "LP": 0.60, "PL": 0.45, "PO": 0.25 },
+  "coef_langue": { "fr": 1.0, "en": 1.0 },
+  "recherches": [
+    {
+      "nom": "Cartes Pokémon",
+      "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=3"
+    }
+  ],
+  "cotes_manuelles": []
+}
