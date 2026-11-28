@@ -36,7 +36,12 @@ if os.path.exists("chasse_prec.json") and os.path.getsize("chasse_prec.json") > 
     anc = json.load(open("chasse_prec.json"))
 anc.update(cands)
 # profils vendeurs + photos des nouvelles candidates (max 40 par passage)
-nouv = [k for k in cands if not os.path.exists(f"chasse_prec_photos/{k}")][:40]
+def priorite(k):
+    c = anc[k]; t = (c["titre"] or "").lower()
+    soc = 0 if any(x in t for x in ("psa", "cgc", "bgs")) else 1
+    return (0 if c["langue"] in ("fr", "ja") else 1, soc, -max(c["notes"]), c["total"] or 999)
+nouv = sorted([k for k in anc if not os.path.exists(f"chasse_prec_photos/{k}") and anc[k]["langue"] in ("fr", "ja")],
+              key=priorite)[:45]
 for k in nouv:
     c = anc[k]
     if c.get("vendeur"):
