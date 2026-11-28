@@ -1,21 +1,24 @@
 {
-  "seuil_bonne_affaire": 0.70,
-  "cote_minimum": 5,
+  "seuil_bonne_affaire": 0.75,
+  "cote_minimum": 3,
   "prix_avec_frais_protection": true,
   "type_cote": "prudent",
   "langue_par_defaut": "fr",
   "ignorer_gradees": true,
   "envoyer_probables_faux": false,
   "lire_descriptions": true,
-  "max_descriptions_par_passage": 20,
+  "max_descriptions_par_passage": 40,
   "coef_etat": { "NM": 1.0, "EX": 0.85, "GD": 0.70, "LP": 0.60, "PL": 0.45, "PO": 0.25 },
   "coef_langue": { "fr": 1.0, "en": 1.0, "de": 0.8, "it": 0.8, "es": 0.8, "pt": 0.8, "ja": 1.0, "ko": 1.0, "zh": 1.0 },
   "recherches": [
-    { "nom": "Pokémon (tout)", "pages": 3, "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=3" },
-    { "nom": "Cartes Pokémon", "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=3" },
-    { "nom": "Japonaises", "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon%20japonaise&order=newest_first&price_from=3" },
-    { "nom": "Pokémon ex", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20ex&order=newest_first&price_from=3" },
-    { "nom": "Illustration rare", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20illustration%20rare&order=newest_first&price_from=3" }
+    { "nom": "Pokémon (tout)", "pages": 3, "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=2" },
+    { "nom": "Cartes Pokémon", "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=2" },
+    { "nom": "Japonaises", "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon%20japonaise&order=newest_first&price_from=2" },
+    { "nom": "Pokémon ex", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20ex&order=newest_first&price_from=2" },
+    { "nom": "Illustration rare", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20illustration%20rare&order=newest_first&price_from=2" },
+    { "nom": "Holo", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20holo&order=newest_first&price_from=2" },
+    { "nom": "Dracaufeu", "url": "https://www.vinted.fr/catalog?search_text=dracaufeu&order=newest_first&price_from=2" },
+    { "nom": "Full art", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20full%20art&order=newest_first&price_from=2" }
   ],
   "cotes_manuelles": []
 }
