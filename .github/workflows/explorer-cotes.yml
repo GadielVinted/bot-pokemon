@@ -1,0 +1,12 @@
+name: Explorer cotes (temporaire)
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for l in en fr ja; do echo "== $l sets"; curl -s https://api.tcgdex.net/v2/$l/sets | python3 -c "import sys,json;[print(s['id'],'|',s['name'],'|',s.get('cardCount')) for s in json.load(sys.stdin) if any(k in s['name'].lower() for k in ['celebr','30','classic','classique','anniv','m6'])]"; done
+          echo "== en cel25c"; curl -s https://api.tcgdex.net/v2/en/sets/cel25c | head -c 1500; echo
+          echo "== fr cel25c"; curl -s https://api.tcgdex.net/v2/fr/sets/cel25c | head -c 800; echo
+          echo "== fr cards Cizayox"; curl -s "https://api.tcgdex.net/v2/fr/cards?name=Cizayox" | head -c 1500; echo
+          echo "== en cards Metagross"; curl -s "https://api.tcgdex.net/v2/en/cards?name=Metagross" | head -c 2000; echo
