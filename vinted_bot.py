@@ -1,0 +1,741 @@
+#!/usr/bin/env python3
+"""
+Bot Vinted -> Telegram : bonnes affaires sur les cartes Pokémon.
+"""
+
+import html
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+from collections import Counter
+from urllib.parse import parse_qs, quote_plus, urlparse
+
+import requests
+
+CONFIG_FILE = "config.json"
+SEEN_FILE = "seen.json"
+CACHE_FILE = "cache_prix.json"
+TCGDEX = "https://api.tcgdex.net/v2"
+MAX_SEEN = 3000
+JOUR = 86400
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+        "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "fr-FR,fr;q=0.9",
+}
+
+DEFAULTS = {
+    "seuil_bonne_affaire": 0.60,
+    "cote_minimum": 5,
+    "prix_avec_frais_protection": True,
+    "type_cote": "prudent",
+    "langue_par_defaut": "fr",
+    "ignorer_gradees": True,
+    "envoyer_probables_faux": False,
+    "lire_descriptions": False,
+    "max_descriptions_par_passage": 15,
+    "coef_etat": {"NM": 1.0, "EX": 0.85, "GD": 0.70, "LP": 0.60, "PL": 0.45, "PO": 0.25},
+    "coef_langue": {"fr": 1.0, "en": 1.0},
+    "etat_vinted": {
+        "Neuf avec étiquette": "NM",
+        "Neuf sans étiquette": "NM",
+        "Très bon état": "EX",
+        "Bon état": "GD",
+        "Satisfaisant": "PL",
+    },
+    "recherches": [],
+    "cotes_manuelles": [],
+}
+
+ETAT_NOMS = {"NM": "Near Mint", "EX": "Excellent", "GD": "Good",
+             "LP": "Light Played", "PL": "Played", "PO": "Poor"}
+ETAT_ORDRE = ["NM", "EX", "GD", "LP", "PL", "PO"]
+
+FAUX_FORTS = [
+    "proxy", "proxies", "custom", "fan art", "fanart", "fan made", "fanmade", "fake",
+    "replique", "replica", "contrefacon", "orica", "reproduction", "repro",
+    "non officiel", "non officielle", "pas officiel", "pas officielle",
+    "gold card", "golden card", "carte doree", "cartes dorees", "carte or", "metal card",
+    "carte metal", "carte en metal", "goldcard", "gold foil card",
+]
+FAUX_FAIBLES = ["copie", "faux", "fausse", "imprimee", "chinoise contrefaite", "sans garantie"]
+
+LOT_MOTS = [
+    "lot", "lots", "classeur", "booster", "boosters", "display", "etb", "coffret", "blister",
+    "pack", "bundle", "tin", "pokebox", "deck", "portfolio", "collection complete",
+]
+LOT_RE = re.compile(r"(?<![a-z0-9])(x\s?\d{1,3}|\d{1,3}\s?x)(?![a-z0-9])")
+
+GRADEE_MOTS = [
+    "psa", "pca", "cgc", "bgs", "beckett", "collect aura", "gradee", "gradees", "graded",
+    "slab", "sgc", "ace grading", "grade",
+]
+
+LANG_MOTS = {
+    "fr": ["fr", "francais", "francaise", "vf", "version francaise", "en francais"],
+    "en": ["eng", "anglais", "anglaise", "english", "version anglaise", "en anglais", "us", "uk"],
+    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon"],
+    "autre": [
+        "chinois", "chinoise", "coreen", "coreenne", "chinese", "korean", "kr", "cn",
+        "allemand", "allemande", "italien", "italienne", "espagnol", "espagnole",
+        "deutsch", "portugais", "portugaise",
+    ],
+}
+
+NEGATIONS = [
+    "jamais jouee", "jamais joue", "pas jouee", "pas joue", "aucun pli", "sans pli", "pas de pli",
+    "aucune rayure", "sans rayure", "pas de rayure", "aucun defaut", "sans defaut", "pas de defaut",
+    "pas abimee", "pas abime", "non abimee", "non abime", "aucune usure", "sans usure",
+]
+ETAT_MOTS = {
+    "PO": ["abimee", "abime", "dechiree", "dechire", "pliee", "plie", "pli", "damaged", "poor",
+           "mauvais etat", "tachee"],
+    "PL": ["played", "jouee", "usee", "usure", "rayee", "rayures", "rayure", "etat moyen"],
+    "LP": ["light played", "lp", "legerement jouee", "legere usure", "petite usure",
+           "petits defauts", "quelques defauts", "leger defaut", "petit defaut"],
+    "GD": ["good"],
+    "EX": ["excellent", "excellente"],
+    "NM": ["nm", "near mint", "mint", "parfait etat", "etat parfait", "etat neuf", "neuve",
+           "sortie de booster", "sortie du booster", "direct booster", "directement sleevee"],
+}
+
+NOM_IGNORES = {
+    "ex", "gx", "v", "vmax", "vstar", "break", "lv", "x", "star", "prime", "legend", "tag",
+    "team", "de", "du", "la", "le", "les", "d", "l", "s", "of", "the",
+}
+
+NUM_RE = re.compile(r"(?<![\w/])0*(\d{1,3})\s*/\s*0*(\d{2,3})(?![\w/])")
+
+
+def norm(text):
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
+
+
+def find_words(text_norm, words):
+    return [w for w in words if re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", text_norm)]
+
+
+def find_numbers(text):
+    found = []
+    for m in NUM_RE.finditer(text or ""):
+        n, total = int(m.group(1)), int(m.group(2))
+        if n >= 1 and (n, total) not in found:
+            found.append((n, total))
+    return found
+
+
+def name_matches(card_name, text_norm):
+    words = [w for w in norm(card_name).split() if w not in NOM_IGNORES and len(w) > 1]
+    if not words:
+        return False
+    return all(find_words(text_norm, [w]) for w in words[:3])
+
+
+def detect_language(text_norm):
+    found = [lang for lang, mots in LANG_MOTS.items() if find_words(text_norm, mots)]
+    if len(found) == 1:
+        return found[0], False
+    return None, len(found) > 1
+
+
+def detect_condition(text_norm):
+    t = text_norm
+    nm_hint = bool(find_words(t, NEGATIONS))
+
+    def remove(text, phrases):
+        for p in phrases:
+            text = re.sub(rf"(?<![a-z0-9]){re.escape(p)}(?![a-z0-9])", " ", text)
+        return text
+
+    t = remove(t, NEGATIONS)
+    lp = find_words(t, ETAT_MOTS["LP"])
+    t = remove(t, lp)
+    for etat in ["PO", "PL"]:
+        if find_words(t, ETAT_MOTS[etat]):
+            return etat
+    if lp:
+        return "LP"
+    for etat in ["GD", "EX"]:
+        if find_words(t, ETAT_MOTS[etat]):
+            return etat
+    if nm_hint or find_words(t, ETAT_MOTS["NM"]):
+        return "NM"
+    return None
+
+
+def final_condition(vinted_status, text_cond, cfg):
+    mapping = {norm(k): v for k, v in cfg["etat_vinted"].items()}
+    v = mapping.get(norm(vinted_status or ""))
+    if text_cond is None:
+        return (v, "Vinted") if v else ("EX", "par défaut")
+    if v is None:
+        return text_cond, "annonce"
+    if ETAT_ORDRE.index(text_cond) > ETAT_ORDRE.index(v):
+        return text_cond, "annonce"
+    if text_cond == "NM" and v == "EX":
+        return "NM", "annonce"
+    return v, "Vinted"
+
+
+def amount(value):
+    if isinstance(value, dict):
+        value = value.get("amount")
+    if isinstance(value, str):
+        m = re.search(r"\d+(?:[.,]\d+)?", value.replace("\u00a0", "").replace(" ", ""))
+        value = m.group().replace(",", ".") if m else None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def euros(x):
+    return f"{x:,.2f} €".replace(",", " ").replace(".", ",")
+
+
+class Catalogue:
+    def __init__(self, get_json, cache):
+        self.get_json = get_json
+        self.cache = cache
+        self.cache.setdefault("cartes", {})
+
+    def sets_by_official(self):
+        entry = self.cache.get("sets")
+        if entry and time.time() - entry["t"] < 7 * JOUR:
+            return entry["d"]
+        index = {}
+        for lang in ("fr", "en"):
+            for s in self.get_json(f"{TCGDEX}/{lang}/sets") or []:
+                official = (s.get("cardCount") or {}).get("official")
+                if official and s.get("id"):
+                    ids = index.setdefault(str(official), [])
+                    if s["id"] not in ids:
+                        ids.append(s["id"])
+        self.cache["sets"] = {"t": time.time(), "d": index}
+        return index
+
+    def card(self, lang, set_id, n):
+        key = f"{lang}/{set_id}/{n}"
+        entry = self.cache["cartes"].get(key)
+        if entry:
+            ttl = JOUR if entry["d"] else 7 * JOUR
+            if time.time() - entry["t"] < ttl:
+                return entry["d"]
+        data = None
+        for local_id in dict.fromkeys([str(n), str(n).zfill(3), str(n).zfill(2)]):
+            raw = self.get_json(f"{TCGDEX}/{lang}/sets/{set_id}/{local_id}")
+            if raw and raw.get("name"):
+                data = {
+                    "name": raw["name"],
+                    "set_id": set_id,
+                    "set_name": (raw.get("set") or {}).get("name", set_id),
+                    "local_id": raw.get("localId", local_id),
+                    "official": ((raw.get("set") or {}).get("cardCount") or {}).get("official"),
+                    "variants": raw.get("variants") or {},
+                    "cm": (raw.get("pricing") or {}).get("cardmarket") or {},
+                    "image": raw.get("image"),
+                }
+                break
+        self.cache["cartes"][key] = {"t": time.time(), "d": data}
+        return data
+
+    def identify(self, numbers, text_norm):
+        index = self.sets_by_official()
+        for n, total in numbers:
+            candidates = []
+            for set_id in index.get(str(total), []):
+                for lang in ("fr", "en"):
+                    c = self.card(lang, set_id, n)
+                    if c and name_matches(c["name"], text_norm):
+                        candidates.append((c, lang))
+                        break
+            if candidates:
+                return n, total, candidates
+        return None
+
+    def prune(self):
+        now = time.time()
+        self.cache["cartes"] = {
+            k: v for k, v in self.cache["cartes"].items() if now - v["t"] < 7 * JOUR
+        }
+
+
+def cardmarket_cote(cm, reverse, mode):
+    def pick(suffix):
+        trend, avg30 = cm.get("trend" + suffix), cm.get("avg30" + suffix)
+        vals = [v for v in (trend, avg30) if isinstance(v, (int, float)) and v > 0]
+        if not vals:
+            return None
+        if mode == "prudent":
+            return min(vals)
+        return trend if isinstance(trend, (int, float)) and trend > 0 else vals[0]
+
+    if reverse:
+        return pick("-holo") or pick("")
+    return pick("") or pick("-holo")
+
+
+def manual_match(entries, numbers, text_norm, lang):
+    for e in entries:
+        cote = e.get("cote") or 0
+        if cote <= 0 or not e.get("nom") or not e.get("numero"):
+            continue
+        num = find_numbers(e["numero"])
+        if not num or num[0] not in numbers:
+            continue
+        if not name_matches(e["nom"], text_norm):
+            continue
+        if e.get("langue") and e["langue"] != lang:
+            continue
+        return e
+    return None
+
+
+def url_to_api(url):
+    parsed = urlparse(url.strip())
+    host = parsed.netloc or "www.vinted.fr"
+    if not host.startswith("www."):
+        host = "www." + host
+    base = f"https://{host}"
+    query = parse_qs(parsed.query)
+    array_params = {
+        "catalog[]": "attribute_ids[catalog]", "brand_ids[]": "attribute_ids[brand]",
+        "size_ids[]": "attribute_ids[size]", "status_ids[]": "attribute_ids[status]",
+        "color_ids[]": "attribute_ids[color]", "material_ids[]": "attribute_ids[material]",
+    }
+    params = {"order": "newest_first", "per_page": 96, "page": 1}
+    for key, values in query.items():
+        values = [v for v in values if v.strip()]
+        if not values:
+            continue
+        if key in array_params:
+            params[array_params[key]] = values
+        elif key in {"search_text", "price_from", "price_to", "currency"}:
+            params[key] = values[0]
+    return base, params
+
+
+def api_host(base):
+    return base.replace("://www.", "://api.", 1)
+
+
+def normalize_item(raw, base):
+    it = dict(raw)
+    url = it.get("url") or it.get("path") or ""
+    if url.startswith("/"):
+        url = base + url
+    if not url and it.get("id"):
+        url = f"{base}/items/{it['id']}"
+    it["url"] = url
+
+    if not it.get("status"):
+        second = (it.get("item_box") or {}).get("second_line") or ""
+        parts = [p.strip() for p in re.split(r"[·•|]", second) if p.strip()]
+        if parts:
+            it["status"] = parts[-1]
+
+    photo = it.get("photo")
+    photo_url = photo.get("url") if isinstance(photo, dict) else (photo if isinstance(photo, str) else None)
+    if not photo_url:
+        photos = it.get("photos") or []
+        if photos and isinstance(photos[0], dict):
+            photo_url = photos[0].get("url")
+    if not photo_url and isinstance(it.get("image"), dict):
+        photo_url = it["image"].get("url")
+    it["photo"] = {"url": photo_url} if photo_url else None
+    return it
+
+
+class Vinted:
+    def __init__(self):
+        self.sessions = {}
+        self.debug_done = False
+
+    def _session(self, base, fresh=False):
+        if fresh or base not in self.sessions:
+            s = requests.Session()
+            s.headers.update(HEADERS)
+            r = s.get(base + "/", timeout=20)
+            token = s.cookies.get("access_token_web")
+            anon = r.headers.get("X-Anon-Id") or s.cookies.get("anon_id")
+            if not token:
+                print(f"  ⚠️ pas de jeton Vinted reçu (code {r.status_code}) : Vinted bloque peut-être GitHub")
+            self.sessions[base] = (s, token, anon)
+        return self.sessions[base]
+
+    def _api_get(self, base, path, params=None):
+        for attempt in range(3):
+            s, token, anon = self._session(base, fresh=attempt > 0)
+            headers = {
+                "Origin": base, "Referer": base + "/", "Locale": "fr-FR",
+                "Accept": "application/json, text/plain, */*",
+            }
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            if anon:
+                headers["X-Anon-Id"] = anon
+            r = s.get(api_host(base) + path, params=params, headers=headers, timeout=20)
+            if r.status_code in (401, 403) and attempt < 2:
+                time.sleep(2)
+                continue
+            r.raise_for_status()
+            return r.json()
+        return {}
+
+    def _get(self, base, path, params=None):
+        s, _, _ = self._session(base)
+        r = s.get(f"{base}{path}", params=params, timeout=20)
+        r.raise_for_status()
+        return r.json()
+
+    def search(self, base, params, known, max_pages=2):
+        items = []
+        for page in range(1, max_pages + 1):
+            data = self._api_get(base, "/svc-catalogue/items", {**params, "page": page}) or {}
+            batch = data.get("items") or (data.get("data") or {}).get("items") or []
+            if batch and not self.debug_done:
+                self.debug_done = True
+                print("  Champs d'une annonce :", ", ".join(sorted(batch[0].keys())))
+            batch = [normalize_item(i, base) for i in batch if isinstance(i, dict)]
+            items += batch
+            if not batch or any(str(i.get("id")) in known for i in batch):
+                break
+            time.sleep(2)
+        return items
+
+    def details(self, base, item_id):
+        for path in (f"/api/v2/items/{item_id}/details", f"/api/v2/items/{item_id}"):
+            try:
+                data = self._get(base, path)
+                item = data.get("item") or data
+                if item.get("description") is not None:
+                    return item
+            except Exception:
+                continue
+        return None
+
+    def user(self, base, user_id):
+        try:
+            return self._get(base, f"/api/v2/users/{user_id}").get("user")
+        except Exception:
+            return None
+
+
+def estimate(item, text, numbers, cfg, cat):
+    tn = norm(text)
+    lang_kw, ambigu = detect_language(tn)
+    cond, cond_src = final_condition(item.get("status"), detect_condition(tn), cfg)
+    coef_etat = cfg["coef_etat"].get(cond, 1.0)
+
+    if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
+        prix, prix_label = amount(item.get("total_item_price")), "protection acheteur incluse"
+    else:
+        prix, prix_label = amount(item.get("price")), "hors frais"
+    if not prix:
+        return None
+
+    res = {
+        "cond": cond, "cond_src": cond_src, "vinted_status": item.get("status"),
+        "prix": prix, "prix_label": prix_label, "lang_ambigu": ambigu, "plusieurs": False,
+    }
+
+    lang_guess = lang_kw or cfg["langue_par_defaut"]
+    manual = manual_match(cfg["cotes_manuelles"], numbers, tn, lang_guess)
+    if manual:
+        etat_ref = manual.get("etat", "NM")
+        cote_nm = manual["cote"] / cfg["coef_etat"].get(etat_ref, 1.0)
+        res.update({
+            "name": manual["nom"], "set_name": manual.get("extension", ""),
+            "numero": manual["numero"], "lang": lang_guess,
+            "lang_src": "annonce" if lang_kw else "par défaut",
+            "cote_nm": cote_nm, "cote": cote_nm * coef_etat, "source": "ta cote PokéCardex",
+            "image": None,
+        })
+        res["ratio"] = prix / res["cote"]
+        return res
+
+    if lang_kw in ("ja", "autre"):
+        return None
+
+    ident = cat.identify(numbers, tn)
+    if not ident:
+        return None
+    n, total, candidates = ident
+    reverse = bool(find_words(tn, ["reverse"]))
+    options = []
+    for card, name_lang in candidates:
+        c = cardmarket_cote(card["cm"], reverse and card["variants"].get("reverse"), cfg["type_cote"])
+        if c:
+            options.append((c, card, name_lang))
+    if not options:
+        return None
+    cote_nm, card, name_lang = min(options, key=lambda o: o[0])
+
+    if lang_kw:
+        lang, lang_src = lang_kw, "annonce"
+    elif name_lang == "en":
+        lang, lang_src = "en", "nom anglais de la carte"
+    else:
+        lang, lang_src = cfg["langue_par_defaut"], "par défaut"
+    coef_lang = cfg["coef_langue"].get(lang)
+    if coef_lang is None:
+        return None
+
+    cote = cote_nm * coef_etat * coef_lang
+    res.update({
+        "name": card["name"], "set_name": card["set_name"],
+        "numero": f"{card['local_id']}/{card.get('official') or total}",
+        "lang": lang, "lang_src": lang_src, "cote_nm": cote_nm * coef_lang, "cote": cote,
+        "source": "Cardmarket" + (" reverse" if reverse else ""),
+        "plusieurs": len(options) > 1, "image": card.get("image"),
+    })
+    res["ratio"] = prix / cote
+    return res
+
+
+def authenticity(text_norm, est, item, seller):
+    fort, faible = [], []
+    mots = find_words(text_norm, FAUX_FORTS)
+    if mots:
+        fort.append("mots suspects dans l'annonce : " + ", ".join(mots))
+    mots = find_words(text_norm, FAUX_FAIBLES)
+    if mots:
+        faible.append("mots à surveiller : " + ", ".join(mots))
+    pct = round(est["ratio"] * 100)
+    if est["ratio"] < 0.10:
+        fort.append(f"prix à {pct} % de la cote : trop bas pour être vrai (faux, arnaque ou carte mal identifiée)")
+    elif est["ratio"] < 0.20:
+        faible.append(f"prix très bas ({pct} % de la cote)")
+    if seller:
+        fc = seller.get("feedback_count")
+        rep = seller.get("feedback_reputation")
+        if fc == 0:
+            faible.append("vendeur sans aucune évaluation")
+        elif isinstance(fc, int) and fc >= 3 and isinstance(rep, (int, float)) and rep < 0.8:
+            faible.append(f"vendeur mal noté ({rep * 5:.1f}/5)")
+    if not (item.get("photo") or {}).get("url"):
+        faible.append("pas de photo")
+    if est.get("lang_ambigu"):
+        faible.append("plusieurs langues citées dans l'annonce")
+    if est.get("plusieurs"):
+        faible.append("ce numéro existe dans plusieurs extensions : vérifie laquelle (cote la plus basse retenue)")
+    niveau = 2 if fort else 1 if faible else 0
+    return niveau, fort + faible
+
+
+def analyse(item, base, cfg, cat, vinted, budget, stats):
+    title = item.get("title") or ""
+    tn = norm(title)
+    if find_words(tn, LOT_MOTS) or LOT_RE.search(tn):
+        stats["lot / produit scellé"] += 1
+        return None
+    if cfg["ignorer_gradees"] and find_words(tn, GRADEE_MOTS):
+        stats["carte gradée"] += 1
+        return None
+
+    description, details_loaded = "", False
+    numbers = find_numbers(title)
+    if not numbers and cfg["lire_descriptions"] and budget["desc"] > 0:
+        budget["desc"] -= 1
+        det = vinted.details(base, item["id"])
+        details_loaded = True
+        description = (det or {}).get("description") or ""
+        numbers = find_numbers(description)
+    if not numbers:
+        stats["pas de numéro de carte"] += 1
+        return None
+
+    est = estimate(item, title + "\n" + description, numbers, cfg, cat)
+    if est is None:
+        stats["carte non identifiée"] += 1
+        return None
+    if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
+        stats["prix normal"] += 1
+        return None
+
+    if not details_loaded:
+        det = vinted.details(base, item["id"])
+        description = (det or {}).get("description") or ""
+        if description:
+            est2 = estimate(item, title + "\n" + description, numbers, cfg, cat)
+            if est2:
+                est = est2
+        if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
+            stats["prix normal (après lecture de la description)"] += 1
+            return None
+
+    user_id = (item.get("user") or {}).get("id")
+    seller = vinted.user(base, user_id) if user_id else None
+    niveau, raisons = authenticity(norm(title + " " + description), est, item, seller)
+    if niveau == 2 and not cfg["envoyer_probables_faux"]:
+        stats["probable faux écarté"] += 1
+        print(f"  ❌ écarté (probable faux) : {title} -> {'; '.join(raisons)}")
+        return None
+    return {"item": item, "est": est, "niveau": niveau, "raisons": raisons, "seller": seller}
+
+
+def build_message(res, base):
+    item, est = res["item"], res["est"]
+    e = html.escape
+    url = item.get("url") or f"{base}/items/{item.get('id')}"
+    pct = round(est["ratio"] * 100)
+    lang_txt = {"fr": "Français", "en": "Anglais", "ja": "Japonais"}.get(est["lang"], est["lang"])
+    vinted_etat = f" (Vinted : {e(est['vinted_status'])})" if est.get("vinted_status") else ""
+    set_txt = f" · {e(est['set_name'])}" if est.get("set_name") else ""
+
+    if res["niveau"] == 0:
+        verdict = "✅ Aucun signe de faux détecté"
+    elif res["niveau"] == 1:
+        verdict = "⚠️ À vérifier :\n" + "\n".join(f"• {e(r)}" for r in res["raisons"])
+    else:
+        verdict = "❌ PROBABLE FAUX :\n" + "\n".join(f"• {e(r)}" for r in res["raisons"])
+
+    seller_txt = ""
+    s = res.get("seller")
+    if s:
+        fc = s.get("feedback_count")
+        rep = s.get("feedback_reputation")
+        note = f" · {rep * 5:.1f}/5" if isinstance(rep, (int, float)) and fc else ""
+        seller_txt = f"\n👤 {e(str(s.get('login', 'vendeur')))} · {fc if fc is not None else '?'} évaluation(s){note}"
+
+    cm_url = "https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=" + quote_plus(est["name"])
+    return (
+        f"🔥 <b>BONNE AFFAIRE : {pct} % de la cote</b>\n"
+        f"<b>{e(est['name'])}</b> {e(est['numero'])}{set_txt}\n"
+        f"💶 Prix : <b>{euros(est['prix'])}</b> ({est['prix_label']})\n"
+        f"📊 Cote : {euros(est['cote'])} pour cet état · {euros(est['cote_nm'])} en NM ({e(est['source'])})\n"
+        f"🃏 État : {est['cond']} – {ETAT_NOMS.get(est['cond'], '')}{vinted_etat}\n"
+        f"🔤 Langue : {lang_txt} ({est['lang_src']})"
+        f"{seller_txt}\n"
+        f"{verdict}\n"
+        f"📝 {e(item.get('title') or '')}\n"
+        f'<a href="{e(url)}">👉 Voir l\'annonce</a> · <a href="{e(cm_url)}">📈 Cardmarket</a>'
+    )
+
+
+def send_telegram(token, chat_id, text, photo):
+    api = f"https://api.telegram.org/bot{token}"
+    if photo and len(text) <= 1024:
+        r = requests.post(
+            f"{api}/sendPhoto",
+            data={"chat_id": chat_id, "photo": photo, "caption": text, "parse_mode": "HTML"},
+            timeout=20,
+        )
+        if r.ok:
+            return
+    elif photo:
+        requests.post(f"{api}/sendPhoto", data={"chat_id": chat_id, "photo": photo}, timeout=20)
+    requests.post(
+        f"{api}/sendMessage",
+        data={"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"},
+        timeout=20,
+    ).raise_for_status()
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def load_config():
+    user = load_json(CONFIG_FILE, None)
+    if user is None:
+        sys.exit("config.json est introuvable ou mal écrit (vérifie les virgules et guillemets).")
+    cfg = json.loads(json.dumps(DEFAULTS))
+    for k, v in user.items():
+        if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+            cfg[k].update(v)
+        else:
+            cfg[k] = v
+    if not cfg["recherches"]:
+        sys.exit("Aucune recherche dans config.json.")
+    return cfg
+
+
+def main():
+    token = os.environ.get("TELEGRAM_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        sys.exit("Il manque TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID (à mettre dans les secrets GitHub).")
+
+    cfg = load_config()
+    seen = load_json(SEEN_FILE, {})
+    cache = load_json(CACHE_FILE, {})
+
+    http = requests.Session()
+    http.headers["User-Agent"] = "vinted-pokemon-deals-bot"
+
+    def get_json(url):
+        r = http.get(url, timeout=20)
+        if r.status_code == 404:
+            return None
+        r.raise_for_status()
+        return r.json()
+
+    cat = Catalogue(get_json, cache)
+    vinted = Vinted()
+    stats = Counter()
+    budget = {"desc": cfg["max_descriptions_par_passage"]}
+    deja_alertes = set()
+
+    for search in cfg["recherches"]:
+        name, url = search.get("nom", "Recherche"), search["url"]
+        base, params = url_to_api(url)
+        known = set(seen.get(url, []))
+        try:
+            items = vinted.search(base, params, known)
+        except Exception as ex:
+            print(f"[{name}] erreur Vinted : {ex}")
+            continue
+        new_items = [i for i in items if str(i.get("id")) not in known]
+        print(f"[{name}] {len(new_items)} nouvelle(s) annonce(s)")
+
+        for item in reversed(new_items):
+            item_id = str(item.get("id"))
+            if item_id in deja_alertes:
+                continue
+            try:
+                res = analyse(item, base, cfg, cat, vinted, budget, stats)
+            except Exception as ex:
+                stats["erreur d'analyse"] += 1
+                print(f"  erreur sur « {item.get('title')} » : {ex}")
+                continue
+            if not res:
+                continue
+            deja_alertes.add(item_id)
+            stats["alertes envoyées"] += 1
+            print(f"  🔥 {item.get('title')} -> {round(res['est']['ratio'] * 100)} % de la cote")
+            photo = (item.get("photo") or {}).get("url")
+            try:
+                send_telegram(token, chat_id, build_message(res, base), photo)
+            except Exception as ex:
+                print(f"  erreur Telegram : {ex}")
+            time.sleep(1)
+
+        seen[url] = ([str(i.get("id")) for i in new_items] + seen.get(url, []))[:MAX_SEEN]
+        time.sleep(3)
+
+    active = {s["url"] for s in cfg["recherches"]}
+    seen = {k: v for k, v in seen.items() if k in active}
+    cat.prune()
+    with open(SEEN_FILE, "w", encoding="utf-8") as f:
+        json.dump(seen, f)
+    with open(CACHE_FILE, "w", encoding="utf-8") as f:
+        json.dump(cache, f)
+
+    print("Bilan :", dict(stats) or "rien de nouveau")
+
+
+if __name__ == "__main__":
+    main()
