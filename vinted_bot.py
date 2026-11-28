@@ -122,6 +122,9 @@ REEDITION_MOTS = [
 ]
 REEDITION_RE = re.compile(r"(?<![a-z0-9])(25|30)\s?(ans|th|eme|e)(?![a-z0-9])")
 MAX_APPELS_COTES = 400
+SETS_REEDITION = ["cel25c"]
+ORIGINAL_MOTS = ["edition originale", "pas une reedition", "pas reedition", "non reedition",
+                 "pas celebrations", "sans logo", "version originale", "carte originale"]
 
 NUM_RE = re.compile(r"(?<![\w/])0*(\d{1,3})\s*/\s*0*(\d{2,3})(?![\w/])")
 
@@ -305,6 +308,32 @@ class Catalogue:
             if candidates:
                 return n, total, candidates
         return None
+
+    def reprints(self):
+        entry = self.cache.get("reeditions")
+        if entry and time.time() - entry["t"] < 7 * JOUR:
+            return entry["d"]
+        idx = {}
+        for set_id in SETS_REEDITION:
+            for lang in ("fr", "en"):
+                data = self.get_json(f"{TCGDEX}/{lang}/sets/{set_id}") or {}
+                for c in data.get("cards", []) or []:
+                    m = re.match(r"\d+", str(c.get("localId", "")))
+                    if m and c.get("id") and c.get("name"):
+                        idx.setdefault(str(int(m.group())), []).append(
+                            {"name": c["name"], "id": c["id"], "lang": lang})
+        self.cache["reeditions"] = {"t": time.time(), "d": idx}
+        return idx
+
+    def card_by_id(self, lang, card_id):
+        key = f"id/{lang}/{card_id}"
+        entry = self.cache["cartes"].get(key)
+        if entry and time.time() - entry["t"] < JOUR:
+            return entry["d"]
+        raw = self.get_json(f"{TCGDEX}/{lang}/cards/{card_id}") or {}
+        data = {"cm": (raw.get("pricing") or {}).get("cardmarket") or {}} if raw else None
+        self.cache["cartes"][key] = {"t": time.time(), "d": data}
+        return data
 
     def prune(self):
         now = time.time()
@@ -535,6 +564,20 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
         return None
     cote_nm, card, name_lang = min(options, key=lambda o: o[0])
 
+    reed = None
+    if not asie:
+        for r in cat.reprints().get(str(n), []):
+            if name_matches(r["name"], tn):
+                reed = r
+                break
+    reed_appliquee = False
+    if reed and not find_words(tn, ORIGINAL_MOTS):
+        rc = cat.card_by_id(reed["lang"], reed["id"])
+        c2 = cardmarket_cote(rc["cm"], False, cfg["type_cote"]) if rc else None
+        if not c2:
+            return None
+        cote_nm, reed_appliquee = c2, True
+
     if lang_kw:
         lang, lang_src = lang_kw, "annonce"
     elif name_lang == "en":
@@ -546,7 +589,9 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
         return None
 
     cote = cote_nm * coef_etat * coef_lang
-    if asie:
+    if reed_appliquee:
+        source = "Cardmarket réédition Célébrations"
+    elif asie:
         source = f"Cardmarket version {LANG_NOMS[lang].lower()}e"
     elif lang in ("fr", "en"):
         source = "Cardmarket"
@@ -557,7 +602,8 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
         "numero": f"{card['local_id']}/{card.get('official') or total}",
         "lang": lang, "lang_src": lang_src, "cote_nm": cote_nm * coef_lang, "cote": cote,
         "source": source + (" reverse" if reverse else ""),
-        "plusieurs": len(options) > 1, "image": card.get("image"),
+        "plusieurs": len(options) > 1 and not reed_appliquee, "image": card.get("image"),
+        "reedition_possible": bool(reed), "reedition_appliquee": reed_appliquee,
     })
     res["ratio"] = prix / cote
     return res
@@ -587,6 +633,13 @@ def authenticity(text_norm, est, item, seller):
         faible.append("pas de photo")
     if est.get("lang_ambigu"):
         faible.append("plusieurs langues citées dans l'annonce")
+    if est.get("reedition_possible"):
+        if est.get("reedition_appliquee"):
+            faible.append("carte rééditée dans Célébrations (logo Pikachu 25 ans) : cote de la réédition utilisée. "
+                          "Si c'est l'originale sans logo, la cote est plus haute")
+        else:
+            faible.append("annoncée originale, mais existe en réédition Célébrations : vérifie qu'il n'y a pas "
+                          "le logo Pikachu 25 ans sur la photo")
     if est.get("plusieurs"):
         faible.append("ce numéro existe dans plusieurs extensions : vérifie laquelle (cote la plus basse retenue)")
     niveau = 2 if fort else 1 if faible else 0
