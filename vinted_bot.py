@@ -122,7 +122,8 @@ REEDITION_MOTS = [
 ]
 REEDITION_RE = re.compile(r"(?<![a-z0-9])(25|30)\s?(ans|th|eme|e)(?![a-z0-9])")
 MAX_APPELS_COTES = 900
-SETS_REEDITION = ["cel25c"]
+SETS_REEDITION = ["cel25cc", "30th-c"]
+PAYS_FRANCOPHONES = {"fr", "be", "lu", "ch", "mc", "france", "belgique", "luxembourg", "suisse", "monaco"}
 ORIGINAL_MOTS = ["edition originale", "pas une reedition", "pas reedition", "non reedition",
                  "pas celebrations", "sans logo", "version originale", "carte originale"]
 
@@ -143,7 +144,7 @@ REEDITIONS = [
     (["tokopiyon", "tapu lele"], "60/145"),
     (["ondine", "misty"], "18/132"), (["rondoudou", "jigglypuff"], "69/132"),
     (["farfuret", "sneasel"], "25/111"), (["celebi"], "106/105"), (["lugia"], "149/147"),
-    (["tyranocif obscur", "dark tyranitar"], None), (["cizayox ex", "scizor ex"], "102/115"),
+    (["tyranocif obscur", "dark tyranitar"], None), (["cizayox ex", "scizor ex"], "108/115"),
     (["metalosse", "metagross"], "11/113"), (["palkia niv x", "palkia lv x"], None),
     (["crehelf", "uxie"], "43/146"), (["nostenfer g", "crobat g"], "47/127"),
     (["ectoplasma", "gengar"], "94/102"), (["darkrai"], "99/102"), (["darkrai"], "100/102"),
@@ -157,7 +158,8 @@ ORIGINE_MOTS = ["edition originale", "pas une reedition", "pas reedition", "non 
                 "pas celebrations", "sans logo", "version originale", "carte originale",
                 "wotc", "wizards", "1999", "2000", "edition 1", "1ere edition", "premiere edition"]
 # Codes d'extension japonais (sv2a, sv4a, s8b, s12a, m1l, m2a...) et raretés japonaises
-JP_RE = re.compile(r"(?<![a-z0-9])(sv\d{1,2}[a-z]|s\d{1,2}[a-z]|m\d[a-z]|sar|chr|csr)(?![a-z0-9])")
+JP_RE = re.compile(r"(?<![a-z0-9])(sv\d{1,2}[a-z]|s\d{1,2}[a-z]|m\d[a-z])(?![a-z0-9])")
+JP_FAIBLE_RE = re.compile(r"(?<![a-z0-9])(ar|sar|chr|csr)(?![a-z0-9])")
 
 NUM_RE = re.compile(r"(?<![\w/])0*(\d{1,3})\s*/\s*0*(\d{2,3})(?![\w/])")
 
@@ -191,10 +193,14 @@ def detect_language(text_norm):
     found = [lang for lang, mots in LANG_MOTS.items() if find_words(text_norm, mots)]
     if JP_RE.search(text_norm) and "ja" not in found:
         found.append("ja")
+    if not found and JP_FAIBLE_RE.search(text_norm):
+        found.append("ja")
     asie = [lang for lang in found if lang in LANGUES_ASIE]
     if len(asie) == 1:
         return asie[0], False
     if len(found) == 1:
+        return found[0], False
+    if found and "fr" not in found and not asie:
         return found[0], False
     return None, len(found) > 1
 
@@ -359,20 +365,19 @@ class Catalogue:
         return None
 
     def reprints(self):
-        entry = self.cache.get("reeditions")
+        entry = self.cache.get("reeditions2")
         if entry and time.time() - entry["t"] < 7 * JOUR:
             return entry["d"]
-        idx = {}
+        liste = []
         for set_id in SETS_REEDITION:
             for lang in ("fr", "en"):
                 data = self.get_json(f"{TCGDEX}/{lang}/sets/{set_id}") or {}
                 for c in data.get("cards", []) or []:
-                    m = re.match(r"\d+", str(c.get("localId", "")))
-                    if m and c.get("id") and c.get("name"):
-                        idx.setdefault(str(int(m.group())), []).append(
-                            {"name": c["name"], "id": c["id"], "lang": lang})
-        self.cache["reeditions"] = {"t": time.time(), "d": idx}
-        return idx
+                    if c.get("id") and c.get("name"):
+                        liste.append({"name": c["name"], "id": c["id"], "lang": lang,
+                                      "set": data.get("name", set_id)})
+        self.cache["reeditions2"] = {"t": time.time(), "d": liste}
+        return liste
 
     def card_by_id(self, lang, card_id):
         key = f"id/{lang}/{card_id}"
@@ -621,7 +626,7 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
 
     reed = None
     if not asie:
-        for r in cat.reprints().get(str(n), []):
+        for r in []:
             if name_matches(r["name"], tn):
                 reed = r
                 break
@@ -664,6 +669,42 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
     return res
 
 
+def estimate_reedition(item, text, numbers, cfg, cat):
+    tn = norm(text)
+    lang_kw, _ = detect_language(tn)
+    lang = lang_kw or cfg["langue_par_defaut"]
+    if lang in LANGUES_ASIE or cfg["coef_langue"].get(lang) is None:
+        return None
+    cond, cond_src = final_condition(item.get("status"), detect_condition(tn), cfg)
+    if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
+        prix, prix_label = amount(item.get("total_item_price")), "protection acheteur incluse"
+    else:
+        prix, prix_label = amount(item.get("price")), "hors frais"
+    if not prix:
+        return None
+    best = None
+    for r in cat.reprints():
+        if name_matches(r["name"], tn):
+            rc = cat.card_by_id(r["lang"], r["id"])
+            c = cardmarket_cote(rc["cm"], False, cfg["type_cote"]) if rc else None
+            if c and (best is None or c < best[0]):
+                best = (c, r)
+    if not best:
+        return None
+    cote_nm = best[0] * cfg["coef_langue"][lang]
+    cote = cote_nm * cfg["coef_etat"].get(cond, 1.0)
+    n, total = numbers[0]
+    return {
+        "cond": cond, "cond_src": cond_src, "vinted_status": item.get("status"),
+        "prix": prix, "prix_label": prix_label, "lang_ambigu": False, "plusieurs": False,
+        "name": best[1]["name"], "set_name": best[1]["set"], "numero": f"{n}/{total}",
+        "lang": lang, "lang_src": "annonce" if lang_kw else "par défaut",
+        "cote_nm": cote_nm, "cote": cote, "source": "Cardmarket de la réédition",
+        "image": None, "reedition_possible": True, "reedition_appliquee": True,
+        "ratio": prix / cote,
+    }
+
+
 def authenticity(text_norm, est, item, seller):
     fort, faible = [], []
     mots = find_words(text_norm, FAUX_FORTS)
@@ -694,7 +735,7 @@ def authenticity(text_norm, est, item, seller):
         faible.append("plusieurs langues citées dans l'annonce")
     if est.get("reedition_possible"):
         if est.get("reedition_appliquee"):
-            faible.append("carte rééditée dans Célébrations (logo Pikachu 25 ans) : cote de la réédition utilisée. "
+            faible.append("RÉÉDITION (logo Pikachu 25 ou 30 ans) : cote de la réédition utilisée. "
                           "Si c'est l'originale sans logo, la cote est plus haute")
         else:
             faible.append("annoncée originale, mais existe en réédition Célébrations : vérifie qu'il n'y a pas "
@@ -728,17 +769,20 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         stats["pas de numéro de carte"] += 1
         return None
 
-    texte_n = norm(title + " " + description)
-    for noms, num in REEDITIONS:
-        if (num is None or find_numbers(num)[0] in numbers) and find_words(texte_n, noms):
-            if not find_words(texte_n, ORIGINE_MOTS):
-                stats["réédition 25/30 ans probable"] += 1
-                return None
-            break
+    def est_reed(desc):
+        t = norm(title + " " + desc)
+        liste = any((num is None or find_numbers(num)[0] in numbers) and find_words(t, noms)
+                    for noms, num in REEDITIONS) and not find_words(t, ORIGINE_MOTS)
+        return reedition or liste
 
-    est = estimate(item, title + "\n" + description, numbers, cfg, cat, reedition)
+    def evaluer(desc):
+        if est_reed(desc):
+            return estimate_reedition(item, title + "\n" + desc, numbers, cfg, cat)
+        return estimate(item, title + "\n" + desc, numbers, cfg, cat, False)
+
+    est = evaluer(description)
     if est is None:
-        stats["réédition sans cote manuelle" if reedition else "carte non identifiée"] += 1
+        stats["réédition sans cote" if est_reed(description) else "carte non identifiée"] += 1
         return None
     if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
         stats["prix normal"] += 1
@@ -748,15 +792,30 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         det = vinted.details(base, item["id"])
         description = (det or {}).get("description") or ""
         if description:
-            est2 = estimate(item, title + "\n" + description, numbers, cfg, cat, reedition)
-            if est2:
-                est = est2
+            est = evaluer(description)
+            if est is None:
+                stats["écartée après lecture de la description"] += 1
+                return None
         if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
             stats["prix normal (après lecture de la description)"] += 1
             return None
 
+    texte_n = norm(title + " " + description)
+    if est["lang"] not in LANGUES_ASIE and not find_words(texte_n, LANG_MOTS["fr"]):
+        etrangers = [l for l, c in cfg["coef_langue"].items()
+                     if c is None and l in LANG_MOTS and find_words(texte_n, LANG_MOTS[l])]
+        if etrangers:
+            stats["langue étrangère dans la description"] += 1
+            return None
+
     user_id = (item.get("user") or {}).get("id")
     seller = vinted.user(base, user_id) if user_id else None
+    if seller and est["lang_src"] == "par défaut" and est["lang"] not in LANGUES_ASIE:
+        pays = norm(str(seller.get("country_iso_code") or seller.get("country_code")
+                        or seller.get("country_title") or seller.get("country") or ""))
+        if pays and pays not in PAYS_FRANCOPHONES:
+            stats[f"vendeur hors pays francophone ({pays}), langue non précisée"] += 1
+            return None
     niveau, raisons = authenticity(norm(title + " " + description), est, item, seller)
     if niveau == 2 and not cfg["envoyer_probables_faux"]:
         stats["probable faux écarté"] += 1
