@@ -1,4 +1,5 @@
 import os
+import subprocess
 import time
 
 import vinted_bot
@@ -24,6 +25,11 @@ tour = 0
 while True:
     tour += 1
     print(f"===== Passage {tour} ({time.strftime('%H:%M:%S')}) =====", flush=True)
+    try:
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], timeout=60, check=True)
+        subprocess.run(["git", "checkout", "origin/main", "--", "config.json"], timeout=30, check=True)
+    except Exception as ex:
+        print("Config non mise à jour :", ex, flush=True)
     try:
         vinted_bot.main()
     except Exception as ex:
