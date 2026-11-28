@@ -3,6 +3,20 @@ import time
 
 import vinted_bot
 
+EXTRA = {
+    "it": ["ita", "italia", "carta", "carte pokemon ita", "rara", "rare holo ita", "ascesa eroica",
+           "destino", "scintille", "evoluzioni", "regno", "corona", "rivali", "fiamme", "ossidiana",
+           "carta pokemon", "carte pokemon italiane", "italiane", "italiana"],
+    "es": ["esp", "espana", "cartas", "destinos", "llamas"],
+    "de": ["ger", "deu", "karte", "karten", "selten", "deutsche"],
+    "pt": ["por", "portugal", "brasil", "carta pokemon pt"],
+}
+for lang, mots in EXTRA.items():
+    liste = vinted_bot.LANG_MOTS.setdefault(lang, [])
+    for m in mots:
+        if m not in liste:
+            liste.append(m)
+
 duree = float(os.environ.get("BOUCLE_MINUTES", "50"))
 pause = float(os.environ.get("PAUSE_SECONDES", "120"))
 fin = time.time() + duree * 60
