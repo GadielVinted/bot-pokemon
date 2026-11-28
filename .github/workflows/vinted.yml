@@ -32,7 +32,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BOUCLE_MINUTES: "50"
-          PAUSE_SECONDES: "60"
+          PAUSE_SECONDES: "30"
 
       - name: Sauvegarder
         if: always()

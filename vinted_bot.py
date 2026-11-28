@@ -957,7 +957,7 @@ def main():
         if tcg_calls["n"] > MAX_APPELS_COTES:
             raise RuntimeError("limite d'appels aux cotes atteinte, reprise au prochain passage")
         for attempt in range(4):
-            time.sleep(0.4)
+            time.sleep(0.25)
             r = http.get(url, timeout=20)
             if r.status_code == 404:
                 return None
@@ -1014,6 +1014,14 @@ def main():
             if not res:
                 continue
             deja_alertes.add(item_id)
+            e = res["est"]
+            cle_carte = f"{norm(e['name'])}|{e['numero']}|{e['lang']}"
+            alertes = cache.setdefault("alertes_cartes", {})
+            avant = alertes.get(cle_carte)
+            if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
+                stats["même carte déjà envoyée (24 h)"] += 1
+                continue
+            alertes[cle_carte] = [time.time(), e["prix"]]
             stats["alertes envoyées"] += 1
             print(f"  🔥 {item.get('title')} -> {round(res['est']['ratio'] * 100)} % de la cote")
             photo = (item.get("photo") or {}).get("url")
@@ -1025,11 +1033,13 @@ def main():
 
         vus = [str(i.get("id")) for i in new_items if str(i.get("id")) not in a_refaire]
         seen[cle] = (vus + seen.get(cle, []))[:MAX_SEEN * (8 if cle == "rotation" else 1)]
-        time.sleep(3)
+        time.sleep(1)
 
     active = {s["url"] for s in cfg["recherches"]} | {"rotation"}
     seen = {k: v for k, v in seen.items() if k in active}
     cat.prune()
+    cache["alertes_cartes"] = {k: v for k, v in cache.get("alertes_cartes", {}).items()
+                               if time.time() - v[0] < JOUR}
     with open(SEEN_FILE, "w", encoding="utf-8") as f:
         json.dump(seen, f)
     with open(CACHE_FILE, "w", encoding="utf-8") as f:

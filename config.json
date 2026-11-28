@@ -7,7 +7,7 @@
   "ignorer_gradees": true,
   "envoyer_probables_faux": false,
   "lire_descriptions": true,
-  "max_descriptions_par_passage": 200,
+  "max_descriptions_par_passage": 60,
   "coef_etat": {
     "NM": 1.0,
     "EX": 0.85,
@@ -30,7 +30,7 @@
   "recherches": [
     {
       "nom": "Pokémon (tout)",
-      "pages": 3,
+      "pages": 2,
       "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=1"
     },
     {
@@ -126,5 +126,5 @@
     }
   ],
   "cotes_manuelles": [],
-  "rotation_pokemon": 20
+  "rotation_pokemon": 10
 }
