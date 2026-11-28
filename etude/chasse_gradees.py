@@ -32,7 +32,7 @@ for q in RECH:
 os.makedirs("chasse/photos", exist_ok=True)
 # fusion avec les candidates déjà connues (passées en argument via le fichier existant)
 anc = {}
-if os.path.exists("chasse_prec.json"):
+if os.path.exists("chasse_prec.json") and os.path.getsize("chasse_prec.json") > 0:
     anc = json.load(open("chasse_prec.json"))
 anc.update(cands)
 # profils vendeurs + photos des nouvelles candidates (max 40 par passage)
