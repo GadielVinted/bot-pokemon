@@ -111,6 +111,14 @@ NOM_IGNORES = {
     "team", "de", "du", "la", "le", "les", "d", "l", "s", "of", "the",
 }
 
+REEDITION_MOTS = [
+    "celebrations", "celebration", "collection classique", "classic collection", "mcdonald",
+    "mcdonalds", "mc do", "mcdo", "reprint", "reedition", "anniversaire", "anniversary",
+    "anniversario", "aniversario", "jubilee",
+]
+REEDITION_RE = re.compile(r"(?<![a-z0-9])(25|30)\s?(ans|th|eme|e)(?![a-z0-9])")
+MAX_APPELS_COTES = 250
+
 NUM_RE = re.compile(r"(?<![\w/])0*(\d{1,3})\s*/\s*0*(\d{2,3})(?![\w/])")
 
 
@@ -429,7 +437,7 @@ class Vinted:
             return None
 
 
-def estimate(item, text, numbers, cfg, cat):
+def estimate(item, text, numbers, cfg, cat, reedition=False):
     tn = norm(text)
     lang_kw, ambigu = detect_language(tn)
     cond, cond_src = final_condition(item.get("status"), detect_condition(tn), cfg)
@@ -462,7 +470,7 @@ def estimate(item, text, numbers, cfg, cat):
         res["ratio"] = prix / res["cote"]
         return res
 
-    if lang_kw in ("ja", "autre"):
+    if lang_kw in ("ja", "autre") or reedition:
         return None
 
     ident = cat.identify(numbers, tn)
@@ -540,6 +548,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
     if cfg["ignorer_gradees"] and find_words(tn, GRADEE_MOTS):
         stats["carte gradée"] += 1
         return None
+    reedition = bool(find_words(tn, REEDITION_MOTS) or REEDITION_RE.search(tn))
 
     description, details_loaded = "", False
     numbers = find_numbers(title)
@@ -553,9 +562,9 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         stats["pas de numéro de carte"] += 1
         return None
 
-    est = estimate(item, title + "\n" + description, numbers, cfg, cat)
+    est = estimate(item, title + "\n" + description, numbers, cfg, cat, reedition)
     if est is None:
-        stats["carte non identifiée"] += 1
+        stats["réédition sans cote manuelle" if reedition else "carte non identifiée"] += 1
         return None
     if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
         stats["prix normal"] += 1
@@ -565,7 +574,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         det = vinted.details(base, item["id"])
         description = (det or {}).get("description") or ""
         if description:
-            est2 = estimate(item, title + "\n" + description, numbers, cfg, cat)
+            est2 = estimate(item, title + "\n" + description, numbers, cfg, cat, reedition)
             if est2:
                 est = est2
         if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
@@ -676,12 +685,22 @@ def main():
     http = requests.Session()
     http.headers["User-Agent"] = "vinted-pokemon-deals-bot"
 
+    tcg_calls = {"n": 0}
+
     def get_json(url):
-        r = http.get(url, timeout=20)
-        if r.status_code == 404:
-            return None
-        r.raise_for_status()
-        return r.json()
+        tcg_calls["n"] += 1
+        if tcg_calls["n"] > MAX_APPELS_COTES:
+            raise RuntimeError("limite d'appels aux cotes atteinte, reprise au prochain passage")
+        for attempt in range(4):
+            time.sleep(0.4)
+            r = http.get(url, timeout=20)
+            if r.status_code == 404:
+                return None
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+                time.sleep(3 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json()
 
     cat = Catalogue(get_json, cache)
     vinted = Vinted()
@@ -698,9 +717,15 @@ def main():
         except Exception as ex:
             print(f"[{name}] erreur Vinted : {ex}")
             continue
-        new_items = [i for i in items if str(i.get("id")) not in known]
+        new_items, ids_vus = [], set()
+        for i in items:
+            iid = str(i.get("id"))
+            if iid not in known and iid not in ids_vus:
+                ids_vus.add(iid)
+                new_items.append(i)
         print(f"[{name}] {len(new_items)} nouvelle(s) annonce(s)")
 
+        a_refaire = set()
         for item in reversed(new_items):
             item_id = str(item.get("id"))
             if item_id in deja_alertes:
@@ -708,8 +733,10 @@ def main():
             try:
                 res = analyse(item, base, cfg, cat, vinted, budget, stats)
             except Exception as ex:
-                stats["erreur d'analyse"] += 1
-                print(f"  erreur sur « {item.get('title')} » : {ex}")
+                a_refaire.add(item_id)
+                stats["à réessayer au prochain passage"] += 1
+                if stats["à réessayer au prochain passage"] <= 3:
+                    print(f"  erreur sur « {item.get('title')} » : {ex}")
                 continue
             if not res:
                 continue
@@ -723,7 +750,8 @@ def main():
                 print(f"  erreur Telegram : {ex}")
             time.sleep(1)
 
-        seen[url] = ([str(i.get("id")) for i in new_items] + seen.get(url, []))[:MAX_SEEN]
+        vus = [str(i.get("id")) for i in new_items if str(i.get("id")) not in a_refaire]
+        seen[url] = (vus + seen.get(url, []))[:MAX_SEEN]
         time.sleep(3)
 
     active = {s["url"] for s in cfg["recherches"]}
