@@ -126,6 +126,39 @@ SETS_REEDITION = ["cel25c"]
 ORIGINAL_MOTS = ["edition originale", "pas une reedition", "pas reedition", "non reedition",
                  "pas celebrations", "sans logo", "version originale", "carte originale"]
 
+# Cartes rééditées avec le même nom et le même numéro (Célébrations 25 ans 2021 et
+# Collection Classique 30 ans 2026). Numéro None = toutes les versions de ce nom.
+REEDITIONS = [
+    (["tortank", "blastoise"], "2/102"), (["dracaufeu", "charizard"], "4/102"),
+    (["florizarre", "venusaur"], "15/102"), (["pikachu"], "58/102"),
+    (["faux professeur chen", "imposter professor oak"], "73/102"),
+    (["leviator obscur", "dark gyarados"], "8/82"), (["team rocket"], "15/82"),
+    (["electhor", "zapdos"], "15/132"), (["melo", "cleffa"], "24/111"),
+    (["magicarpe brillant", "shining magikarp"], "66/64"), (["groudon"], "9/95"),
+    (["admin", "rocket"], "86/109"), (["mew ex"], "88/92"), (["gardevoir ex"], "93/101"),
+    (["noctali", "umbreon"], "17/17"), (["kaorine", "claydol"], "15/106"),
+    (["luxray"], "109/111"), (["carchacrok", "garchomp"], "145/147"),
+    (["donphan"], "107/123"), (["reshiram"], "113/114"), (["zekrom"], "114/114"),
+    (["mewtwo ex"], "54/99"), (["xerneas ex"], "97/146"), (["rayquaza ex"], "76/108"),
+    (["tokopiyon", "tapu lele"], "60/145"),
+    (["ondine", "misty"], "18/132"), (["rondoudou", "jigglypuff"], "69/132"),
+    (["farfuret", "sneasel"], "25/111"), (["celebi"], "106/105"), (["lugia"], "149/147"),
+    (["tyranocif obscur", "dark tyranitar"], None), (["cizayox ex", "scizor ex"], "102/115"),
+    (["metalosse", "metagross"], "11/113"), (["palkia niv x", "palkia lv x"], None),
+    (["crehelf", "uxie"], "43/146"), (["nostenfer g", "crobat g"], "47/127"),
+    (["ectoplasma", "gengar"], "94/102"), (["darkrai"], "99/102"), (["darkrai"], "100/102"),
+    (["n"], "92/101"), (["rayquaza ex"], "85/124"), (["genesect ex"], "11/101"),
+    (["amphinobi", "greninja"], "41/122"), (["solgaleo gx"], "89/149"),
+    (["mouscoto", "buzzwole"], "57/111"), (["zekrom gx"], "33/181"),
+    (["zacian v"], "138/202"), (["raikou"], "50/185"), (["mew vmax"], "114/264"),
+    (["arceus vstar"], "123/172"), (["magicarpe", "magikarp"], "203/193"),
+]
+ORIGINE_MOTS = ["edition originale", "pas une reedition", "pas reedition", "non reedition",
+                "pas celebrations", "sans logo", "version originale", "carte originale",
+                "wotc", "wizards", "1999", "2000", "edition 1", "1ere edition", "premiere edition"]
+# Codes d'extension japonais (sv2a, sv4a, s8b, s12a, m1l, m2a...) et raretés japonaises
+JP_RE = re.compile(r"(?<![a-z0-9])(sv\d{1,2}[a-z]|s\d{1,2}[a-z]|m\d[a-z]|sar|chr|csr)(?![a-z0-9])")
+
 NUM_RE = re.compile(r"(?<![\w/])0*(\d{1,3})\s*/\s*0*(\d{2,3})(?![\w/])")
 
 
@@ -156,6 +189,8 @@ def name_matches(card_name, text_norm):
 
 def detect_language(text_norm):
     found = [lang for lang, mots in LANG_MOTS.items() if find_words(text_norm, mots)]
+    if JP_RE.search(text_norm) and "ja" not in found:
+        found.append("ja")
     asie = [lang for lang in found if lang in LANGUES_ASIE]
     if len(asie) == 1:
         return asie[0], False
@@ -240,6 +275,17 @@ class Catalogue:
                         ids.append(s["id"])
         self.cache[key] = {"t": time.time(), "d": index}
         return index
+
+    def en_set_names(self):
+        entry = self.cache.get("noms_sets_en")
+        if entry and time.time() - entry["t"] < 7 * JOUR:
+            return entry["d"]
+        fr = {norm(x.get("name", "")) for x in (self.get_json(f"{TCGDEX}/fr/sets") or [])}
+        noms = sorted({norm(x.get("name", "")) for x in (self.get_json(f"{TCGDEX}/en/sets") or [])}
+                      - fr - {""})
+        noms = [n for n in noms if len(n) >= 6 and not n.isdigit()]
+        self.cache["noms_sets_en"] = {"t": time.time(), "d": noms}
+        return noms
 
     def species_names(self, dex_id):
         especes = self.cache.setdefault("especes2", {})
@@ -516,6 +562,12 @@ class Vinted:
 def estimate(item, text, numbers, cfg, cat, reedition=False):
     tn = norm(text)
     lang_kw, ambigu = detect_language(tn)
+    if not lang_kw:
+        try:
+            if find_words(tn, cat.en_set_names()):
+                lang_kw = "en"
+        except Exception:
+            pass
     cond, cond_src = final_condition(item.get("status"), detect_condition(tn), cfg)
     coef_etat = cfg["coef_etat"].get(cond, 1.0)
 
@@ -628,7 +680,11 @@ def authenticity(text_norm, est, item, seller):
     if seller:
         fc = seller.get("feedback_count")
         rep = seller.get("feedback_reputation")
-        if fc == 0:
+        if (not fc) and est["ratio"] < 0.6 and est["cote"] >= 30:
+            fort.append("vendeur sans aucune évaluation + prix très en dessous de la cote : risque de faux ou d'arnaque")
+        elif isinstance(fc, int) and fc < 5 and est["ratio"] < 0.5 and est["cote"] >= 100:
+            fort.append(f"vendeur avec seulement {fc} évaluation(s) + carte chère bradée : risque de faux")
+        elif fc == 0:
             faible.append("vendeur sans aucune évaluation")
         elif isinstance(fc, int) and fc >= 3 and isinstance(rep, (int, float)) and rep < 0.8:
             faible.append(f"vendeur mal noté ({rep * 5:.1f}/5)")
@@ -671,6 +727,14 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
     if not numbers:
         stats["pas de numéro de carte"] += 1
         return None
+
+    texte_n = norm(title + " " + description)
+    for noms, num in REEDITIONS:
+        if (num is None or find_numbers(num)[0] in numbers) and find_words(texte_n, noms):
+            if not find_words(texte_n, ORIGINE_MOTS):
+                stats["réédition 25/30 ans probable"] += 1
+                return None
+            break
 
     est = estimate(item, title + "\n" + description, numbers, cfg, cat, reedition)
     if est is None:
