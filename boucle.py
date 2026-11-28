@@ -26,8 +26,11 @@ for lang, mots in EXTRA.items():
         if m not in liste:
             liste.append(m)
 
-duree = float(os.environ.get("BOUCLE_MINUTES", "50"))
-pause = float(os.environ.get("PAUSE_SECONDES", "120"))
+if os.environ.get("RAILWAY_ENVIRONMENT"):
+    duree = float(os.environ.get("BOUCLE_MINUTES", "52560000"))
+else:
+    duree = float(os.environ.get("BOUCLE_MINUTES", "50"))
+pause = float(os.environ.get("PAUSE_SECONDES", "30"))
 fin = time.time() + duree * 60
 tour = 0
 while True:
