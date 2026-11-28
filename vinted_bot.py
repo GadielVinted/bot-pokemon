@@ -53,6 +53,8 @@ DEFAULTS = {
     },
     "recherches": [],
     "cotes_manuelles": [],
+    "gradees": {"actif": False, "prix_min_unite": 2, "prix_max_unite": 10, "note_min": 9,
+                "langues": ["fr", "ja"], "evaluations_min_vendeur": 3, "max_descriptions": 30},
     "mode_strict": False,
     "evaluations_min_vendeur": 0,
     "verification_ia": True,
@@ -84,9 +86,9 @@ GRADEE_MOTS = [
 ]
 
 LANG_MOTS = {
-    "fr": ["fr", "francais", "francaise", "vf", "version francaise", "en francais"],
-    "en": ["eng", "anglais", "anglaise", "english", "version anglaise", "en anglais", "us", "uk"],
-    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon", "japonnaise"],
+    "fr": ["fr", "francais", "francaise", "francaises", "vf", "version francaise", "en francais"],
+    "en": ["eng", "anglais", "anglaise", "anglaises", "english", "version anglaise", "en anglais", "us", "uk"],
+    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon", "japonnaise", "japonaises", "japs", "jpn"],
     "ko": ["coreen", "coreenne", "korean", "kr", "kor"],
     "zh": ["chinois", "chinoise", "chinese", "cn", "chine"],
     "de": ["allemand", "allemande", "deutsch", "german"],
@@ -893,9 +895,108 @@ def authenticity(text_norm, est, item, seller):
     return niveau, fort + faible
 
 
+GRADE_RE = re.compile(
+    r"(?<![a-z0-9])(psa|pca|cgc|bgs|beckett|sgc|ace|collect aura|collectaura|ca|tag|gem mint|note|grade|gradee)"
+    r"\s*(?:de\s*)?(10|9[.,]5|9|8[.,]5|8|7[.,]5|7|6|5|4|3|2|1)(?![0-9])")
+NB_RE = [
+    re.compile(r"(?<![a-z0-9])lot\s*(?:de\s*)?(\d{1,3})(?![0-9])"),
+    re.compile(r"(?<![a-z0-9])x\s?(\d{1,3})(?![0-9])"),
+    re.compile(r"(?<![a-z0-9])(\d{1,3})\s?x(?![a-z0-9])"),
+    re.compile(r"(?<![a-z0-9])(\d{1,3})\s*(?:cartes|carte|slabs|slab|graded|gradees|gradee)(?![a-z0-9])"),
+]
+
+
+def analyse_gradees(item, base, cfg, vinted, budget, stats):
+    g = cfg.get("gradees") or {}
+    title = item.get("title") or ""
+    description = ""
+    if budget.setdefault("desc_gradees", int(g.get("max_descriptions", 30))) > 0:
+        budget["desc_gradees"] -= 1
+        description = (vinted.details(base, item["id"]) or {}).get("description") or ""
+    t = norm(title + " " + description).replace("9 5", "9.5")
+    notes = [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t)]
+    notes = [n for n in notes if n <= 10]
+    if not notes:
+        stats["gradées : note introuvable"] += 1
+        return None
+    if min(notes) < float(g.get("note_min", 9)):
+        stats["gradées : note trop basse"] += 1
+        return None
+    nb = 0
+    for rx in NB_RE:
+        for m in rx.finditer(t):
+            v = int(m.group(1))
+            if 2 <= v <= 300:
+                nb = max(nb, v)
+    if not nb:
+        nb = len(notes) if len(notes) >= 2 and find_words(t, ["lot", "lots"]) else 1
+    if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
+        prix = amount(item.get("total_item_price"))
+    else:
+        prix = amount(item.get("price"))
+    if not prix:
+        return None
+    unite = prix / nb
+    if not (float(g.get("prix_min_unite", 2)) <= unite <= float(g.get("prix_max_unite", 10))):
+        stats["gradées : prix par carte hors fourchette"] += 1
+        return None
+    lang, _ = detect_language(t)
+    user_id = (item.get("user") or {}).get("id")
+    seller = vinted.user(base, user_id) if user_id else None
+    lang_src = "annonce"
+    if not lang and seller:
+        pays = norm(str(seller.get("country_iso_code") or seller.get("country_code")
+                        or seller.get("country_title") or seller.get("country") or ""))
+        if pays in PAYS_FRANCOPHONES:
+            lang, lang_src = "fr", "supposée (vendeur en pays francophone)"
+    if lang not in (g.get("langues") or ["fr", "ja"]):
+        stats["gradées : langue non voulue ou inconnue"] += 1
+        return None
+    raisons = []
+    if seller:
+        fc = seller.get("feedback_count") or 0
+        if fc < int(g.get("evaluations_min_vendeur", 3)):
+            stats["gradées : vendeur avec trop peu d'évaluations"] += 1
+            return None
+    mots = find_words(t, FAUX_FORTS + ["fake slab", "faux slab", "slab custom", "custom slab", "fan made"])
+    if mots:
+        stats["gradées : mots suspects"] += 1
+        return None
+    if lang_src != "annonce":
+        raisons.append("langue non écrite dans l'annonce, à vérifier sur les photos")
+    if nb > 1 and len(notes) < nb:
+        raisons.append(f"{len(notes)} note(s) trouvée(s) pour {nb} cartes : vérifie la note de chaque carte")
+    est = {"name": "LOT GRADÉES" if nb > 1 else "CARTE GRADÉE", "numero": str(item.get("id")),
+           "lang": lang, "prix": unite, "ratio": 0}
+    return {"type": "gradees", "item": item, "est": est, "seller": seller, "nb": nb,
+            "notes": notes, "prix_total": prix, "lang_src": lang_src, "raisons": raisons,
+            "niveau": 1 if raisons else 0}
+
+
+def build_message_gradees(res, base):
+    e = html.escape
+    item, s = res["item"], res.get("seller") or {}
+    url = item.get("url") or f"{base}/items/{item.get('id')}"
+    notes = ", ".join(f"{n:g}" for n in sorted(res["notes"], reverse=True)[:12])
+    vend = f"\n👤 {e(str(s.get('login', 'vendeur')))} · {s.get('feedback_count', '?')} évaluation(s)" if s else ""
+    avert = ("\n⚠️ À vérifier :\n" + "\n".join(f"• {e(r)}" for r in res["raisons"])) if res["raisons"] else ""
+    titre = f"🏅 <b>{'LOT DE ' + str(res['nb']) + ' CARTES GRADÉES' if res['nb'] > 1 else 'CARTE GRADÉE'}</b>"
+    return (
+        f"{titre}\n"
+        f"💶 <b>{euros(res['est']['prix'])} par carte</b> · {euros(res['prix_total'])} au total\n"
+        f"⭐ Notes : {e(notes)} (minimum {min(res['notes']):g})\n"
+        f"🔤 Langue : {LANG_NOMS.get(res['est']['lang'], res['est']['lang'])} ({e(res['lang_src'])})"
+        f"{vend}{avert}\n"
+        f"📝 {e(item.get('title') or '')}\n"
+        f'<a href="{e(url)}">👉 Voir l\'annonce</a>'
+    )
+
+
 def analyse(item, base, cfg, cat, vinted, budget, stats):
     title = item.get("title") or ""
     tn = norm(title)
+    if find_words(tn, GRADEE_MOTS) and (cfg.get("gradees") or {}).get("actif"):
+        return analyse_gradees(item, base, cfg, vinted, budget, stats)
     if find_words(tn, LOT_MOTS) or LOT_RE.search(tn):
         stats["lot / produit scellé"] += 1
         return None
@@ -1261,6 +1362,8 @@ def main():
             deja_alertes.add(item_id)
             e = res["est"]
             cle_carte = f"{norm(e['name'])}|{e['numero']}|{e['lang']}"
+            if res.get("type") == "gradees":
+                cle_carte = "gradees|" + item_id
             alertes = cache.setdefault("alertes_cartes", {})
             avant = alertes.get(cle_carte)
             if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
@@ -1271,7 +1374,8 @@ def main():
             print(f"  🔥 {item.get('title')} -> {round(res['est']['ratio'] * 100)} % de la cote")
             photo = (item.get("photo") or {}).get("url")
             try:
-                send_telegram(token, chat_id, build_message(res, base), photo)
+                msg = build_message_gradees(res, base) if res.get("type") == "gradees" else build_message(res, base)
+                send_telegram(token, chat_id, msg, photo)
             except Exception as ex:
                 print(f"  erreur Telegram : {ex}")
             time.sleep(1)

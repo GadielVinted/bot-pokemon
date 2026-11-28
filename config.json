@@ -113,6 +113,31 @@
       "pages": 1,
       "url": "https://www.vinted.be/catalog?search_text=pokemon%20japonaise&order=newest_first&price_from=1",
       "langue_par_defaut": null
+    },
+    {
+      "nom": "Gradées : lot",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lot%20carte%20grad%C3%A9e%20pokemon&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Gradées : PCA",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20pca&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Gradées : PSA",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20psa&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Gradées : Collect Aura",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20collect%20aura&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Gradées : carte gradée",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon%20grad%C3%A9e&order=newest_first&price_from=2"
     }
   ],
   "cotes_manuelles": [],
@@ -120,5 +145,17 @@
   "mode_strict": true,
   "evaluations_min_vendeur": 10,
   "verification_ia": true,
-  "modele_ia": "gemini-flash-latest"
+  "modele_ia": "gemini-flash-latest",
+  "gradees": {
+    "actif": true,
+    "prix_min_unite": 2,
+    "prix_max_unite": 10,
+    "note_min": 9,
+    "langues": [
+      "fr",
+      "ja"
+    ],
+    "evaluations_min_vendeur": 3,
+    "max_descriptions": 30
+  }
 }
