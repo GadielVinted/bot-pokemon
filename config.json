@@ -1,6 +1,6 @@
 {
   "seuil_bonne_affaire": 0.75,
-  "cote_minimum": 1,
+  "cote_minimum": 30,
   "prix_avec_frais_protection": true,
   "type_cote": "prudent",
   "langue_par_defaut": "fr",
