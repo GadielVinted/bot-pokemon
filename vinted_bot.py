@@ -782,6 +782,38 @@ def load_config():
     return cfg
 
 
+def rotation_searches(cfg, cat, cache):
+    n = int(cfg.get("rotation_pokemon", 0) or 0)
+    if n <= 0:
+        return []
+    total = cache.get("nb_pokemon")
+    if not total:
+        try:
+            total = (cat.get_json(f"{POKEAPI}?limit=1") or {}).get("count") or 1025
+        except Exception:
+            total = 1025
+        cache["nb_pokemon"] = total
+    idx = int(cache.get("rotation_idx", 0)) % total
+    out = []
+    for k in range(n):
+        dex = (idx + k) % total + 1
+        try:
+            names = cat.species_names(dex)
+        except Exception:
+            break
+        if not names:
+            continue
+        q = quote_plus(names[0] + " pokemon")
+        out.append({
+            "nom": f"Rotation #{dex} {names[0]}", "pages": 1, "seen_key": "rotation",
+            "url": f"https://www.vinted.fr/catalog?search_text={q}&order=newest_first&price_from=1",
+        })
+    cache["rotation_idx"] = (idx + n) % total
+    if out:
+        print(f"Rotation : {out[0]['nom']} -> {out[-1]['nom']}")
+    return out
+
+
 def main():
     token = os.environ.get("TELEGRAM_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
@@ -821,13 +853,14 @@ def main():
     for ids in seen.values():
         deja_analysees.update(ids)
 
-    for search in cfg["recherches"]:
+    for search in cfg["recherches"] + rotation_searches(cfg, cat, cache):
         name, url = search.get("nom", "Recherche"), search["url"]
+        cle = search.get("seen_key", url)
         base, params = url_to_api(url)
         cfg_s = dict(cfg)
         if "langue_par_defaut" in search:
             cfg_s["langue_par_defaut"] = search["langue_par_defaut"]
-        known = set(seen.get(url, []))
+        known = set(seen.get(cle, []))
         try:
             items = vinted.search(base, params, known, max_pages=int(search.get("pages", 2)))
         except Exception as ex:
@@ -868,10 +901,10 @@ def main():
             time.sleep(1)
 
         vus = [str(i.get("id")) for i in new_items if str(i.get("id")) not in a_refaire]
-        seen[url] = (vus + seen.get(url, []))[:MAX_SEEN]
+        seen[cle] = (vus + seen.get(cle, []))[:MAX_SEEN * (8 if cle == "rotation" else 1)]
         time.sleep(3)
 
-    active = {s["url"] for s in cfg["recherches"]}
+    active = {s["url"] for s in cfg["recherches"]} | {"rotation"}
     seen = {k: v for k, v in seen.items() if k in active}
     cat.prune()
     with open(SEEN_FILE, "w", encoding="utf-8") as f:

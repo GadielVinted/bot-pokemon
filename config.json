@@ -80,51 +80,6 @@
       "url": "https://www.vinted.fr/catalog?search_text=dracaufeu&order=newest_first&price_from=1"
     },
     {
-      "nom": "Pikachu",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=pikachu&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Evoli",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=evoli&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Mewtwo",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=mewtwo&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Lugia",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=lugia&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Rayquaza",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=rayquaza&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Ectoplasma",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=ectoplasma&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Noctali",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=noctali&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Mew Pokemon",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=mew%20pokemon&order=newest_first&price_from=1"
-    },
-    {
-      "nom": "Florizarre Tortank",
-      "pages": 1,
-      "url": "https://www.vinted.fr/catalog?search_text=florizarre%20tortank&order=newest_first&price_from=1"
-    },
-    {
       "nom": "Belgique",
       "pages": 2,
       "url": "https://www.vinted.be/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
@@ -170,5 +125,6 @@
       "langue_par_defaut": null
     }
   ],
-  "cotes_manuelles": []
+  "cotes_manuelles": [],
+  "rotation_pokemon": 20
 }
