@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bot Vinted -> Telegram : bonnes affaires sur les cartes Pokémon."""
 
+import base64
 import html
 import json
 import os
@@ -52,6 +53,10 @@ DEFAULTS = {
     },
     "recherches": [],
     "cotes_manuelles": [],
+    "mode_strict": False,
+    "evaluations_min_vendeur": 0,
+    "verification_ia": True,
+    "modele_ia": "gemini-flash-latest",
 }
 
 ETAT_NOMS = {"NM": "Near Mint", "EX": "Excellent", "GD": "Good",
@@ -669,6 +674,75 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
     return res
 
 
+IA_PROMPT = """Tu es expert en cartes Pokémon. Regarde les photos de cette annonce Vinted.
+Annonce : « {titre} ». Carte attendue : {nom} {numero}.
+Réponds UNIQUEMENT en JSON avec ces clés :
+"carte_visible": true/false (une seule carte Pokémon est clairement visible),
+"meme_carte": true/false (c'est bien {nom} et le numéro {numero} si lisible),
+"numero_lu": le numéro imprimé en bas de la carte (ex "11/113") ou "",
+"langue": "fr", "ja", "en", "it", "de", "es", "pt", "ko", "zh" ou "?" (langue du texte imprimé SUR la carte),
+"logo_reedition": "aucun", "25" ou "30" (petit logo Pikachu « 25 » ou « 30 » sur l'illustration = réédition),
+"etat": "NM", "EX", "GD", "LP", "PL" ou "PO" (plis, coins blancs, rayures, bords abîmés visibles),
+"faux_probable": true/false (couleurs délavées, police incorrecte, carte dorée/métal, texte flou, dos suspect),
+"confiance": nombre entre 0 et 1,
+"remarque": une phrase courte en français."""
+
+
+def telecharger_photos(item, maxi=3):
+    urls = []
+    for ph in (item.get("photos") or []):
+        if isinstance(ph, dict):
+            u = ph.get("full_size_url") or ph.get("url")
+            if u:
+                urls.append(u)
+    if not urls and (item.get("photo") or {}).get("url"):
+        urls.append(item["photo"]["url"])
+    images = []
+    for u in urls[:maxi]:
+        try:
+            r = requests.get(u, timeout=20, headers={"User-Agent": HEADERS["User-Agent"]})
+            if r.ok and len(r.content) < 6_000_000:
+                mime = r.headers.get("Content-Type", "image/jpeg").split(";")[0]
+                images.append((mime if mime.startswith("image/") else "image/jpeg",
+                               base64.b64encode(r.content).decode()))
+        except Exception:
+            continue
+    return images
+
+
+def verifier_ia(item, est, cfg):
+    cle = os.environ.get("GEMINI_API_KEY")
+    if not cle or not cfg.get("verification_ia", True):
+        return None
+    images = telecharger_photos(item)
+    if not images:
+        return {"erreur": "pas de photo"}
+    prompt = IA_PROMPT.format(titre=item.get("title", ""), nom=est["name"], numero=est["numero"])
+    parts = [{"text": prompt}] + [{"inline_data": {"mime_type": m, "data": d}} for m, d in images]
+    body = {"contents": [{"parts": parts}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    for modele in dict.fromkeys([cfg.get("modele_ia") or "gemini-flash-latest", "gemini-flash-lite-latest"]):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent"
+        for essai in range(2):
+            try:
+                r = requests.post(url, json=body, headers={"x-goog-api-key": cle}, timeout=60)
+                if r.status_code == 429:
+                    time.sleep(8)
+                    continue
+                if not r.ok:
+                    print(f"  IA {modele} : erreur {r.status_code} {r.text[:150]}")
+                    break
+                txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                txt = txt.strip().strip("`")
+                if txt.startswith("json"):
+                    txt = txt[4:]
+                return json.loads(txt)
+            except Exception as ex:
+                print(f"  IA {modele} : {ex}")
+                break
+    return {"erreur": "IA indisponible"}
+
+
 def estimate_reedition(item, text, numbers, cfg, cat):
     tn = norm(text)
     lang_kw, _ = detect_language(tn)
@@ -769,16 +843,25 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         stats["pas de numéro de carte"] += 1
         return None
 
-    def est_reed(desc):
+    ia_dispo = bool(os.environ.get("GEMINI_API_KEY")) and cfg.get("verification_ia", True)
+
+    def est_reed(desc, liste_ok=True):
         t = norm(title + " " + desc)
+        rd = reedition or bool(find_words(t, REEDITION_MOTS) or REEDITION_RE.search(t))
+        if not liste_ok:
+            return rd
         liste = any((num is None or find_numbers(num)[0] in numbers) and find_words(t, noms)
                     for noms, num in REEDITIONS) and not find_words(t, ORIGINE_MOTS)
-        return reedition or liste
+        return rd or liste
 
-    def evaluer(desc):
-        if est_reed(desc):
-            return estimate_reedition(item, title + "\n" + desc, numbers, cfg, cat)
-        return estimate(item, title + "\n" + desc, numbers, cfg, cat, False)
+    def evaluer(desc, it=None, titre=None, liste_ok=None):
+        it = it or item
+        titre = title if titre is None else titre
+        if liste_ok is None:
+            liste_ok = not ia_dispo
+        if est_reed(desc, liste_ok):
+            return estimate_reedition(it, titre + "\n" + desc, numbers, cfg, cat)
+        return estimate(it, titre + "\n" + desc, numbers, cfg, cat, False)
 
     est = evaluer(description)
     if est is None:
@@ -816,6 +899,77 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         if pays and pays not in PAYS_FRANCOPHONES:
             stats[f"vendeur hors pays francophone ({pays}), langue non précisée"] += 1
             return None
+    strict = cfg.get("mode_strict")
+    if strict and est.get("plusieurs"):
+        stats["strict : plusieurs extensions possibles"] += 1
+        return None
+    if seller:
+        fc = seller.get("feedback_count") or 0
+        if fc < int(cfg.get("evaluations_min_vendeur", 0) or 0):
+            stats["strict : vendeur avec trop peu d'évaluations"] += 1
+            return None
+        if strict and est["lang"] not in LANGUES_ASIE:
+            pays = norm(str(seller.get("country_iso_code") or seller.get("country_code")
+                            or seller.get("country_title") or seller.get("country") or ""))
+            if pays and pays not in PAYS_FRANCOPHONES:
+                stats["strict : vendeur hors pays francophone"] += 1
+                return None
+
+    ia = verifier_ia(item, est, cfg)
+    if ia and not ia.get("erreur"):
+        stats["vérifiées par l'IA"] += 1
+        if not ia.get("carte_visible", True) or ia.get("meme_carte") is False:
+            stats["IA : pas la bonne carte / pas visible"] += 1
+            return None
+        if ia.get("faux_probable"):
+            stats["IA : faux probable"] += 1
+            print(f"  ❌ IA faux probable : {title} -> {ia.get('remarque')}")
+            return None
+        lu = find_numbers(str(ia.get("numero_lu") or ""))
+        if lu and lu[0] not in numbers:
+            stats["IA : numéro différent de l'annonce"] += 1
+            return None
+        mots = {"fr": " francais", "ja": " japonais", "ko": " coreen", "zh": " chinois",
+                "en": " english", "it": " italiano", "de": " deutsch", "es": " espanol", "pt": " portugues"}
+        etats = {"NM": " near mint", "EX": " excellent", "GD": " good", "LP": " light played",
+                 "PL": " played", "PO": " poor"}
+        langue_ia = ia.get("langue") if ia.get("langue") in mots else None
+        if langue_ia and cfg["coef_langue"].get(langue_ia) is None:
+            stats["IA : langue non voulue"] += 1
+            return None
+        logo = str(ia.get("logo_reedition") or "aucun")
+        extra = (" carte " + mots[langue_ia] if langue_ia else "")
+        extra += " 30 ans" if logo in ("25", "30") else (" version originale" if logo == "aucun" else "")
+        extra += etats.get(ia.get("etat"), "")
+        texte_ia, titre_ia = norm(description + extra), norm(title)
+        if langue_ia:
+            for l, m in LANG_MOTS.items():
+                if l != langue_ia:
+                    for w in m:
+                        motif = rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])"
+                        texte_ia = re.sub(motif, " ", texte_ia)
+                        titre_ia = re.sub(motif, " ", titre_ia)
+            if langue_ia != "ja":
+                titre_ia = JP_RE.sub(" ", JP_FAIBLE_RE.sub(" ", titre_ia))
+        est2 = evaluer(texte_ia, dict(item, status=None), titre_ia, liste_ok=True)
+        if est2 is None:
+            stats["IA : carte non évaluable après vérification"] += 1
+            return None
+        est = est2
+        est["lang_src"] = "vérifiée par l'IA" if langue_ia else est["lang_src"]
+        est["cond_src"] = "IA (photos)"
+        est["ia"] = ia
+        if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
+            stats["IA : plus une affaire après vérification (état/langue/réédition)"] += 1
+            return None
+        if strict and float(ia.get("confiance") or 0) < 0.6:
+            stats["IA : pas assez sûre d'elle"] += 1
+            return None
+    elif strict:
+        if est["lang_src"] not in ("annonce",) and est["lang"] not in LANGUES_ASIE:
+            stats["strict : langue non écrite (sans IA)"] += 1
+            return None
+
     niveau, raisons = authenticity(norm(title + " " + description), est, item, seller)
     if niveau == 2 and not cfg["envoyer_probables_faux"]:
         stats["probable faux écarté"] += 1
@@ -833,6 +987,13 @@ def build_message(res, base):
     vinted_etat = f" (Vinted : {e(est['vinted_status'])})" if est.get("vinted_status") else ""
     set_txt = f" · {e(est['set_name'])}" if est.get("set_name") else ""
 
+    ia = est.get("ia")
+    ia_txt = ""
+    if ia:
+        logo = ia.get("logo_reedition") or "aucun"
+        ia_txt = (f"\n🤖 IA (photos) : état {e(str(ia.get('etat', '?')))}, langue {e(str(ia.get('langue', '?')))}, "
+                  f"logo réédition : {e(str(logo))}, confiance {float(ia.get('confiance') or 0):.0%}"
+                  + (f"\n💬 {e(str(ia.get('remarque')))}" if ia.get("remarque") else ""))
     if res["niveau"] == 0:
         verdict = "✅ Aucun signe de faux détecté"
     elif res["niveau"] == 1:
@@ -856,7 +1017,7 @@ def build_message(res, base):
         f"📊 Cote : {euros(est['cote'])} pour cet état · {euros(est['cote_nm'])} en NM ({e(est['source'])})\n"
         f"🃏 État : {est['cond']} – {ETAT_NOMS.get(est['cond'], '')}{vinted_etat}\n"
         f"🔤 Langue : {lang_txt} ({est['lang_src']})"
-        f"{seller_txt}\n"
+        f"{seller_txt}{ia_txt}\n"
         f"{verdict}\n"
         f"📝 {e(item.get('title') or '')}\n"
         f'<a href="{e(url)}">👉 Voir l\'annonce</a> · <a href="{e(cm_url)}">📈 Cardmarket</a>'

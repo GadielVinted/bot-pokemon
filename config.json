@@ -1,5 +1,5 @@
 {
-  "seuil_bonne_affaire": 0.75,
+  "seuil_bonne_affaire": 0.65,
   "cote_minimum": 30,
   "prix_avec_frais_protection": true,
   "type_cote": "prudent",
@@ -7,7 +7,7 @@
   "ignorer_gradees": true,
   "envoyer_probables_faux": false,
   "lire_descriptions": true,
-  "max_descriptions_par_passage": 60,
+  "max_descriptions_par_passage": 40,
   "coef_etat": {
     "NM": 1.0,
     "EX": 0.85,
@@ -30,12 +30,12 @@
   "recherches": [
     {
       "nom": "Pokémon (tout)",
-      "pages": 2,
+      "pages": 3,
       "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=1"
     },
     {
       "nom": "Cartes Pokémon",
-      "pages": 2,
+      "pages": 3,
       "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
     },
     {
@@ -81,17 +81,17 @@
     },
     {
       "nom": "Belgique",
-      "pages": 2,
+      "pages": 3,
       "url": "https://www.vinted.be/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
     },
     {
       "nom": "Belgique (tout)",
-      "pages": 1,
+      "pages": 3,
       "url": "https://www.vinted.be/catalog?search_text=pokemon&order=newest_first&price_from=1"
     },
     {
       "nom": "Luxembourg",
-      "pages": 1,
+      "pages": 3,
       "url": "https://www.vinted.lu/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
     },
     {
@@ -126,5 +126,9 @@
     }
   ],
   "cotes_manuelles": [],
-  "rotation_pokemon": 10
+  "rotation_pokemon": 0,
+  "mode_strict": true,
+  "evaluations_min_vendeur": 10,
+  "verification_ia": true,
+  "modele_ia": "gemini-flash-latest"
 }
