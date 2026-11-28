@@ -311,6 +311,8 @@ class Catalogue:
     def card(self, lang, set_id, n):
         key = f"{lang}/{set_id}/{n}"
         entry = self.cache["cartes"].get(key)
+        if entry and entry["d"] and "vd" not in entry["d"]:
+            entry = None
         if entry:
             ttl = JOUR if entry["d"] else 7 * JOUR
             if time.time() - entry["t"] < ttl:
@@ -329,6 +331,12 @@ class Catalogue:
                     "cm": (raw.get("pricing") or {}).get("cardmarket") or {},
                     "image": raw.get("image"),
                     "dex": raw.get("dexId") or [],
+                    "vd": [{"type": str(v.get("type") or "").lower(),
+                            "subtype": str(v.get("subtype") or "").lower(),
+                            "stamp": bool(v.get("stamp")),
+                            "cm": ((v.get("pricing") or {}).get("cardmarket") or {})}
+                           for v in (raw.get("variants_detailed") or [])],
+                    "tcg": (raw.get("pricing") or {}).get("tcgplayer") or {},
                 }
                 break
         self.cache["cartes"][key] = {"t": time.time(), "d": data}
@@ -414,6 +422,63 @@ def cardmarket_cote(cm, reverse, mode):
     if reverse:
         return pick("-holo") or pick("")
     return pick("") or pick("-holo")
+
+
+def detect_variante(text_norm):
+    if find_words(text_norm, ["reverse", "reverse holo", "revers", "rev holo"]):
+        return "reverse"
+    if find_words(text_norm, ["non holo", "pas holo", "non holographique", "sans holo"]):
+        return "normal"
+    if find_words(text_norm, ["holo", "holographique", "holographic"]):
+        return "holo"
+    return None
+
+
+TCG_CLES = {"normal": ["normal", "unlimited", "unlimitedNormal"],
+            "holo": ["holofoil", "unlimitedHolofoil", "holo"],
+            "reverse": ["reverse-holofoil", "reverseHolofoil", "reverse"]}
+
+
+def cote_carte(card, variante, mode):
+    """Cote de la bonne version (normale / holo / reverse, sans tampon), recoupée avec TCGplayer.
+    Renvoie (cote, version, incertaine, douteuse)."""
+    vds = [v for v in card.get("vd") or []
+           if not v["stamp"] and v["subtype"] in ("", "none", "illimite", "illimité", "unlimited")]
+    prix = {}
+    for v in vds:
+        t = "reverse" if "reverse" in v["type"] else ("holo" if "holo" in v["type"] else "normal")
+        c = cardmarket_cote(v["cm"], t == "reverse", mode)
+        if c:
+            prix[t] = min(prix.get(t, c), c)
+    if not prix:
+        variants = card.get("variants") or {}
+        types = [t for t in ("normal", "holo", "reverse") if variants.get(t)] or ["normal"]
+        for t in types:
+            c = cardmarket_cote(card.get("cm") or {}, t == "reverse", mode)
+            if c:
+                prix[t] = c
+    if not prix:
+        return None, None, False, False
+    tcg = card.get("tcg") or {}
+    douteuses = set()
+    for t in list(prix):
+        for k in TCG_CLES[t]:
+            mp = (tcg.get(k) or {}).get("marketPrice") if isinstance(tcg.get(k), dict) else None
+            if isinstance(mp, (int, float)) and mp > 0:
+                eur = mp * 0.92
+                if prix[t] > 2.5 * eur:
+                    prix[t] = eur * 1.2
+                    douteuses.add(t)
+                break
+    incertaine = False
+    if variante in prix:
+        version = variante
+    elif variante == "holo" and "reverse" in prix and "holo" not in prix:
+        version = "reverse"
+    else:
+        version = min(prix, key=prix.get)
+        incertaine = len(prix) > 1 and max(prix.values()) > 1.3 * min(prix.values())
+    return prix[version], version, incertaine, version in douteuses
 
 
 def manual_match(entries, numbers, text_norm, lang):
@@ -619,15 +684,16 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
     if not ident:
         return None
     n, total, candidates = ident
-    reverse = bool(find_words(tn, ["reverse"]))
+    variante = detect_variante(tn)
+    reverse = variante == "reverse"
     options = []
     for card, name_lang in candidates:
-        c = cardmarket_cote(card["cm"], reverse and card["variants"].get("reverse"), cfg["type_cote"])
+        c, version, incertaine, douteuse = cote_carte(card, variante, cfg["type_cote"])
         if c:
-            options.append((c, card, name_lang))
+            options.append((c, card, name_lang, version, incertaine, douteuse))
     if not options:
         return None
-    cote_nm, card, name_lang = min(options, key=lambda o: o[0])
+    cote_nm, card, name_lang, version, incertaine, douteuse = min(options, key=lambda o: o[0])
 
     reed = None
     if not asie:
@@ -666,7 +732,8 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
         "name": card.get("name_fr") or card["name"], "set_name": card["set_name"],
         "numero": f"{card['local_id']}/{card.get('official') or total}",
         "lang": lang, "lang_src": lang_src, "cote_nm": cote_nm * coef_lang, "cote": cote,
-        "source": source + (" reverse" if reverse else ""),
+        "source": source + (" · cote recoupée TCGplayer" if douteuse else ""),
+        "version": version, "version_incertaine": incertaine, "cote_douteuse": douteuse,
         "plusieurs": len(options) > 1 and not reed_appliquee, "image": card.get("image"),
         "reedition_possible": bool(reed), "reedition_appliquee": reed_appliquee,
     })
@@ -683,6 +750,8 @@ Réponds UNIQUEMENT en JSON avec ces clés :
 "langue": "fr", "ja", "en", "it", "de", "es", "pt", "ko", "zh" ou "?" (langue du texte imprimé SUR la carte),
 "logo_reedition": "aucun", "25" ou "30" (petit logo Pikachu « 25 » ou « 30 » sur l'illustration = réédition),
 "etat": "NM", "EX", "GD", "LP", "PL" ou "PO" (plis, coins blancs, rayures, bords abîmés visibles),
+"version": "normale" (rien ne brille), "holo" (seule l'illustration brille), "reverse" (le cadre/fond hors illustration brille) ou "?",
+"tampon": true/false (tampon ou logo spécial imprimé : promo, prerelease, staff, Pokémon Together...),
 "faux_probable": true/false (couleurs délavées, police incorrecte, carte dorée/métal, texte flou, dos suspect),
 "confiance": nombre entre 0 et 1,
 "remarque": une phrase courte en français."""
@@ -814,6 +883,10 @@ def authenticity(text_norm, est, item, seller):
         else:
             faible.append("annoncée originale, mais existe en réédition Célébrations : vérifie qu'il n'y a pas "
                           "le logo Pikachu 25 ans sur la photo")
+    if est.get("version_incertaine"):
+        faible.append(f"version (normale / holo / reverse) non précisée : cote de la version la moins chère ({est.get('version')})")
+    if est.get("cote_douteuse"):
+        faible.append("cote Cardmarket incohérente, remplacée par une estimation TCGplayer plus prudente")
     if est.get("plusieurs"):
         faible.append("ce numéro existe dans plusieurs extensions : vérifie laquelle (cote la plus basse retenue)")
     niveau = 2 if fort else 1 if faible else 0
@@ -941,6 +1014,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         extra = (" carte " + mots[langue_ia] if langue_ia else "")
         extra += " 30 ans" if logo in ("25", "30") else (" version originale" if logo == "aucun" else "")
         extra += etats.get(ia.get("etat"), "")
+        extra += {"normale": " non holo", "holo": " holo", "reverse": " reverse"}.get(str(ia.get("version")), "")
         texte_ia, titre_ia = norm(description + extra), norm(title)
         if langue_ia:
             for l, m in LANG_MOTS.items():
@@ -951,6 +1025,10 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
                         titre_ia = re.sub(motif, " ", titre_ia)
             if langue_ia != "ja":
                 titre_ia = JP_RE.sub(" ", JP_FAIBLE_RE.sub(" ", titre_ia))
+        if ia.get("version") in ("normale", "holo", "reverse"):
+            for w in ["reverse holo", "rev holo", "reverse", "revers", "non holo", "pas holo", "sans holo",
+                      "non holographique", "holographique", "holographic", "holo"]:
+                titre_ia = re.sub(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", " ", titre_ia)
         est2 = evaluer(texte_ia, dict(item, status=None), titre_ia, liste_ok=True)
         if est2 is None:
             stats["IA : carte non évaluable après vérification"] += 1
@@ -959,6 +1037,8 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         est["lang_src"] = "vérifiée par l'IA" if langue_ia else est["lang_src"]
         est["cond_src"] = "IA (photos)"
         est["ia"] = ia
+        if ia.get("tampon"):
+            est["version_incertaine"] = True
         if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
             stats["IA : plus une affaire après vérification (état/langue/réédition)"] += 1
             return None
@@ -966,6 +1046,9 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
             stats["IA : pas assez sûre d'elle"] += 1
             return None
     elif strict:
+        if est.get("version_incertaine"):
+            stats["strict : version holo/reverse incertaine (sans IA)"] += 1
+            return None
         if est["lang_src"] not in ("annonce",) and est["lang"] not in LANGUES_ASIE:
             stats["strict : langue non écrite (sans IA)"] += 1
             return None
@@ -1015,6 +1098,7 @@ def build_message(res, base):
         f"<b>{e(est['name'])}</b> {e(est['numero'])}{set_txt}\n"
         f"💶 Prix : <b>{euros(est['prix'])}</b> ({est['prix_label']})\n"
         f"📊 Cote : {euros(est['cote'])} pour cet état · {euros(est['cote_nm'])} en NM ({e(est['source'])})\n"
+        f"✨ Version : {e(str(est.get('version') or '?'))}\n"
         f"🃏 État : {est['cond']} – {ETAT_NOMS.get(est['cond'], '')}{vinted_etat}\n"
         f"🔤 Langue : {lang_txt} ({est['lang_src']})"
         f"{seller_txt}{ia_txt}\n"
