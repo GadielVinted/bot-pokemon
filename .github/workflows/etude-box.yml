@@ -1,5 +1,10 @@
 name: Étude des box (nuit)
 on: workflow_dispatch
+permissions:
+  contents: write
+concurrency:
+  group: etude-box
+  cancel-in-progress: false
 jobs:
   releve:
     runs-on: ubuntu-latest
@@ -11,8 +16,14 @@ jobs:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
       - run: PYTHONPATH=. python -u etude/releve.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: releve-${{ github.run_id }}
-          path: releves/
-          retention-days: 5
+      - name: Ranger le relevé sur la branche etude-data
+        run: |
+          git config user.name "etude-bot"; git config user.email "etude-bot@users.noreply.github.com"
+          mkdir -p /tmp/r && cp releves/*.json /tmp/r/
+          if git ls-remote --exit-code origin etude-data >/dev/null; then
+            git fetch -q --depth 1 origin etude-data && git checkout -q -B etude-data FETCH_HEAD
+          else
+            git checkout -q --orphan etude-data && git rm -rqf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p releves && cp /tmp/r/*.json releves/ && gzip -f releves/*.json
+          git add releves && git commit -qm "Relevé $(date -u +%H:%M)" && git push -q origin etude-data
