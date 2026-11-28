@@ -15,7 +15,9 @@ for q in RECHERCHES:
         print("erreur", q, ex); continue
     for it in items:
         t = v.norm(it.get("title") or "")
-        if not re.search(r"(?<![a-z])(box|boite|boîte|mystere|mystery|surprise|pochette)(?![a-z])", t):
+        if not re.search(r"(?<![a-z])(box|boite|mystere|mystery|surprise|pochette)(?![a-z])", t):
+            continue
+        if re.search(r"(?<![a-z])(booster box|display|etb|scelle|sealed|sigillato|switch|ds|jeu|figurine|peluche|peluches|gomme|gommes|chiikawa|sanrio|funko|lego|poster|vetement|t shirt|sweat|pyjama|plush|blind box|elite trainer|coffret dresseur)(?![a-z])", t):
             continue
         iid = str(it.get("id"))
         u = it.get("user") or {}
@@ -29,11 +31,11 @@ for q in RECHERCHES:
             vendeurs[str(u["id"])]["annonces"] += 1
     time.sleep(2)
 # profils des vendeurs (évaluations = ventes approximatives)
-for uid, d in sorted(vendeurs.items(), key=lambda x: -x[1]["annonces"])[:80]:
+for uid, d in sorted(vendeurs.items(), key=lambda x: -x[1]["annonces"])[:220]:
     p = vin.user(base, uid) or {}
     d.update({k: p.get(k) for k in ("feedback_count", "feedback_reputation", "item_count", "country_iso_code",
                                     "positive_feedback_count", "given_item_count", "taken_item_count")})
-    time.sleep(0.7)
+    time.sleep(0.4)
 snap = {"t": time.time(), "heure": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "annonces": annonces, "vendeurs": vendeurs}
 os.makedirs("releves", exist_ok=True)
 json.dump(snap, open(f"releves/releve_{int(time.time())}.json", "w"), ensure_ascii=False)

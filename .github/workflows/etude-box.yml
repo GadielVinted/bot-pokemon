@@ -8,22 +8,24 @@ concurrency:
 jobs:
   releve:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
+      - name: Récupérer les données précédentes
+        run: |
+          git fetch -q --depth 1 origin etude-data && git show FETCH_HEAD:chasse/candidates.json > chasse_prec.json 2>/dev/null || true
+          mkdir -p chasse_prec_photos; for d in $(git ls-tree --name-only FETCH_HEAD chasse/photos/ 2>/dev/null); do mkdir -p "chasse_prec_photos/$(basename $d)"; done
       - run: PYTHONPATH=. python -u etude/releve.py
-      - name: Ranger le relevé sur la branche etude-data
+      - run: PYTHONPATH=. python -u etude/chasse_gradees.py
+      - name: Ranger sur la branche etude-data
         run: |
           git config user.name "etude-bot"; git config user.email "etude-bot@users.noreply.github.com"
-          mkdir -p /tmp/r && cp releves/*.json /tmp/r/
-          if git ls-remote --exit-code origin etude-data >/dev/null; then
-            git fetch -q --depth 1 origin etude-data && git checkout -q -B etude-data FETCH_HEAD
-          else
-            git checkout -q --orphan etude-data && git rm -rqf . >/dev/null 2>&1 || true
-          fi
-          mkdir -p releves && cp /tmp/r/*.json releves/ && gzip -f releves/*.json
-          git add releves && git commit -qm "Relevé $(date -u +%H:%M)" && git push -q origin etude-data
+          rm -rf /tmp/r && mkdir -p /tmp/r && cp -r releves chasse /tmp/r/
+          git fetch -q --depth 1 origin etude-data && git checkout -q -f -B etude-data FETCH_HEAD
+          mkdir -p releves chasse && cp /tmp/r/releves/*.json releves/ && gzip -f releves/*.json
+          cp -r /tmp/r/chasse/. chasse/
+          git add releves chasse && git commit -qm "Relevé $(date -u +%H:%M)" && git push -q origin etude-data
