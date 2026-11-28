@@ -121,7 +121,7 @@ REEDITION_MOTS = [
     "anniversario", "aniversario", "jubilee",
 ]
 REEDITION_RE = re.compile(r"(?<![a-z0-9])(25|30)\s?(ans|th|eme|e)(?![a-z0-9])")
-MAX_APPELS_COTES = 400
+MAX_APPELS_COTES = 900
 SETS_REEDITION = ["cel25c"]
 ORIGINAL_MOTS = ["edition originale", "pas une reedition", "pas reedition", "non reedition",
                  "pas celebrations", "sans logo", "version originale", "carte originale"]
@@ -156,6 +156,9 @@ def name_matches(card_name, text_norm):
 
 def detect_language(text_norm):
     found = [lang for lang, mots in LANG_MOTS.items() if find_words(text_norm, mots)]
+    asie = [lang for lang in found if lang in LANGUES_ASIE]
+    if len(asie) == 1:
+        return asie[0], False
     if len(found) == 1:
         return found[0], False
     return None, len(found) > 1
@@ -239,12 +242,12 @@ class Catalogue:
         return index
 
     def species_names(self, dex_id):
-        especes = self.cache.setdefault("especes", {})
+        especes = self.cache.setdefault("especes2", {})
         if str(dex_id) in especes:
             return especes[str(dex_id)]
         data = self.get_json(f"{POKEAPI}/{dex_id}") or {}
         names = [n.get("name") for n in data.get("names", [])
-                 if (n.get("language") or {}).get("name") in ("fr", "en") and n.get("name")]
+                 if (n.get("language") or {}).get("name") in ("fr", "en", "de", "it", "es") and n.get("name")]
         especes[str(dex_id)] = names
         return names
 
@@ -821,6 +824,9 @@ def main():
     for search in cfg["recherches"]:
         name, url = search.get("nom", "Recherche"), search["url"]
         base, params = url_to_api(url)
+        cfg_s = dict(cfg)
+        if "langue_par_defaut" in search:
+            cfg_s["langue_par_defaut"] = search["langue_par_defaut"]
         known = set(seen.get(url, []))
         try:
             items = vinted.search(base, params, known, max_pages=int(search.get("pages", 2)))
@@ -841,7 +847,7 @@ def main():
             if item_id in deja_alertes or item_id in deja_analysees:
                 continue
             try:
-                res = analyse(item, base, cfg, cat, vinted, budget, stats)
+                res = analyse(item, base, cfg_s, cat, vinted, budget, stats)
             except Exception as ex:
                 a_refaire.add(item_id)
                 stats["à réessayer au prochain passage"] += 1

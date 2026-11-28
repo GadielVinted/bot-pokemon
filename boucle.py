@@ -11,6 +11,10 @@ EXTRA = {
     "es": ["esp", "espana", "cartas", "destinos", "llamas"],
     "de": ["ger", "deu", "karte", "karten", "selten", "deutsche"],
     "pt": ["por", "portugal", "brasil", "carta pokemon pt"],
+    "ja": ["japanisch", "japanische", "giapponese", "giapponesi", "japones", "japonesa", "japans",
+           "japanse", "japansk", "japonska"],
+    "ko": ["koreanisch", "coreana", "coreano", "koreaans"],
+    "zh": ["chinesisch", "cinese", "chino", "china", "chinees"],
 }
 for lang, mots in EXTRA.items():
     liste = vinted_bot.LANG_MOTS.setdefault(lang, [])

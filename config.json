@@ -1,24 +1,174 @@
 {
   "seuil_bonne_affaire": 0.75,
-  "cote_minimum": 3,
+  "cote_minimum": 1,
   "prix_avec_frais_protection": true,
   "type_cote": "prudent",
   "langue_par_defaut": "fr",
   "ignorer_gradees": true,
   "envoyer_probables_faux": false,
   "lire_descriptions": true,
-  "max_descriptions_par_passage": 40,
-  "coef_etat": { "NM": 1.0, "EX": 0.85, "GD": 0.70, "LP": 0.60, "PL": 0.45, "PO": 0.25 },
-  "coef_langue": { "fr": 1.0, "ja": 1.0, "zh": 1.0, "ko": 1.0, "en": null, "de": null, "it": null, "es": null, "pt": null },
+  "max_descriptions_par_passage": 200,
+  "coef_etat": {
+    "NM": 1.0,
+    "EX": 0.85,
+    "GD": 0.7,
+    "LP": 0.6,
+    "PL": 0.45,
+    "PO": 0.25
+  },
+  "coef_langue": {
+    "fr": 1.0,
+    "ja": 1.0,
+    "zh": 1.0,
+    "ko": 1.0,
+    "en": null,
+    "de": null,
+    "it": null,
+    "es": null,
+    "pt": null
+  },
   "recherches": [
-    { "nom": "Pokémon (tout)", "pages": 3, "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=2" },
-    { "nom": "Cartes Pokémon", "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=2" },
-    { "nom": "Japonaises", "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon%20japonaise&order=newest_first&price_from=2" },
-    { "nom": "Pokémon ex", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20ex&order=newest_first&price_from=2" },
-    { "nom": "Illustration rare", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20illustration%20rare&order=newest_first&price_from=2" },
-    { "nom": "Holo", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20holo&order=newest_first&price_from=2" },
-    { "nom": "Dracaufeu", "url": "https://www.vinted.fr/catalog?search_text=dracaufeu&order=newest_first&price_from=2" },
-    { "nom": "Full art", "url": "https://www.vinted.fr/catalog?search_text=pokemon%20full%20art&order=newest_first&price_from=2" }
+    {
+      "nom": "Pokémon (tout)",
+      "pages": 3,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Cartes Pokémon",
+      "pages": 2,
+      "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Japonaises",
+      "pages": 2,
+      "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon%20japonaise&order=newest_first&price_from=1",
+      "langue_par_defaut": "ja"
+    },
+    {
+      "nom": "Pokémon ex",
+      "pages": 2,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20ex&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Illustration rare",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20illustration%20rare&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Holo",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20holo&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Full art",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20full%20art&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Pokémon GX",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20gx&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Pokémon V / VMAX",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20vmax&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Dracaufeu",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=dracaufeu&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Pikachu",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=pikachu&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Evoli",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=evoli&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Mewtwo",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=mewtwo&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Lugia",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lugia&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Rayquaza",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=rayquaza&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Ectoplasma",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=ectoplasma&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Noctali",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=noctali&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Mew Pokemon",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=mew%20pokemon&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Florizarre Tortank",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=florizarre%20tortank&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Belgique",
+      "pages": 2,
+      "url": "https://www.vinted.be/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Belgique (tout)",
+      "pages": 1,
+      "url": "https://www.vinted.be/catalog?search_text=pokemon&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "Luxembourg",
+      "pages": 1,
+      "url": "https://www.vinted.lu/catalog?search_text=carte%20pokemon&order=newest_first&price_from=1"
+    },
+    {
+      "nom": "JP Allemagne",
+      "pages": 1,
+      "url": "https://www.vinted.de/catalog?search_text=pokemon%20japanisch&order=newest_first&price_from=1",
+      "langue_par_defaut": null
+    },
+    {
+      "nom": "JP Italie",
+      "pages": 1,
+      "url": "https://www.vinted.it/catalog?search_text=pokemon%20giapponese&order=newest_first&price_from=1",
+      "langue_par_defaut": null
+    },
+    {
+      "nom": "JP Espagne",
+      "pages": 1,
+      "url": "https://www.vinted.es/catalog?search_text=pokemon%20japones&order=newest_first&price_from=1",
+      "langue_par_defaut": null
+    },
+    {
+      "nom": "JP Pays-Bas",
+      "pages": 1,
+      "url": "https://www.vinted.nl/catalog?search_text=pokemon%20japans&order=newest_first&price_from=1",
+      "langue_par_defaut": null
+    },
+    {
+      "nom": "JP Belgique",
+      "pages": 1,
+      "url": "https://www.vinted.be/catalog?search_text=pokemon%20japonaise&order=newest_first&price_from=1",
+      "langue_par_defaut": null
+    }
   ],
   "cotes_manuelles": []
 }
