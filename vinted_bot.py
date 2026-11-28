@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""
-Bot Vinted -> Telegram : bonnes affaires sur les cartes Pokémon.
-"""
+"""Bot Vinted -> Telegram : bonnes affaires sur les cartes Pokémon."""
 
 import html
 import json
@@ -19,6 +17,7 @@ CONFIG_FILE = "config.json"
 SEEN_FILE = "seen.json"
 CACHE_FILE = "cache_prix.json"
 TCGDEX = "https://api.tcgdex.net/v2"
+POKEAPI = "https://pokeapi.co/api/v2/pokemon-species"
 MAX_SEEN = 3000
 JOUR = 86400
 
@@ -39,10 +38,11 @@ DEFAULTS = {
     "langue_par_defaut": "fr",
     "ignorer_gradees": True,
     "envoyer_probables_faux": False,
-    "lire_descriptions": False,
-    "max_descriptions_par_passage": 15,
+    "lire_descriptions": True,
+    "max_descriptions_par_passage": 20,
     "coef_etat": {"NM": 1.0, "EX": 0.85, "GD": 0.70, "LP": 0.60, "PL": 0.45, "PO": 0.25},
-    "coef_langue": {"fr": 1.0, "en": 1.0},
+    "coef_langue": {"fr": 1.0, "en": 1.0, "de": 0.8, "it": 0.8, "es": 0.8, "pt": 0.8,
+                    "ja": 1.0, "ko": 1.0, "zh": 1.0},
     "etat_vinted": {
         "Neuf avec étiquette": "NM",
         "Neuf sans étiquette": "NM",
@@ -81,13 +81,17 @@ GRADEE_MOTS = [
 LANG_MOTS = {
     "fr": ["fr", "francais", "francaise", "vf", "version francaise", "en francais"],
     "en": ["eng", "anglais", "anglaise", "english", "version anglaise", "en anglais", "us", "uk"],
-    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon"],
-    "autre": [
-        "chinois", "chinoise", "coreen", "coreenne", "chinese", "korean", "kr", "cn",
-        "allemand", "allemande", "italien", "italienne", "espagnol", "espagnole",
-        "deutsch", "portugais", "portugaise",
-    ],
+    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon", "japonnaise"],
+    "ko": ["coreen", "coreenne", "korean", "kr", "kor"],
+    "zh": ["chinois", "chinoise", "chinese", "cn", "chine"],
+    "de": ["allemand", "allemande", "deutsch", "german"],
+    "it": ["italien", "italienne", "italiano", "italian"],
+    "es": ["espagnol", "espagnole", "espanol", "spanish"],
+    "pt": ["portugais", "portugaise", "portugues", "portuguese"],
 }
+LANG_NOMS = {"fr": "Français", "en": "Anglais", "ja": "Japonais", "ko": "Coréen", "zh": "Chinois",
+             "de": "Allemand", "it": "Italien", "es": "Espagnol", "pt": "Portugais"}
+LANGUES_ASIE = {"ja": ["ja"], "ko": ["ko"], "zh": ["zh-tw", "zh-cn"]}
 
 NEGATIONS = [
     "jamais jouee", "jamais joue", "pas jouee", "pas joue", "aucun pli", "sans pli", "pas de pli",
@@ -117,7 +121,7 @@ REEDITION_MOTS = [
     "anniversario", "aniversario", "jubilee",
 ]
 REEDITION_RE = re.compile(r"(?<![a-z0-9])(25|30)\s?(ans|th|eme|e)(?![a-z0-9])")
-MAX_APPELS_COTES = 250
+MAX_APPELS_COTES = 400
 
 NUM_RE = re.compile(r"(?<![\w/])0*(\d{1,3})\s*/\s*0*(\d{2,3})(?![\w/])")
 
@@ -215,20 +219,31 @@ class Catalogue:
         self.cache = cache
         self.cache.setdefault("cartes", {})
 
-    def sets_by_official(self):
-        entry = self.cache.get("sets")
+    def sets_by_official(self, langs=("fr", "en")):
+        key = "sets" if tuple(langs) == ("fr", "en") else "sets_" + "_".join(langs)
+        entry = self.cache.get(key)
         if entry and time.time() - entry["t"] < 7 * JOUR:
             return entry["d"]
         index = {}
-        for lang in ("fr", "en"):
+        for lang in langs:
             for s in self.get_json(f"{TCGDEX}/{lang}/sets") or []:
                 official = (s.get("cardCount") or {}).get("official")
                 if official and s.get("id"):
                     ids = index.setdefault(str(official), [])
                     if s["id"] not in ids:
                         ids.append(s["id"])
-        self.cache["sets"] = {"t": time.time(), "d": index}
+        self.cache[key] = {"t": time.time(), "d": index}
         return index
+
+    def species_names(self, dex_id):
+        especes = self.cache.setdefault("especes", {})
+        if str(dex_id) in especes:
+            return especes[str(dex_id)]
+        data = self.get_json(f"{POKEAPI}/{dex_id}") or {}
+        names = [n.get("name") for n in data.get("names", [])
+                 if (n.get("language") or {}).get("name") in ("fr", "en") and n.get("name")]
+        especes[str(dex_id)] = names
+        return names
 
     def card(self, lang, set_id, n):
         key = f"{lang}/{set_id}/{n}"
@@ -250,6 +265,7 @@ class Catalogue:
                     "variants": raw.get("variants") or {},
                     "cm": (raw.get("pricing") or {}).get("cardmarket") or {},
                     "image": raw.get("image"),
+                    "dex": raw.get("dexId") or [],
                 }
                 break
         self.cache["cartes"][key] = {"t": time.time(), "d": data}
@@ -264,6 +280,27 @@ class Catalogue:
                     c = self.card(lang, set_id, n)
                     if c and name_matches(c["name"], text_norm):
                         candidates.append((c, lang))
+                        break
+            if candidates:
+                return n, total, candidates
+        return None
+
+    def identify_asie(self, numbers, text_norm, langs):
+        index = self.sets_by_official(tuple(langs))
+        for n, total in numbers:
+            candidates = []
+            for set_id in index.get(str(total), []):
+                for lang in langs:
+                    c = self.card(lang, set_id, n)
+                    if not c or not c.get("dex"):
+                        continue
+                    names = []
+                    for d in c["dex"]:
+                        names += self.species_names(d)
+                    if any(name_matches(nm, text_norm) for nm in names):
+                        m = re.search(r"(ex|EX|GX|VMAX|VSTAR|V)$", c["name"])
+                        nom = names[0] + (" " + m.group(1) if m else "")
+                        candidates.append((dict(c, name_fr=nom), lang))
                         break
             if candidates:
                 return n, total, candidates
@@ -420,14 +457,21 @@ class Vinted:
         return items
 
     def details(self, base, item_id):
-        for path in (f"/api/v2/items/{item_id}/details", f"/api/v2/items/{item_id}"):
-            try:
-                data = self._get(base, path)
-                item = data.get("item") or data
-                if item.get("description") is not None:
-                    return item
-            except Exception:
-                continue
+        try:
+            s, _, _ = self._session(base)
+            r = s.get(f"{base}/items/{item_id}", timeout=20,
+                      headers={"Accept": "text/html,application/xhtml+xml"})
+            if r.status_code != 200:
+                return None
+            page = r.text
+            end = page.find("</head>")
+            head = page[:end] if end > 0 else page[:200000]
+            m = (re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]*)"', head)
+                 or re.search(r'<meta[^>]+content="([^"]*)"[^>]+property="og:description"', head))
+            if m:
+                return {"description": html.unescape(m.group(1))}
+        except Exception:
+            pass
         return None
 
     def user(self, base, user_id):
@@ -470,10 +514,14 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
         res["ratio"] = prix / res["cote"]
         return res
 
-    if lang_kw in ("ja", "autre") or reedition:
+    if reedition:
         return None
 
-    ident = cat.identify(numbers, tn)
+    asie = lang_kw in LANGUES_ASIE
+    if asie:
+        ident = cat.identify_asie(numbers, tn, LANGUES_ASIE[lang_kw])
+    else:
+        ident = cat.identify(numbers, tn)
     if not ident:
         return None
     n, total, candidates = ident
@@ -498,11 +546,17 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
         return None
 
     cote = cote_nm * coef_etat * coef_lang
+    if asie:
+        source = f"Cardmarket version {LANG_NOMS[lang].lower()}e"
+    elif lang in ("fr", "en"):
+        source = "Cardmarket"
+    else:
+        source = f"Cardmarket toutes langues × {coef_lang:g}"
     res.update({
-        "name": card["name"], "set_name": card["set_name"],
+        "name": card.get("name_fr") or card["name"], "set_name": card["set_name"],
         "numero": f"{card['local_id']}/{card.get('official') or total}",
         "lang": lang, "lang_src": lang_src, "cote_nm": cote_nm * coef_lang, "cote": cote,
-        "source": "Cardmarket" + (" reverse" if reverse else ""),
+        "source": source + (" reverse" if reverse else ""),
         "plusieurs": len(options) > 1, "image": card.get("image"),
     })
     res["ratio"] = prix / cote
@@ -596,7 +650,7 @@ def build_message(res, base):
     e = html.escape
     url = item.get("url") or f"{base}/items/{item.get('id')}"
     pct = round(est["ratio"] * 100)
-    lang_txt = {"fr": "Français", "en": "Anglais", "ja": "Japonais"}.get(est["lang"], est["lang"])
+    lang_txt = LANG_NOMS.get(est["lang"], est["lang"])
     vinted_etat = f" (Vinted : {e(est['vinted_status'])})" if est.get("vinted_status") else ""
     set_txt = f" · {e(est['set_name'])}" if est.get("set_name") else ""
 
@@ -707,13 +761,16 @@ def main():
     stats = Counter()
     budget = {"desc": cfg["max_descriptions_par_passage"]}
     deja_alertes = set()
+    deja_analysees = set()
+    for ids in seen.values():
+        deja_analysees.update(ids)
 
     for search in cfg["recherches"]:
         name, url = search.get("nom", "Recherche"), search["url"]
         base, params = url_to_api(url)
         known = set(seen.get(url, []))
         try:
-            items = vinted.search(base, params, known)
+            items = vinted.search(base, params, known, max_pages=int(search.get("pages", 2)))
         except Exception as ex:
             print(f"[{name}] erreur Vinted : {ex}")
             continue
@@ -728,7 +785,7 @@ def main():
         a_refaire = set()
         for item in reversed(new_items):
             item_id = str(item.get("id"))
-            if item_id in deja_alertes:
+            if item_id in deja_alertes or item_id in deja_analysees:
                 continue
             try:
                 res = analyse(item, base, cfg, cat, vinted, budget, stats)
@@ -738,6 +795,7 @@ def main():
                 if stats["à réessayer au prochain passage"] <= 3:
                     print(f"  erreur sur « {item.get('title')} » : {ex}")
                 continue
+            deja_analysees.add(item_id)
             if not res:
                 continue
             deja_alertes.add(item_id)
