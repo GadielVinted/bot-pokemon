@@ -1064,7 +1064,8 @@ ETRANGER_MOTS = ["card", "cards", "trading", "english", "anglais", "anglaise", "
                  "nuove", "ottime", "ottimo", "condizioni", "originale", "spedizione", "frontiers", "for", "only",
                  "di", "collezione", "fuoriserie", "caos", "notte", "scarlatto", "violetto", "energia", "kaart", "kaarten",
                  "jaar", "collectie", "nieuw", "baraja", "combate", "aniversario", "celebracion", "sammelkarte"]
-PAS_CARTE_MOTS = ["figurine", "figurines", "peluche", "peluches", "jeu video", "jeux video", "switch", "nintendo ds",
+PAS_CARTE_MOTS = ["cadre pokemon", "cadre photo", "dans un cadre", "sous cadre", "en cadre", "encadre", "encadree",
+                  "tableau", "figurine", "figurines", "peluche", "peluches", "jeu video", "jeux video", "switch", "nintendo ds",
                   "3ds", "gameboy", "game boy", "wii", "t shirt", "tshirt", "sweat", "pull", "pyjama", "mug", "tasse",
                   "poster", "affiche", "livre", "livres", "manga", "puzzle", "lego", "deguisement", "casquette", "sac",
                   "chaussette", "chaussettes", "coque", "porte cle", "badge", "plaid", "jouet", "jouets", "veilleuse",
