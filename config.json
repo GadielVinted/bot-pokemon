@@ -183,7 +183,7 @@
   "modele_ia": "gemini-flash-latest",
   "gradees": {
     "actif": true,
-    "prix_min_unite": 2,
+    "prix_min_unite": 7,
     "prix_max_unite": 13,
     "note_min": 9,
     "langues": [
@@ -191,7 +191,8 @@
       "ja"
     ],
     "evaluations_min_vendeur": 0,
-    "max_descriptions": 80
+    "max_descriptions": 80,
+    "nb_min_lot": 6
   },
   "lots_box": {
     "actif": false,

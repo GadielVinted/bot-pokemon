@@ -938,6 +938,9 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
         prix = amount(item.get("price"))
     if not prix:
         return None
+    if nb < int(g.get("nb_min_lot", 1)):
+        stats["gradées : pas un lot assez grand"] += 1
+        return None
     unite = prix / nb
     if not (float(g.get("prix_min_unite", 2)) <= unite <= float(g.get("prix_max_unite", 10))):
         stats["gradées : prix par carte hors fourchette"] += 1

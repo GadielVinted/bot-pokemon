@@ -1,5 +1,8 @@
 name: Étude des box (nuit)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
 permissions:
   contents: write
 concurrency:
