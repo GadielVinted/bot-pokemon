@@ -28,3 +28,10 @@
   Pas les PCA/CGC/BGS, pas les lots (les lots de gradées restent au bot 1).
 - Doublons : une même annonce (même vendeur + même titre, même si republiée) n'est jamais renvoyée pendant 7 jours.
 - Les 2 bots tournent EN MÊME TEMPS : vinted.yml (bot 1, BOT_FILTRE=bot1) et vinted2.yml (bot 2, BOT_FILTRE=bot2).
+
+## Bot 3 : consoles et jeux (ajouté le 29/11 à 11 h 23)
+- Consoles (Switch OLED/Lite/classique, PS5, PS4 Pro/Slim, Xbox Series X/S, Steam Deck, Game Boy Color, GBA SP,
+  DS Lite, 3DS XL, New 3DS XL, PSP, PS Vita, GameCube) + jeux Pokémon rétro (Cristal, Émeraude, HeartGold, SoulSilver).
+- Alerte si prix ≤ 60 % de la médiane des annonces Vinted du même produit (au moins 15 prix connus).
+- Jamais : en panne / pour pièces, boîte vide, accessoire seul, copie/repro, console flashée, recherche/échange.
+- Workflow vinted3.yml, token TELEGRAM_TOKEN_3.

@@ -1,0 +1,56 @@
+name: Bot 3 (consoles et jeux)
+
+on:
+  schedule:
+    - cron: "3,18,33,48 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vinted-bot3
+  cancel-in-progress: false
+
+jobs:
+  surveiller:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Partir du dernier état
+        run: git pull --ff-only origin main || true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Lancer le bot
+        run: python -u consoles_bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_TOKEN_3: ${{ secrets.TELEGRAM_TOKEN_3 }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BOUCLE_MINUTES: "50"
+          PAUSE_SECONDES: "30"
+
+      - name: Sauvegarder
+        if: always()
+        run: |
+          git config user.name "vinted-bot"
+          git config user.email "vinted-bot@users.noreply.github.com"
+          mkdir -p /tmp/etat3 && cp -f consoles_seen.json consoles_ref.json /tmp/etat3/ 2>/dev/null || true
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp -f /tmp/etat3/consoles_*.json . 2>/dev/null || true
+            for f in consoles_seen.json consoles_ref.json; do [ -f "$f" ] && git add "$f"; done
+            git diff --cached --quiet && break
+            git commit -q -m "Bot 3 : mise à jour automatique"
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
