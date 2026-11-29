@@ -908,9 +908,25 @@ NB_RE = [
 ]
 
 
+ACCESSOIRES_MOTS = ["sleeve", "sleeves", "toploader", "toploaders", "top loader", "protege", "protege carte",
+                    "protection", "protections", "etui", "etuis", "boitier vide", "boitiers vides", "case", "cases",
+                    "magnetic", "one touch", "classeur", "album", "binder", "pochette", "pochettes", "support",
+                    "presentoir", "vitrine", "display case", "slab vide", "slabs vides", "graded card holder",
+                    "card saver", "penny sleeve", "deck box", "tapis", "playmat"]
+NB_GRADEES_RE = [
+    re.compile(r"(?<![a-z0-9])(\d{1,3})\s*(?:cartes?\s*)?(?:gradees?|graded|slabs?|psa|pca|cgc|bgs|collect aura|ca)(?![a-z0-9])"),
+    re.compile(r"(?<![a-z0-9])lot\s*(?:de\s*)?(\d{1,3})\s*(?:cartes?\s*)?(?:gradees?|graded|slabs?|psa|pca|cgc|bgs|collect aura)(?![a-z0-9])"),
+    re.compile(r"(?<![a-z0-9])(?:gradees?|graded|slabs?|psa|pca|cgc|bgs)\s*x\s?(\d{1,3})(?![0-9])"),
+    re.compile(r"(?<![a-z0-9])x\s?(\d{1,3})\s*(?:cartes?\s*)?(?:gradees?|graded|slabs?|psa|pca|cgc|bgs)(?![a-z0-9])"),
+]
+
+
 def analyse_gradees(item, base, cfg, vinted, budget, stats):
     g = cfg.get("gradees") or {}
     title = item.get("title") or ""
+    if find_words(norm(title), ACCESSOIRES_MOTS):
+        stats["gradées : accessoire (sleeves, boîtiers…)"] += 1
+        return None
     description = ""
     if budget.setdefault("desc_gradees", int(g.get("max_descriptions", 30))) > 0:
         budget["desc_gradees"] -= 1
@@ -924,14 +940,26 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
     if min(notes) < float(g.get("note_min", 9)):
         stats["gradées : note trop basse"] += 1
         return None
+    if find_words(t, ["non gradee", "non gradees", "pas gradee", "pas gradees", "ungraded", "raw", "a grader",
+                      "pour grader", "a faire grader"]):
+        stats["gradées : cartes non gradées"] += 1
+        return None
     nb = 0
-    for rx in NB_RE:
+    for i, rx in enumerate(NB_GRADEES_RE):
         for m in rx.finditer(t):
             v = int(m.group(1))
-            if 2 <= v <= 300:
-                nb = max(nb, v)
+            if not 2 <= v <= 300:
+                continue
+            if i == 0 and v in (9, 10) and m.group(0).strip().split()[-1] not in ("gradees", "gradee", "graded", "slabs", "slab"):
+                continue
+            nb = max(nb, v)
+    notes_desc = [m for m in GRADE_RE.finditer(norm(description))]
+    nb_notes = len(notes_desc) if len(notes_desc) >= 2 else len(notes)
     if not nb:
-        nb = len(notes) if len(notes) >= 2 and find_words(t, ["lot", "lots"]) else 1
+        nb = nb_notes if nb_notes >= 2 and find_words(t, ["lot", "lots"]) else 1
+    if nb > 1 and find_words(t, ["dont", "+", "plus", "avec"]) and nb_notes < nb and not find_words(t, ["gradees", "graded", "slabs"]):
+        stats["gradées : lot mélangé (pas toutes gradées)"] += 1
+        return None
     if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
         prix = amount(item.get("total_item_price"))
     else:
