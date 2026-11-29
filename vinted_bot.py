@@ -1221,6 +1221,8 @@ def build_message_gradees(res, base):
     vend = f"\n👤 {e(str(s.get('login', 'vendeur')))} · {s.get('feedback_count', '?')} évaluation(s)" if s else ""
     avert = ("\n⚠️ À vérifier :\n" + "\n".join(f"• {e(r)}" for r in res["raisons"])) if res["raisons"] else ""
     titre = f"🏅 <b>{'LOT DE ' + str(res['nb']) + ' CARTES GRADÉES' if res['nb'] > 1 else 'CARTE GRADÉE'}</b>"
+    if res.get("type") == "slab":
+        titre = f"💎 <b>SLAB PSA {max(res['notes']):g}</b> à {euros(res['prix_total'])}"
     return (
         f"{titre}\n"
         f"💶 <b>{euros(res['est']['prix'])} par carte</b> · {euros(res['prix_total'])} au total\n"
@@ -1243,11 +1245,70 @@ def canaux(est, cfg):
     return out
 
 
+def analyse_slab(item, base, cfg, vinted, budget, stats):
+    """Bot 2 : une seule carte gradée PSA 9 ou 10, prix total ≤ prix_max (120 €)."""
+    sc = cfg.get("slab_bot2") or {}
+    title = item.get("title") or ""
+    tn = norm(title)
+    if find_words(tn, ACCESSOIRES_MOTS) or find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn):
+        stats["slab : lot ou accessoire"] += 1
+        return None
+    if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
+        prix = amount(item.get("total_item_price"))
+    else:
+        prix = amount(item.get("price"))
+    if not prix or prix > float(sc.get("prix_max", 120)) or prix < float(sc.get("prix_min", 10)):
+        stats["slab : prix hors fourchette"] += 1
+        return None
+    description = ""
+    if budget.setdefault("desc_slab", int(sc.get("max_descriptions", 40))) > 0:
+        budget["desc_slab"] -= 1
+        description = (vinted.details(base, item["id"]) or {}).get("description") or ""
+    t = norm(title + " " + description).replace("9 5", "9.5")
+    if find_words(t, ["non gradee", "pas gradee", "ungraded", "raw", "a grader", "pour grader", "a faire grader",
+                      "custom", "fake", "faux", "fan made", "proxy", "replica"]):
+        stats["slab : pas une vraie PSA"] += 1
+        return None
+    notes_psa = [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t) if m.group(1) == "psa"]
+    autres = [m.group(1) for m in GRADE_RE.finditer(norm(title)) if m.group(1) in ("pca", "cgc", "bgs", "beckett", "sgc", "collect aura", "collectaura", "ca")]
+    if not notes_psa or autres:
+        stats["slab : pas une PSA"] += 1
+        return None
+    note = max(notes_psa)
+    if note < float(sc.get("note_min", 9)):
+        stats["slab : note PSA < 9"] += 1
+        return None
+    lang, _ = detect_language(t)
+    user_id = (item.get("user") or {}).get("id")
+    seller = vinted.user(base, user_id) if user_id else None
+    lang_src = "annonce"
+    if not lang and seller:
+        pays = norm(str(seller.get("country_iso_code") or seller.get("country_code") or ""))
+        if pays in PAYS_FRANCOPHONES:
+            lang, lang_src = "fr", "supposée (vendeur en pays francophone)"
+    if lang not in (sc.get("langues") or ["fr", "ja"]):
+        stats["slab : langue non voulue ou inconnue"] += 1
+        return None
+    raisons = []
+    if lang_src != "annonce":
+        raisons.append("langue non écrite dans l'annonce, à vérifier sur les photos")
+    raisons.append("vérifie le numéro de certificat sur psacard.com avant d'acheter")
+    est = {"name": "SLAB PSA", "numero": str(item.get("id")), "lang": lang, "prix": prix, "ratio": 0}
+    return {"type": "slab", "item": item, "est": est, "seller": seller, "nb": 1, "notes": [note],
+            "prix_total": prix, "lang_src": lang_src, "raisons": raisons, "niveau": 1}
+
+
 def analyse(item, base, cfg, cat, vinted, budget, stats):
     title = item.get("title") or ""
     tn = norm(title)
-    if find_words(tn, GRADEE_MOTS) and (cfg.get("gradees") or {}).get("actif"):
-        return analyse_gradees(item, base, cfg, vinted, budget, stats)
+    if find_words(tn, GRADEE_MOTS):
+        r = None
+        if (cfg.get("gradees") or {}).get("actif"):
+            r = analyse_gradees(item, base, cfg, vinted, budget, stats)
+        if not r and (cfg.get("slab_bot2") or {}).get("actif"):
+            r = analyse_slab(item, base, cfg, vinted, budget, stats)
+        if r or (cfg.get("gradees") or {}).get("actif") or (cfg.get("slab_bot2") or {}).get("actif"):
+            return r
     if (cfg.get("lots_box") or {}).get("actif") and (find_words(tn, ["lot", "lots", "classeur", "vrac", "collection"])
                                                      or LOT_RE.search(tn)):
         return analyse_lots(item, base, cfg, vinted, budget, stats)
@@ -1628,16 +1689,16 @@ def main():
             deja_alertes.add(item_id)
             e = res["est"]
             cle_carte = f"{norm(e['name'])}|{e['numero']}|{e['lang']}"
-            if res.get("type") in ("gradees", "lots", "sans_numero"):
+            if res.get("type") in ("gradees", "lots", "sans_numero", "slab"):
                 cle_carte = res["type"] + "|" + item_id
             alertes = cache.setdefault("alertes_cartes", {})
-            liste = canaux(e, cfg) if not res.get("type") and "cote" in e else [1]
+            liste = canaux(e, cfg) if not res.get("type") and "cote" in e else ([2] if res.get("type") == "slab" else [1])
             if bot2_seul:
                 liste = [c for c in liste if c == 2]
                 if not liste:
                     continue
             photo = (item.get("photo") or {}).get("url")
-            msg = {"gradees": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
+            msg = {"gradees": build_message_gradees, "slab": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
             for canal in liste:
                 cle = cle_carte if canal == 1 else "bot2|" + cle_carte
                 avant = alertes.get(cle)
