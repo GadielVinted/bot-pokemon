@@ -66,6 +66,18 @@
       "bot2_seulement": true
     },
     {
+      "nom": "Bot 2 : CCC ≤ 120 €",
+      "pages": 4,
+      "url": "https://www.vinted.fr/catalog?search_text=ccc%20pokemon&order=newest_first&price_from=5&price_to=115",
+      "bot2_seulement": true
+    },
+    {
+      "nom": "Bot 2 : CCC gradée ≤ 120 €",
+      "pages": 3,
+      "url": "https://www.vinted.fr/catalog?search_text=carte%20gradee%20ccc&order=newest_first&price_from=5&price_to=115",
+      "bot2_seulement": true
+    },
+    {
       "nom": "Pokémon (tout)",
       "pages": 3,
       "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=1"
@@ -254,7 +266,7 @@
   "slab_bot2": {
     "actif": true,
     "prix_max": 120,
-    "prix_min": 10,
+    "prix_min": 5,
     "note_min": 10,
     "langues": [
       "fr",

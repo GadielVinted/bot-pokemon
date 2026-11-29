@@ -83,7 +83,7 @@ LOT_MOTS = [
 LOT_RE = re.compile(r"(?<![a-z0-9])(x\s?\d{1,3}|\d{1,3}\s?x)(?![a-z0-9])")
 
 GRADEE_MOTS = [
-    "psa", "pca", "cgc", "bgs", "beckett", "collect aura", "gradee", "gradees", "graded",
+    "psa", "ccc", "pca", "cgc", "bgs", "beckett", "collect aura", "gradee", "gradees", "graded",
     "slab", "sgc", "ace grading", "grade",
 ]
 
@@ -936,7 +936,7 @@ def authenticity(text_norm, est, item, seller):
 
 
 GRADE_RE = re.compile(
-    r"(?<![a-z0-9])(psa|pca|cgc|bgs|beckett|sgc|ace|collect aura|collectaura|ca|tag|gem mint|note|grade|gradee)"
+    r"(?<![a-z0-9])(psa|ccc|pca|cgc|bgs|beckett|sgc|ace|collect aura|collectaura|ca|tag|gem mint|note|grade|gradee)"
     r"\s*(?:de\s*)?(10|9[.,]5|9|8[.,]5|8|7[.,]5|7|6|5|4|3|2|1)(?![0-9])")
 NB_RE = [
     re.compile(r"(?<![a-z0-9])lot\s*(?:de\s*)?(\d{1,3})(?![0-9])"),
@@ -1263,12 +1263,13 @@ def build_message_gradees(res, base):
     avert = ("\n⚠️ À vérifier :\n" + "\n".join(f"• {e(r)}" for r in res["raisons"])) if res["raisons"] else ""
     titre = f"🏅 <b>{'LOT DE ' + str(res['nb']) + ' CARTES GRADÉES' if res['nb'] > 1 else 'CARTE GRADÉE'}</b>"
     if res.get("type") == "slab":
-        titre = f"💎 <b>SLAB PSA {max(res['notes']):g}</b> à {euros(res['prix_total'])}"
+        note_txt = f" {max(res['notes']):g}" if res.get("notes") else ""
+        titre = f"💎 <b>SLAB {res.get('societe', 'PSA')}{note_txt}</b> à {euros(res['prix_total'])}"
     return (
         f"{titre}\n"
         f"💶 <b>{euros(res['est']['prix'])} par carte</b> · {euros(res['prix_total'])} au total\n"
-        f"⭐ Notes : {e(notes)} (minimum {min(res['notes']):g})\n"
-        f"🔤 Langue : {LANG_NOMS.get(res['est']['lang'], res['est']['lang'])} ({e(res['lang_src'])})"
+        + (f"⭐ Notes : {e(notes)} (minimum {min(res['notes']):g})\n" if res.get("notes") else "⭐ Note : non écrite dans l'annonce, regarde l'étiquette sur les photos\n")
+        + f"🔤 Langue : {LANG_NOMS.get(res['est']['lang'], res['est']['lang'])} ({e(res['lang_src'])})"
         f"{vend}{avert}\n"
         f"📝 {e(item.get('title') or '')}\n"
         f'<a href="{e(url)}">👉 Voir l\'annonce</a>'
@@ -1322,6 +1323,10 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
                       "custom", "fake", "faux", "fan made", "proxy", "replica"]):
         stats["slab : pas une vraie PSA"] += 1
         return None
+    # CCC (société française) : toutes les notes acceptées (demandé le 29/11 à 20 h 29)
+    if find_words(tn, ["ccc"]) and not find_words(tn, ["psa", "bgs", "beckett", "cgc", "pca", "sgc", "collect aura", "collectaura"]):
+        notes_ccc = [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t) if m.group(1) == "ccc"]
+        return finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, "CCC", notes_ccc)
     notes_titre = [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(tn.replace("9 5", "9.5")) if m.group(1) == "psa"]
     # La note du titre fait foi : une description qui parle d'une autre PSA 10 ne transforme pas une PSA 9 en PSA 10.
     notes_psa = notes_titre or [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t) if m.group(1) == "psa"]
@@ -1339,6 +1344,15 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     note = max(notes_psa)
     if note < float(sc.get("note_min", 9)):
         stats["slab : note PSA < 9"] += 1
+        return None
+    return finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, "PSA", [note])
+
+
+def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, notes):
+    """Langue + vendeur, communs aux slabs PSA et CCC."""
+    lang_titre, _ = detect_language(tn)
+    if lang_titre and lang_titre not in (sc.get("langues") or ["fr", "ja"]):
+        stats["slab : langue non voulue ou inconnue"] += 1
         return None
     lang, _ = detect_language(t)
     user_id = (item.get("user") or {}).get("id")
@@ -1360,9 +1374,9 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     raisons = []
     if lang_src != "annonce":
         raisons.append("langue non écrite dans l'annonce, à vérifier sur les photos")
-    raisons.append("vérifie le numéro de certificat sur psacard.com avant d'acheter")
-    est = {"name": "SLAB PSA", "numero": str(item.get("id")), "lang": lang, "prix": prix, "ratio": 0}
-    return {"type": "slab", "item": item, "est": est, "seller": seller, "nb": 1, "notes": [note],
+    raisons.append("vérifie le numéro de certificat sur " + ("psacard.com" if societe == "PSA" else "cccgrading.com") + " avant d'acheter")
+    est = {"name": "SLAB " + societe, "numero": str(item.get("id")), "lang": lang, "prix": prix, "ratio": 0}
+    return {"type": "slab", "societe": societe, "item": item, "est": est, "seller": seller, "nb": 1, "notes": notes,
             "prix_total": prix, "lang_src": lang_src, "raisons": raisons, "niveau": 1}
 
 

@@ -36,3 +36,4 @@
 - Jamais : en panne / pour pièces, boîte vide, accessoire seul, copie/repro, console flashée, recherche/échange,
   ni annonce qui vend une IMAGE / photo / poster / objet au lieu du vrai produit (titre ET description vérifiés).
 - Workflow vinted3.yml, token TELEGRAM_TOKEN_3.
+- Bot 2 reçoit aussi les slabs CCC (société française de gradation), TOUTES LES NOTES, vendues seules, ≤ 120 € frais compris, FR ou JP (demandé le 29/11 à 20 h 29).
