@@ -1,11 +1,11 @@
 # Règles fixées par le propriétaire (à respecter à chaque modification)
 
 ## Cartes à l'unité (non gradées)
-- Alerte seulement si prix ≤ 65 % de la cote, cote minimale 10 € (changé le 29/11 à 8 h, avant 30 €).
+- Alerte seulement si prix ≤ 60 % de la cote (40 % sous la valeur, demandé le 29/11 à 12 h 03 ; avant 65 %), cote minimale 10 € (changé le 29/11 à 8 h, avant 30 €).
 - Langues acceptées : FR, japonais, chinois, coréen. Jamais EN, DE, IT, ES, PT.
 - Mode strict : langue, réédition (cote de la réédition), version (normale/holo/reverse), faux, vendeur.
 
-## Cartes sans numéro (ajouté le 29/11 à 8 h)
+## Cartes sans numéro (ajouté le 29/11 à 8 h) — DÉSACTIVÉ le 29/11 à 12 h 03 (pas de valeur connue, donc pas de « 60 % »)
 - Envoyées « à vérifier » sans cote : UNE carte précise nommée dans le titre (pas « Cartes Pokémon »), jamais de lots / paquets /
   sets / gradées seules / annonces en italien-anglais-espagnol-allemand ; pas de peluches, figurines, accessoires,
   3 à 300 €, langue FR/JA/ZH/KO ou non indiquée, vendeur ≥ 10 évaluations.
@@ -20,7 +20,7 @@
 - Pas de mode lots/holo, pas de jeu.
 
 ## Bot 2 (ajouté le 29/11 à 9 h)
-- Reçoit toutes les cartes cotées ≥ 100 € à ≤ 90 % de leur cote (au moins 10 % sous la cote).
+- Reçoit les cartes cotées ≥ 100 € à ≤ 60 % de leur cote (40 % sous la valeur, demandé le 29/11 à 12 h 03 ; avant 90 %).
 - Mêmes règles de langue et de vérification que les cartes à l'unité. Token : secret TELEGRAM_TOKEN_2.
 - Bot 2 parcourt aussi les annonces DÉJÀ en ligne (recherches « Bot 2 : … 50 € et + », 4 à 10 pages) ; ces recherches n'envoient rien au bot 1.
 - Langue : une carte au nom français (ex. « Dracaufeu ») vendue par un vendeur en France/Belgique compte comme FR même sans « FR » écrit.
@@ -33,5 +33,6 @@
 - Consoles (Switch OLED/Lite/classique, PS5, PS4 Pro/Slim, Xbox Series X/S, Steam Deck, Game Boy Color, GBA SP,
   DS Lite, 3DS XL, New 3DS XL, PSP, PS Vita, GameCube) + jeux Pokémon rétro (Cristal, Émeraude, HeartGold, SoulSilver).
 - Alerte si prix ≤ 60 % de la médiane des annonces Vinted du même produit (au moins 15 prix connus).
-- Jamais : en panne / pour pièces, boîte vide, accessoire seul, copie/repro, console flashée, recherche/échange.
+- Jamais : en panne / pour pièces, boîte vide, accessoire seul, copie/repro, console flashée, recherche/échange,
+  ni annonce qui vend une IMAGE / photo / poster / objet au lieu du vrai produit (titre ET description vérifiés).
 - Workflow vinted3.yml, token TELEGRAM_TOKEN_3.

@@ -1,5 +1,5 @@
 {
-  "seuil_bonne_affaire": 0.65,
+  "seuil_bonne_affaire": 0.6,
   "cote_minimum": 10,
   "prix_avec_frais_protection": true,
   "type_cote": "prudent",
@@ -241,7 +241,7 @@
     "max_descriptions": 40
   },
   "sans_numero": {
-    "actif": true,
+    "actif": false,
     "prix_min": 3,
     "prix_max": 300,
     "evaluations_min_vendeur": 10
@@ -249,7 +249,7 @@
   "bot2": {
     "actif": true,
     "cote_min": 100,
-    "seuil": 0.9
+    "seuil": 0.6
   },
   "slab_bot2": {
     "actif": true,

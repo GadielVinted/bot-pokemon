@@ -55,9 +55,31 @@ INTERDITS = [
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell",
 ]
+# annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
+PAS_LE_PRODUIT = [
+    "image", "images", "photo", "photos de", "photographie", "imprime", "imprimee", "impression", "poster", "affiche",
+    "tableau", "cadre", "dessin", "illustration", "papier", "pdf", "fichier", "telechargement", "telecharger",
+    "maquette", "miniature", "porte cle", "porte cles", "jouet", "factice", "replique", "lego", "deco", "decoration",
+    "carte cadeau", "code", "compte", "abonnement", "ce n est pas", "pas la console", "pas le jeu", "uniquement la photo",
+    "seulement la photo", "ceci est une", "arnaque", "brique", "plastique", "faux", "demo", "display", "presentoir",
+]
 # une console vendue avec sa manette ou ses jeux reste une console : ces mots n'excluent pas quand « console » est écrit
 MOTS_TOLERES_SI_CONSOLE = {"manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
                            "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con"}
+
+
+# dans la description, « photo » seul est normal (« voir photos ») : on ne garde que les formules sans ambiguïté
+PAS_LE_PRODUIT_DESCRIPTION = [
+    "ceci est une image", "c est une image", "image de la", "image du", "vend l image", "vends l image", "vend une image",
+    "vends une image", "photo de la console", "uniquement la photo", "seulement la photo", "juste la photo",
+    "vend la photo", "vends la photo", "pas la console", "pas le jeu", "photographie", "poster", "affiche", "imprime",
+    "imprimee", "pdf", "fichier", "telechargement", "factice", "replique", "maquette", "arnaque", "objet de decoration",
+]
+INTERDITS_DESCRIPTION = [
+    "en panne", "hs", "ne fonctionne pas", "ne marche pas", "ne s allume pas", "ne s allume plus", "pour pieces",
+    "defectueux", "defectueuse", "ecran casse", "a reparer", "bannie", "banni", "boite vide", "boite seule",
+    "sans console", "flashee", "flashe", "pucee", "repro", "reproduction", "copie",
+]
 
 
 def ref_prix(refs, nom):
@@ -134,6 +156,13 @@ def main():
             ratio = prix / ref
             if prix < plancher or ratio > SEUIL:
                 stats["prix normal" if ratio > SEUIL else "trop bas pour être sérieux"] += 1
+                continue
+            if vb.find_words(tn, PAS_LE_PRODUIT):
+                stats["image / photo / objet, pas le produit"] += 1
+                continue
+            desc = vb.norm((vinted.details("https://www.vinted.fr", item["id"]) or {}).get("description") or "")
+            if vb.find_words(desc, PAS_LE_PRODUIT_DESCRIPTION + INTERDITS_DESCRIPTION):
+                stats["description : image / panne / pas le produit"] += 1
                 continue
             vendeur = str((item.get("user") or {}).get("id") or "")
             cle = f"{vendeur}|{tn}"
