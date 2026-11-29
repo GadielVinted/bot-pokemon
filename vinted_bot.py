@@ -325,6 +325,19 @@ class Catalogue:
             self._noms = toks
         return self._noms
 
+    def noms_especes_fr_etrangers(self):
+        """(mots des noms FR, mots propres aux noms DE/ES/IT/EN) d'après le cache des espèces."""
+        if getattr(self, "_noms_lang", None) is None:
+            fr, etr = set(), set()
+            for v in self.cache.get("especes2", {}).values():
+                if not v:
+                    continue
+                fr.update(t for t in norm(v[0]).split() if len(t) >= 4)
+                for n in v[1:]:
+                    etr.update(t for t in norm(n).split() if len(t) >= 4)
+            self._noms_lang = (fr, etr - fr - {"mega", "pokemon", "carte", "holo", "promo"})
+        return self._noms_lang
+
     def species_names(self, dex_id):
         especes = self.cache.setdefault("especes2", {})
         if str(dex_id) in especes:
@@ -1041,20 +1054,25 @@ CARTE_MOTS = ["carte", "cartes", "card", "cards", "holo", "reverse", "ex", "gx",
 SANS_NUM_LOT_MOTS = ["paquet", "lotto", "lote", "set", "full set", "collection", "complet", "complete", "duo", "trio",
                      "raccoglitore", "kollektion", "sammlung", "sealed", "scelle", "scellee", "cahier", "rangement",
                      "mazzo", "carton", "vrac", "bulk"]
+SANS_NUM_GRADE_RE = re.compile(r"(?<![a-z])(psa|pca|cgc|bgs|graad|grade|gradee|graded|slab)\s*(10|9|8|7)(?![0-9])")
 SANS_NUM_LOT_RE = re.compile(r"(?<![a-z0-9/])([2-9]|\d{2,4})\s*(?:cartes?|cards?|karten|cartas)(?![a-z])")
 ETRANGER_MOTS = ["card", "cards", "trading", "english", "anglais", "anglaise", "con", "doppio", "edizione", "limitata",
                  "nuovo", "nuova", "esimo", "anniversario", "promozionali", "compagni", "giappone", "giapponese",
                  "italiana", "italiano", "inglese", "lotta", "potenza", "japonesa", "japones", "coreano", "espanol",
                  "inglés", "ingles", "carta", "cartas", "karte", "karten", "jahre", "englisch", "deutsch", "japanisch",
                  "und", "mit", "the", "and", "with", "senza", "solo", "accessori", "accessorio", "della", "delle",
-                 "nuove", "ottime", "ottimo", "condizioni", "originale", "spedizione", "frontiers", "for", "only"]
+                 "nuove", "ottime", "ottimo", "condizioni", "originale", "spedizione", "frontiers", "for", "only",
+                 "di", "collezione", "fuoriserie", "caos", "notte", "scarlatto", "violetto", "energia", "kaart", "kaarten",
+                 "jaar", "collectie", "nieuw", "baraja", "combate", "aniversario", "celebracion", "sammelkarte"]
 PAS_CARTE_MOTS = ["figurine", "figurines", "peluche", "peluches", "jeu video", "jeux video", "switch", "nintendo ds",
                   "3ds", "gameboy", "game boy", "wii", "t shirt", "tshirt", "sweat", "pull", "pyjama", "mug", "tasse",
                   "poster", "affiche", "livre", "livres", "manga", "puzzle", "lego", "deguisement", "casquette", "sac",
                   "chaussette", "chaussettes", "coque", "porte cle", "badge", "plaid", "jouet", "jouets", "veilleuse",
                   "lampe", "tapis", "doudou", "costume", "bonnet", "echarpe", "gourde", "trousse", "cartable",
                   "stickers", "autocollant", "pokeball", "pokeballs", "montre", "bracelet", "collier", "bijou",
-                  "guide", "magazine", "topps", "dvd", "cd", "console", "manette", "jeu", "jeux"]
+                  "guide", "magazine", "topps", "dvd", "cd", "console", "manette", "jeu", "jeux", "pin", "pins",
+                  "lapel", "porte carte", "porte cartes", "magnetique", "sans carte", "boite", "coin", "coinset",
+                  "one piece", "yu gi oh", "yugioh", "dragon ball", "lorcana", "digimon"]
 
 
 def analyse_sans_numero(item, base, cfg, cat, vinted, description, stats):
@@ -1072,19 +1090,32 @@ def analyse_sans_numero(item, base, cfg, cat, vinted, description, stats):
     if find_words(t, FAUX_FORTS):
         stats["sans numéro : mots suspects"] += 1
         return None
-    if (find_words(tn, LOT_MOTS + SANS_NUM_LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn)):
+    if (find_words(tn, LOT_MOTS + SANS_NUM_LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn)
+            or re.search(r"\S\s*\+\s*\S", title) or re.match(r"\s*(cartes|cards)\b", tn)):
         stats["sans numéro : lot / plusieurs cartes"] += 1
         return None
-    if GRADE_RE.search(tn) and find_words(tn, ["psa", "pca", "cgc", "bgs", "collect aura", "gradee", "graded", "slab"]):
+    if SANS_NUM_GRADE_RE.search(tn) or (GRADE_RE.search(tn) and find_words(tn, ["psa", "pca", "cgc", "bgs", "collect aura", "gradee", "graded", "slab"])):
         stats["sans numéro : carte gradée seule"] += 1
         return None
     lang_titre, _ = detect_language(tn)
+    if lang_titre == "ja" and not (find_words(tn, LANG_MOTS["ja"]) or JP_RE.search(tn)):
+        lang_titre = None  # « AR » / « SAR » seuls ne prouvent pas qu'une carte est japonaise
     asie = lang_titre in ("ja", "ko", "zh") or find_words(tn, ["jap", "japon", "japan", "japanese", "japonesa", "giapponese",
                                                                  "japanisch", "giappone", "coreen", "coreenne", "korean", "coreano", "chinois",
                                                                  "chinoise", "chinese"]) or re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", title)
-    if not asie and (find_words(tn, ETRANGER_MOTS) or re.search(r"\d+(esimo|esima|jahre|th anniversary)", tn) or any(f in title for f in ("🇮🇹", "🇪🇸", "🇩🇪", "🇬🇧", "🇺🇸", "🇵🇹"))):
+    if not asie and (find_words(tn, ETRANGER_MOTS) or re.search(r"\d+(esimo|esima|jahre|jaar|th anniversary)", tn) or any(f in title for f in ("🇮🇹", "🇪🇸", "🇪🇦", "🇩🇪", "🇬🇧", "🇺🇸", "🇵🇹", "🇳🇱", "🇦🇹"))):
         stats["sans numéro : annonce en langue étrangère"] += 1
         return None
+    if not asie and cat:
+        fr_noms, etr_noms = cat.noms_especes_fr_etrangers()
+        mots = set(tn.split())
+        if (mots & etr_noms) and not (mots & fr_noms):
+            stats["sans numéro : nom du Pokémon en langue étrangère"] += 1
+            return None
+        if (re.search(r"\s(et|e|and|und|y)\s", " " + tn + " ") and len(mots & (fr_noms | etr_noms)) >= 2
+                and not find_words(tn, ["gx", "tag team", "escouade", "duo de choc"])):
+            stats["sans numéro : lot / plusieurs cartes"] += 1
+            return None
     try:
         sets_en = cat.en_set_names() if cat else []
     except Exception:
@@ -1277,7 +1308,9 @@ def analyse_slab(item, base, cfg, vinted, budget, stats):
                       "custom", "fake", "faux", "fan made", "proxy", "replica"]):
         stats["slab : pas une vraie PSA"] += 1
         return None
-    notes_psa = [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t) if m.group(1) == "psa"]
+    notes_titre = [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(tn.replace("9 5", "9.5")) if m.group(1) == "psa"]
+    # La note du titre fait foi : une description qui parle d'une autre PSA 10 ne transforme pas une PSA 9 en PSA 10.
+    notes_psa = notes_titre or [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t) if m.group(1) == "psa"]
     autres = [m.group(1) for m in GRADE_RE.finditer(norm(title)) if m.group(1) in ("pca", "cgc", "bgs", "beckett", "sgc", "collect aura", "collectaura", "ca")]
     if not notes_psa or autres:
         stats["slab : pas une PSA"] += 1
