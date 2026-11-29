@@ -950,7 +950,12 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
             v = int(m.group(1))
             if not 2 <= v <= 300:
                 continue
-            if i == 0 and v in (9, 10) and m.group(0).strip().split()[-1] not in ("gradees", "gradee", "graded", "slabs", "slab"):
+            mot_fin = m.group(0).strip().split()[-1]
+            explicite = "carte" in m.group(0) or mot_fin in ("gradees", "gradee", "graded", "slabs", "slab")
+            if i == 0 and v in (9, 10) and not explicite:
+                continue
+            # « Ectoplasma Vmax 271 PSA 10 » : 271 est le numéro de la carte, pas un nombre de cartes
+            if i == 0 and not explicite and not find_words(t, ["lot", "lots"]):
                 continue
             nb = max(nb, v)
     notes_desc = [m for m in GRADE_RE.finditer(norm(description))]
