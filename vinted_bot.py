@@ -1181,6 +1181,17 @@ def build_message_gradees(res, base):
     )
 
 
+def canaux(est, cfg):
+    """Bots Telegram qui doivent recevoir cette carte : 1 = règle principale, 2 = grosses cartes (bot 2)."""
+    out = []
+    if est["cote"] >= cfg["cote_minimum"] and est["ratio"] <= cfg["seuil_bonne_affaire"]:
+        out.append(1)
+    b2 = cfg.get("bot2") or {}
+    if b2.get("actif") and est["cote"] >= float(b2.get("cote_min", 100)) and est["ratio"] <= float(b2.get("seuil", 0.90)):
+        out.append(2)
+    return out
+
+
 def analyse(item, base, cfg, cat, vinted, budget, stats):
     title = item.get("title") or ""
     tn = norm(title)
@@ -1235,7 +1246,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
     if est is None:
         stats["réédition sans cote" if est_reed(description) else "carte non identifiée"] += 1
         return None
-    if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
+    if not canaux(est, cfg):
         stats["prix normal"] += 1
         return None
 
@@ -1247,7 +1258,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
             if est is None:
                 stats["écartée après lecture de la description"] += 1
                 return None
-        if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
+        if not canaux(est, cfg):
             stats["prix normal (après lecture de la description)"] += 1
             return None
 
@@ -1334,7 +1345,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         est["ia"] = ia
         if ia.get("tampon"):
             est["version_incertaine"] = True
-        if est["cote"] < cfg["cote_minimum"] or est["ratio"] > cfg["seuil_bonne_affaire"]:
+        if not canaux(est, cfg):
             stats["IA : plus une affaire après vérification (état/langue/réédition)"] += 1
             return None
         if strict and float(ia.get("confiance") or 0) < 0.6:
@@ -1480,6 +1491,7 @@ def rotation_searches(cfg, cat, cache):
 def main():
     token = os.environ.get("TELEGRAM_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+    token2 = os.environ.get("TELEGRAM_TOKEN_2")
     if not token or not chat_id:
         sys.exit("Il manque TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID (à mettre dans les secrets GitHub).")
 
@@ -1559,20 +1571,27 @@ def main():
             if res.get("type") in ("gradees", "lots", "sans_numero"):
                 cle_carte = res["type"] + "|" + item_id
             alertes = cache.setdefault("alertes_cartes", {})
-            avant = alertes.get(cle_carte)
-            if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
-                stats["même carte déjà envoyée (24 h)"] += 1
-                continue
-            alertes[cle_carte] = [time.time(), e["prix"]]
-            stats["alertes envoyées"] += 1
-            print(f"  🔥 {item.get('title')} -> {round(res['est']['ratio'] * 100)} % de la cote")
+            liste = canaux(e, cfg) if not res.get("type") and "cote" in e else [1]
             photo = (item.get("photo") or {}).get("url")
-            try:
-                msg = {"gradees": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
-                send_telegram(token, chat_id, msg, photo)
-            except Exception as ex:
-                print(f"  erreur Telegram : {ex}")
-            time.sleep(1)
+            msg = {"gradees": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
+            for canal in liste:
+                cle = cle_carte if canal == 1 else "bot2|" + cle_carte
+                avant = alertes.get(cle)
+                if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
+                    stats["même carte déjà envoyée (24 h)"] += 1
+                    continue
+                tok = token if canal == 1 else token2
+                if not tok:
+                    stats["bot 2 : pas de TELEGRAM_TOKEN_2"] += 1
+                    continue
+                alertes[cle] = [time.time(), e["prix"]]
+                stats[f"alertes envoyées (bot {canal})"] += 1
+                print(f"  🔥 [bot {canal}] {item.get('title')} -> {round(e['ratio'] * 100)} % de la cote")
+                try:
+                    send_telegram(tok, chat_id, msg, photo)
+                except Exception as ex:
+                    print(f"  erreur Telegram (bot {canal}) : {ex}")
+                time.sleep(1)
 
         vus = [str(i.get("id")) for i in new_items if str(i.get("id")) not in a_refaire]
         seen[cle] = (vus + seen.get(cle, []))[:MAX_SEEN * (8 if cle == "rotation" else 1)]

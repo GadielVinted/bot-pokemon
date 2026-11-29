@@ -17,3 +17,7 @@
 ## Général
 - Jamais deux fois la même annonce.
 - Pas de mode lots/holo, pas de jeu.
+
+## Bot 2 (ajouté le 29/11 à 9 h)
+- Reçoit toutes les cartes cotées ≥ 100 € à ≤ 90 % de leur cote (au moins 10 % sous la cote).
+- Mêmes règles de langue et de vérification que les cartes à l'unité. Token : secret TELEGRAM_TOKEN_2.

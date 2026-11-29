@@ -208,5 +208,10 @@
     "prix_min": 3,
     "prix_max": 300,
     "evaluations_min_vendeur": 10
+  },
+  "bot2": {
+    "actif": true,
+    "cote_min": 100,
+    "seuil": 0.9
   }
 }
