@@ -1011,6 +1011,72 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
             "niveau": 1 if raisons else 0}
 
 
+CARTE_MOTS = ["carte", "cartes", "card", "cards", "holo", "reverse", "ex", "gx", "vmax", "vstar", "full art",
+              "illustration", "rare", "secrete", "alternative", "alt art", "promo", "tag team", "shiny", "brillante",
+              "japonaise", "japonais", "sar", "sir", "ar", "chr", "ultra rare", "gold", "radiant", "vmax", "v max"]
+PAS_CARTE_MOTS = ["figurine", "figurines", "peluche", "peluches", "jeu video", "jeux video", "switch", "nintendo ds",
+                  "3ds", "gameboy", "game boy", "wii", "t shirt", "tshirt", "sweat", "pull", "pyjama", "mug", "tasse",
+                  "poster", "affiche", "livre", "livres", "manga", "puzzle", "lego", "deguisement", "casquette", "sac",
+                  "chaussette", "chaussettes", "coque", "porte cle", "badge", "plaid", "jouet", "jouets", "veilleuse",
+                  "lampe", "tapis", "doudou", "costume", "bonnet", "echarpe", "gourde", "trousse", "cartable",
+                  "stickers", "autocollant", "pokeball", "pokeballs", "montre", "bracelet", "collier", "bijou"]
+
+
+def analyse_sans_numero(item, base, cfg, vinted, description, stats):
+    """Carte sans numéro : pas de cote possible, envoyée « à vérifier » si elle respecte les autres règles."""
+    sn = cfg.get("sans_numero") or {}
+    title = item.get("title") or ""
+    tn = norm(title)
+    t = norm(title + " " + description)
+    if find_words(tn, PAS_CARTE_MOTS) or find_words(tn, ACCESSOIRES_MOTS):
+        stats["sans numéro : pas une carte"] += 1
+        return None
+    if not find_words(tn, CARTE_MOTS):
+        stats["sans numéro : pas une carte"] += 1
+        return None
+    if find_words(t, FAUX_FORTS):
+        stats["sans numéro : mots suspects"] += 1
+        return None
+    if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
+        prix = amount(item.get("total_item_price"))
+    else:
+        prix = amount(item.get("price"))
+    if not prix or not (float(sn.get("prix_min", 3)) <= prix <= float(sn.get("prix_max", 300))):
+        stats["sans numéro : prix hors fourchette"] += 1
+        return None
+    lang, _ = detect_language(t)
+    if lang and cfg["coef_langue"].get(lang) is None:
+        stats["sans numéro : langue refusée"] += 1
+        return None
+    user_id = (item.get("user") or {}).get("id")
+    seller = vinted.user(base, user_id) if user_id else None
+    if seller and (seller.get("feedback_count") or 0) < int(sn.get("evaluations_min_vendeur", 10)):
+        stats["sans numéro : vendeur avec trop peu d'évaluations"] += 1
+        return None
+    raisons = ["pas de numéro de carte : vérifie le set et la cote toi-même"]
+    if not lang:
+        raisons.append("langue non indiquée : vérifie sur les photos")
+    est = {"name": "SANS NUMÉRO", "numero": str(item.get("id")), "lang": lang or "?", "prix": prix, "ratio": 0}
+    return {"type": "sans_numero", "item": item, "est": est, "seller": seller, "raisons": raisons, "niveau": 1}
+
+
+def build_message_sans_numero(res, base):
+    e = html.escape
+    item, s = res["item"], res.get("seller") or {}
+    url = item.get("url") or f"{base}/items/{item.get('id')}"
+    vend = f"\n👤 {e(str(s.get('login', 'vendeur')))} · {s.get('feedback_count', '?')} évaluation(s)" if s else ""
+    lang = res["est"]["lang"]
+    return (
+        f"🔎 <b>CARTE À VÉRIFIER</b> (sans numéro, pas de cote)\n"
+        f"💶 <b>{euros(res['est']['prix'])}</b>\n"
+        f"🔤 Langue : {LANG_NOMS.get(lang, 'non indiquée') if lang != '?' else 'non indiquée'}"
+        f"{vend}\n"
+        + "\n".join(f"⚠️ {e(r)}" for r in res["raisons"]) + "\n"
+        f"📝 {e(item.get('title') or '')}\n"
+        f'<a href="{e(url)}">👉 Voir l\'annonce</a>'
+    )
+
+
 SCELLE_MOTS = ["booster", "boosters", "display", "etb", "coffret", "blister", "tin", "pokebox", "deck",
                "scelle", "sealed", "neuf sous blister", "elite trainer", "bundle"]
 NB_LOT_RE = [
@@ -1140,6 +1206,8 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         description = (det or {}).get("description") or ""
         numbers = find_numbers(description)
     if not numbers:
+        if (cfg.get("sans_numero") or {}).get("actif"):
+            return analyse_sans_numero(item, base, cfg, vinted, description, stats)
         stats["pas de numéro de carte"] += 1
         return None
 
@@ -1488,7 +1556,7 @@ def main():
             deja_alertes.add(item_id)
             e = res["est"]
             cle_carte = f"{norm(e['name'])}|{e['numero']}|{e['lang']}"
-            if res.get("type") in ("gradees", "lots"):
+            if res.get("type") in ("gradees", "lots", "sans_numero"):
                 cle_carte = res["type"] + "|" + item_id
             alertes = cache.setdefault("alertes_cartes", {})
             avant = alertes.get(cle_carte)
@@ -1500,7 +1568,7 @@ def main():
             print(f"  🔥 {item.get('title')} -> {round(res['est']['ratio'] * 100)} % de la cote")
             photo = (item.get("photo") or {}).get("url")
             try:
-                msg = {"gradees": build_message_gradees, "lots": build_message_lots}.get(res.get("type"), build_message)(res, base)
+                msg = {"gradees": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
                 send_telegram(token, chat_id, msg, photo)
             except Exception as ex:
                 print(f"  erreur Telegram : {ex}")

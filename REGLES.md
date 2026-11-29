@@ -1,9 +1,13 @@
 # Règles fixées par le propriétaire (à respecter à chaque modification)
 
 ## Cartes à l'unité (non gradées)
-- Alerte seulement si prix ≤ 65 % de la cote, cote minimale 30 €.
+- Alerte seulement si prix ≤ 65 % de la cote, cote minimale 10 € (changé le 29/11 à 8 h, avant 30 €).
 - Langues acceptées : FR, japonais, chinois, coréen. Jamais EN, DE, IT, ES, PT.
 - Mode strict : langue, réédition (cote de la réédition), version (normale/holo/reverse), faux, vendeur.
+
+## Cartes sans numéro (ajouté le 29/11 à 8 h)
+- Envoyées « à vérifier » sans cote : vraies cartes seulement (pas de peluches, figurines, accessoires, lots),
+  3 à 300 €, langue FR/JA/ZH/KO ou non indiquée, vendeur ≥ 10 évaluations.
 
 ## Cartes gradées
 - Uniquement des LOTS de plus de 5 cartes gradées (6 minimum) par annonce, OU un vendeur qui a beaucoup de gradées dans la fourchette.
