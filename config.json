@@ -173,6 +173,31 @@
       "nom": "Gradées : Belgique",
       "pages": 1,
       "url": "https://www.vinted.be/catalog?search_text=carte%20pokemon%20grad%C3%A9e&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Bot 2 : Pokémon 50 € et +",
+      "pages": 10,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon&order=newest_first&price_from=50",
+      "bot2_seulement": true
+    },
+    {
+      "nom": "Bot 2 : cartes 50 € et +",
+      "pages": 10,
+      "url": "https://www.vinted.fr/catalog?search_text=carte%20pokemon&order=newest_first&price_from=50",
+      "bot2_seulement": true
+    },
+    {
+      "nom": "Bot 2 : japonaises 50 € et +",
+      "pages": 5,
+      "url": "https://www.vinted.fr/catalog?search_text=pokemon%20japonaise&order=newest_first&price_from=50",
+      "bot2_seulement": true,
+      "langue_par_defaut": "ja"
+    },
+    {
+      "nom": "Bot 2 : Belgique 50 € et +",
+      "pages": 4,
+      "url": "https://www.vinted.be/catalog?search_text=carte%20pokemon&order=newest_first&price_from=50",
+      "bot2_seulement": true
     }
   ],
   "cotes_manuelles": [],

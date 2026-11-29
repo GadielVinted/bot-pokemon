@@ -22,3 +22,5 @@
 ## Bot 2 (ajouté le 29/11 à 9 h)
 - Reçoit toutes les cartes cotées ≥ 100 € à ≤ 90 % de leur cote (au moins 10 % sous la cote).
 - Mêmes règles de langue et de vérification que les cartes à l'unité. Token : secret TELEGRAM_TOKEN_2.
+- Bot 2 parcourt aussi les annonces DÉJÀ en ligne (recherches « Bot 2 : … 50 € et + », 4 à 10 pages) ; ces recherches n'envoient rien au bot 1.
+- Langue : une carte au nom français (ex. « Dracaufeu ») vendue par un vendeur en France/Belgique compte comme FR même sans « FR » écrit.

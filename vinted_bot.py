@@ -758,6 +758,7 @@ def estimate(item, text, numbers, cfg, cat, reedition=False):
     res.update({
         "name": card.get("name_fr") or card["name"], "set_name": card["set_name"],
         "numero": f"{card['local_id']}/{card.get('official') or total}",
+        "nom_fr": name_lang == "fr",
         "lang": lang, "lang_src": lang_src, "cote_nm": cote_nm * coef_lang, "cote": cote,
         "source": source + (" · cote recoupée TCGplayer" if douteuse else ""),
         "version": version, "version_incertaine": incertaine, "cote_douteuse": douteuse,
@@ -1405,9 +1406,13 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         if est.get("version_incertaine"):
             stats["strict : version holo/reverse incertaine (sans IA)"] += 1
             return None
-        if est["lang_src"] not in ("annonce",) and est["lang"] not in LANGUES_ASIE:
+        pays_v = norm(str((seller or {}).get("country_iso_code") or (seller or {}).get("country_code") or ""))
+        nom_fr_ok = est.get("nom_fr") and est["lang"] == "fr" and pays_v in PAYS_FRANCOPHONES
+        if est["lang_src"] not in ("annonce",) and est["lang"] not in LANGUES_ASIE and not nom_fr_ok:
             stats["strict : langue non écrite (sans IA)"] += 1
             return None
+        if nom_fr_ok and est["lang_src"] != "annonce":
+            est["lang_src"] = "nom français de la carte, vendeur en France/Belgique"
 
     niveau, raisons = authenticity(norm(title + " " + description), est, item, seller)
     if niveau == 2 and not cfg["envoyer_probables_faux"]:
@@ -1585,6 +1590,11 @@ def main():
         cfg_s = dict(cfg)
         if "langue_par_defaut" in search:
             cfg_s["langue_par_defaut"] = search["langue_par_defaut"]
+        bot2_seul = bool(search.get("bot2_seulement"))
+        if bot2_seul:
+            # recherche des annonces déjà en ligne pour le bot 2 : pas de cartes sans numéro / gradées vers le bot 1
+            cfg_s["sans_numero"] = {"actif": False}
+            cfg_s["gradees"] = dict(cfg.get("gradees") or {}, actif=False)
         known = set(seen.get(cle, []))
         try:
             items = vinted.search(base, params, known, max_pages=int(search.get("pages", 2)))
@@ -1622,6 +1632,10 @@ def main():
                 cle_carte = res["type"] + "|" + item_id
             alertes = cache.setdefault("alertes_cartes", {})
             liste = canaux(e, cfg) if not res.get("type") and "cote" in e else [1]
+            if bot2_seul:
+                liste = [c for c in liste if c == 2]
+                if not liste:
+                    continue
             photo = (item.get("photo") or {}).get("url")
             msg = {"gradees": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
             for canal in liste:
