@@ -39,6 +39,8 @@ jobs:
           chat_id = os.environ.get("TELEGRAM_CHAT_ID")
           if not token or not chat_id:
               sys.exit("Il manque TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID dans les secrets GitHub.")
+          me = requests.get(f"https://api.telegram.org/bot{token}/getMe", timeout=20).json()
+          print("Nom du bot :", me.get("result", {}).get("first_name"), "| identifiant : @" + str(me.get("result", {}).get("username")))
           texte = os.environ.get("MESSAGE") or "✅ Test : le bot est bien connecté à Telegram !"
           r = requests.post(
               f"https://api.telegram.org/bot{token}/sendMessage",
