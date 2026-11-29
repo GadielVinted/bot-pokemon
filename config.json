@@ -60,12 +60,6 @@
       "bot2_seulement": true
     },
     {
-      "nom": "Bot 2 : PSA 9 ≤ 120 €",
-      "pages": 4,
-      "url": "https://www.vinted.fr/catalog?search_text=psa%209%20pokemon&order=newest_first&price_from=10&price_to=115",
-      "bot2_seulement": true
-    },
-    {
       "nom": "Bot 2 : PSA japonaise ≤ 120 €",
       "pages": 4,
       "url": "https://www.vinted.fr/catalog?search_text=psa%20pokemon%20japonaise&order=newest_first&price_from=10&price_to=115",
@@ -261,7 +255,7 @@
     "actif": true,
     "prix_max": 120,
     "prix_min": 10,
-    "note_min": 9,
+    "note_min": 10,
     "langues": [
       "fr",
       "ja"

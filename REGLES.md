@@ -24,7 +24,7 @@
 - Mêmes règles de langue et de vérification que les cartes à l'unité. Token : secret TELEGRAM_TOKEN_2.
 - Bot 2 parcourt aussi les annonces DÉJÀ en ligne (recherches « Bot 2 : … 50 € et + », 4 à 10 pages) ; ces recherches n'envoient rien au bot 1.
 - Langue : une carte au nom français (ex. « Dracaufeu ») vendue par un vendeur en France/Belgique compte comme FR même sans « FR » écrit.
-- Bot 2 reçoit aussi les SLABS PSA 9 ou 10 vendues SEULES, ≤ 120 € frais compris, FR ou JP (demandé le 29/11 à 9 h 18 : « toutes celles qu'il trouve »).
+- Bot 2 reçoit aussi les SLABS PSA 10 UNIQUEMENT (pas de PSA 9, demandé à 9 h 36) vendues SEULES, ≤ 120 € frais compris, FR ou JP (demandé le 29/11 à 9 h 18 : « toutes celles qu'il trouve »).
   Pas les PCA/CGC/BGS, pas les lots (les lots de gradées restent au bot 1).
 - Doublons : une même annonce (même vendeur + même titre, même si republiée) n'est jamais renvoyée pendant 7 jours.
 - Les 2 bots tournent EN MÊME TEMPS : vinted.yml (bot 1, BOT_FILTRE=bot1) et vinted2.yml (bot 2, BOT_FILTRE=bot2).
