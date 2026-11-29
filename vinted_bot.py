@@ -55,6 +55,8 @@ DEFAULTS = {
     "cotes_manuelles": [],
     "gradees": {"actif": False, "prix_min_unite": 2, "prix_max_unite": 10, "note_min": 9,
                 "langues": ["fr", "ja"], "evaluations_min_vendeur": 3, "max_descriptions": 30},
+    "lots_box": {"actif": False, "prix_max_par_carte": 0.15, "nb_min": 30, "prix_max_par_speciale": 1.0,
+                 "speciales_min": 5, "evaluations_min_vendeur": 3, "max_descriptions": 40},
     "mode_strict": False,
     "evaluations_min_vendeur": 0,
     "verification_ia": True,
@@ -973,6 +975,91 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
             "niveau": 1 if raisons else 0}
 
 
+SCELLE_MOTS = ["booster", "boosters", "display", "etb", "coffret", "blister", "tin", "pokebox", "deck",
+               "scelle", "sealed", "neuf sous blister", "elite trainer", "bundle"]
+NB_LOT_RE = [
+    re.compile(r"(?<![a-z0-9])lot\s*(?:de\s*)?\+?\s*(\d{2,4})(?![0-9])"),
+    re.compile(r"(?<![a-z0-9])x\s?(\d{2,4})(?![0-9])"),
+    re.compile(r"(?<![a-z0-9])\+?\s?(\d{2,4})\s*(?:cartes|carte|cards|cartas)(?![a-z0-9])"),
+    re.compile(r"(?<![a-z0-9])(?:plus de|environ|env|\+ de|pres de)\s*(\d{2,4})(?![0-9])"),
+]
+SPEC_RE = re.compile(r"(?<![a-z0-9])(\d{1,3})\s*(?:holo|holos|reverse|reverses|ex|gx|v|vmax|vstar|full art|fa|"
+                     r"illustration rare|ir|rare|rares|brillante|brillantes|secretes|secrete)(?![a-z0-9])")
+
+
+def analyse_lots(item, base, cfg, vinted, budget, stats):
+    g = cfg.get("lots_box") or {}
+    title = item.get("title") or ""
+    description = ""
+    if budget.setdefault("desc_lots", int(g.get("max_descriptions", 40))) > 0:
+        budget["desc_lots"] -= 1
+        description = (vinted.details(base, item["id"]) or {}).get("description") or ""
+    t = norm(title + " " + description)
+    if find_words(norm(title), SCELLE_MOTS):
+        stats["lots box : produit scellé"] += 1
+        return None
+    nb = 0
+    for rx in NB_LOT_RE:
+        for m in rx.finditer(t):
+            val = int(m.group(1))
+            if 10 <= val <= 5000:
+                nb = max(nb, val)
+    spec = sum(int(m.group(1)) for m in SPEC_RE.finditer(t) if 0 < int(m.group(1)) <= 500)
+    if nb < int(g.get("nb_min", 30)) and spec < int(g.get("speciales_min", 5)):
+        stats["lots box : nombre de cartes inconnu ou trop petit"] += 1
+        return None
+    lang, _ = detect_language(t)
+    if lang and cfg["coef_langue"].get(lang) is None:
+        stats["lots box : langue non voulue"] += 1
+        return None
+    if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
+        prix = amount(item.get("total_item_price"))
+    else:
+        prix = amount(item.get("price"))
+    if not prix:
+        return None
+    par_carte = prix / nb if nb else None
+    par_spec = prix / spec if spec else None
+    ok_carte = par_carte is not None and par_carte <= float(g.get("prix_max_par_carte", 0.15))
+    ok_spec = (par_spec is not None and spec >= int(g.get("speciales_min", 5))
+               and par_spec <= float(g.get("prix_max_par_speciale", 1.0)))
+    if not (ok_carte or ok_spec):
+        stats["lots box : trop cher par carte"] += 1
+        return None
+    user_id = (item.get("user") or {}).get("id")
+    seller = vinted.user(base, user_id) if user_id else None
+    if seller and (seller.get("feedback_count") or 0) < int(g.get("evaluations_min_vendeur", 3)):
+        stats["lots box : vendeur avec trop peu d'évaluations"] += 1
+        return None
+    raisons = []
+    if not lang:
+        raisons.append("langue des cartes non précisée")
+    if find_words(t, ["proxy", "fake", "faux", "custom", "chinoise", "chinois"]):
+        raisons.append("mots suspects (faux / chinoises) dans l'annonce")
+    est = {"name": "LOT POUR BOX", "numero": str(item.get("id")), "lang": lang or "?", "prix": prix, "ratio": 0}
+    return {"type": "lots", "item": item, "est": est, "seller": seller, "nb": nb, "spec": spec,
+            "par_carte": par_carte, "par_spec": par_spec, "prix_total": prix, "raisons": raisons,
+            "niveau": 1 if raisons else 0}
+
+
+def build_message_lots(res, base):
+    e = html.escape
+    item, s = res["item"], res.get("seller") or {}
+    url = item.get("url") or f"{base}/items/{item.get('id')}"
+    lignes = [f"📦 <b>LOT POUR TES BOX</b>", f"💶 <b>{euros(res['prix_total'])}</b> au total"]
+    if res["nb"]:
+        lignes.append(f"🃏 {res['nb']} cartes · <b>{res['par_carte']:.2f} € par carte</b>".replace(".", ","))
+    if res["spec"]:
+        lignes.append(f"✨ {res['spec']} cartes spéciales (holo, reverse, ex, V…) · {euros(res['par_spec'])} par spéciale")
+    if s:
+        lignes.append(f"👤 {e(str(s.get('login', 'vendeur')))} · {s.get('feedback_count', '?')} évaluation(s)")
+    if res["raisons"]:
+        lignes.append("⚠️ À vérifier :\n" + "\n".join(f"• {e(r)}" for r in res["raisons"]))
+    lignes.append(f"📝 {e(item.get('title') or '')}")
+    lignes.append(f'<a href="{e(url)}">👉 Voir l\'annonce</a>')
+    return "\n".join(lignes)
+
+
 def build_message_gradees(res, base):
     e = html.escape
     item, s = res["item"], res.get("seller") or {}
@@ -997,6 +1084,9 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
     tn = norm(title)
     if find_words(tn, GRADEE_MOTS) and (cfg.get("gradees") or {}).get("actif"):
         return analyse_gradees(item, base, cfg, vinted, budget, stats)
+    if (cfg.get("lots_box") or {}).get("actif") and (find_words(tn, ["lot", "lots", "classeur", "vrac", "collection"])
+                                                     or LOT_RE.search(tn)):
+        return analyse_lots(item, base, cfg, vinted, budget, stats)
     if find_words(tn, LOT_MOTS) or LOT_RE.search(tn):
         stats["lot / produit scellé"] += 1
         return None
@@ -1362,8 +1452,8 @@ def main():
             deja_alertes.add(item_id)
             e = res["est"]
             cle_carte = f"{norm(e['name'])}|{e['numero']}|{e['lang']}"
-            if res.get("type") == "gradees":
-                cle_carte = "gradees|" + item_id
+            if res.get("type") in ("gradees", "lots"):
+                cle_carte = res["type"] + "|" + item_id
             alertes = cache.setdefault("alertes_cartes", {})
             avant = alertes.get(cle_carte)
             if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
@@ -1374,7 +1464,7 @@ def main():
             print(f"  🔥 {item.get('title')} -> {round(res['est']['ratio'] * 100)} % de la cote")
             photo = (item.get("photo") or {}).get("url")
             try:
-                msg = build_message_gradees(res, base) if res.get("type") == "gradees" else build_message(res, base)
+                msg = {"gradees": build_message_gradees, "lots": build_message_lots}.get(res.get("type"), build_message)(res, base)
                 send_telegram(token, chat_id, msg, photo)
             except Exception as ex:
                 print(f"  erreur Telegram : {ex}")

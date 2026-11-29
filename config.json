@@ -173,6 +173,46 @@
       "nom": "Gradées : Belgique",
       "pages": 1,
       "url": "https://www.vinted.be/catalog?search_text=carte%20pokemon%20grad%C3%A9e&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : lot cartes",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lot%20cartes%20pokemon&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : vrac",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=vrac%20pokemon&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : classeur",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=classeur%20pokemon&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : lot 100",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lot%20100%20cartes%20pokemon&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : lot holo",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lot%20pokemon%20holo&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : lot reverse",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lot%20pokemon%20reverse&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : lot ex",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=lot%20pokemon%20ex&order=newest_first&price_from=2"
+    },
+    {
+      "nom": "Lots box : collection",
+      "pages": 1,
+      "url": "https://www.vinted.fr/catalog?search_text=collection%20cartes%20pokemon&order=newest_first&price_from=2"
     }
   ],
   "cotes_manuelles": [],
@@ -192,5 +232,14 @@
     ],
     "evaluations_min_vendeur": 0,
     "max_descriptions": 80
+  },
+  "lots_box": {
+    "actif": true,
+    "prix_max_par_carte": 0.15,
+    "nb_min": 30,
+    "prix_max_par_speciale": 1.0,
+    "speciales_min": 5,
+    "evaluations_min_vendeur": 3,
+    "max_descriptions": 40
   }
 }
