@@ -55,10 +55,13 @@ for page in range(1, 11):
     d = essai(f"avis p{page}", lambda: v._api_get(BASE, "/api/v2/user_feedbacks", {"user_id": uid, "page": page, "per_page": 100, "by": "all"})) \
         or essai(f"avis www p{page}", lambda: v._get(BASE, "/api/v2/user_feedbacks", {"user_id": uid, "page": page, "per_page": 100, "by": "all"})) or {}
     fb = d.get("user_feedbacks") or []
+    if page == 1 and fb:
+        print("BRUT_AVIS", json.dumps(fb[:3], ensure_ascii=False)[:3000])
     for f in fb:
         avis.append({"date": f.get("created_at_ts") or f.get("created_at"), "note": f.get("rating"), "texte": (f.get("feedback") or "")[:200],
                      "item": (f.get("item") or {}).get("title") if isinstance(f.get("item"), dict) else f.get("item_title"),
-                     "auto": f.get("system_feedback") or f.get("is_system"), "de": (f.get("user") or {}).get("login") if isinstance(f.get("user"), dict) else None})
+                     "auto": f.get("system_feedback") or f.get("is_system"), "item_id": f.get("item_id"), "role": f.get("feedback_rate") ,
+                     "type": f.get("type") or f.get("feedback_type"), "de": (f.get("user") or {}).get("login") if isinstance(f.get("user"), dict) else None})
     if len(fb) < 100:
         break
     time.sleep(2)
@@ -81,5 +84,7 @@ for page in range(1, 11):
         break
     time.sleep(2)
 print("NB_ITEMS", len(items))
+if items:
+    print("BRUT_ITEM", json.dumps(d.get("items", [{}])[:1], ensure_ascii=False)[:3000])
 for i in items:
     print("ITEM", json.dumps(i, ensure_ascii=False))
