@@ -1,0 +1,24 @@
+name: Analyse d'un vendeur (ponctuelle)
+on:
+  workflow_dispatch:
+    inputs:
+      login:
+        description: "Pseudo Vinted"
+        required: true
+      user_id:
+        description: "ID Vinted (facultatif)"
+        required: false
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: PYTHONPATH=. python -u etude/vendeur.py
+        env:
+          LOGIN: ${{ inputs.login }}
+          USER_ID: ${{ inputs.user_id }}
