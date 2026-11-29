@@ -17,6 +17,16 @@ REF_FILE = "consoles_ref.json"
 SEUIL = float(os.environ.get("CONSOLES_SEUIL", "0.60"))
 MIN_ECHANTILLON = 15
 JOUR = 86400
+# prix maximum crédible d'occasion (€, frais compris) : au-dessus, l'annonce ne compte pas dans la référence
+# (des centaines d'annonces « PS5 Digital » à 700-1000 € gonflaient la médiane à 736 €, au-dessus de la PS5 lecteur)
+PLAFONDS = {
+    "Nintendo Switch OLED": 350, "Nintendo Switch Lite": 220, "Nintendo Switch (classique)": 300,
+    "PS5 (lecteur)": 550, "PS5 Digital": 450, "PS4 Pro": 350, "PS4 Slim": 280,
+    "Xbox Series X": 500, "Xbox Series S": 300, "Steam Deck": 700, "Game Boy Color": 200,
+    "Game Boy Advance SP": 250, "Nintendo DS Lite": 150, "New 3DS XL": 350, "3DS XL": 300, "PSP": 200,
+    "PS Vita": 300, "GameCube": 300, "Pokémon Cristal (GBC)": 250, "Pokémon Émeraude (GBA)": 250,
+    "Pokémon Or HeartGold (DS)": 300, "Pokémon Argent SoulSilver (DS)": 300,
+}
 
 # nom, recherche Vinted, mots obligatoires (tous), mots interdits en plus, prix plancher (€)
 PRODUITS = [
@@ -91,7 +101,8 @@ INTERDITS_DESCRIPTION = [
 
 
 def ref_prix(refs, nom):
-    prix = sorted(p for p, _t in (refs.get(nom) or {}).values())
+    plafond = PLAFONDS.get(nom, float("inf"))
+    prix = sorted(p for p, _t in (refs.get(nom) or {}).values() if p <= plafond)
     if len(prix) < MIN_ECHANTILLON:
         return None
     # prix « habituel bas » (35e centile) : les packs avec jeux et les prix exagérés ne gonflent pas la référence
@@ -99,6 +110,8 @@ def ref_prix(refs, nom):
 
 
 def ajouter_ref(refs, nom, item_id, prix):
+    if prix > PLAFONDS.get(nom, float("inf")):
+        return
     d = refs.setdefault(nom, {})
     d[str(item_id)] = [prix, time.time()]
     if len(d) > 400:  # garde les 400 plus récents
