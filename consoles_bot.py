@@ -21,7 +21,7 @@ JOUR = 86400
 # nom, recherche Vinted, mots obligatoires (tous), mots interdits en plus, prix plancher (€)
 PRODUITS = [
     ("Nintendo Switch OLED", "switch oled", ["oled"], ["lite"], 120),
-    ("Nintendo Switch Lite", "switch lite", ["lite"], ["oled"], 60),
+    ("Nintendo Switch Lite", "switch lite", ["lite", "switch"], ["oled", "ds"], 60),
     ("Nintendo Switch (classique)", "console nintendo switch", ["switch"], ["oled", "lite", "2"], 90),
     ("PS5 (lecteur)", "ps5 console", ["ps5"], ["digital", "digitale", "numerique", "slim digital", "pro"], 200),
     ("PS5 Digital", "ps5 digital", ["ps5", "digital"], ["pro"], 170),
@@ -33,7 +33,7 @@ PRODUITS = [
     ("Game Boy Color", "game boy color", ["color"], [], 35),
     ("Game Boy Advance SP", "game boy advance sp", ["sp"], [], 45),
     ("Nintendo DS Lite", "nintendo ds lite", ["lite"], ["3ds"], 25),
-    ("New 3DS XL", "new 3ds xl", ["3ds"], [], 90),
+    ("New 3DS XL", "new 3ds xl", ["new", "3ds", "xl"], [], 90),
     ("3DS XL", "3ds xl", ["3ds", "xl"], ["new"], 70),
     ("PSP", "psp console", ["psp"], ["vita"], 30),
     ("PS Vita", "ps vita", ["vita"], [], 60),
@@ -106,6 +106,18 @@ def ajouter_ref(refs, nom, item_id, prix):
             del d[k]
 
 
+# un JEU vendu seul n'est pas la console (« the sly trilogy ps vita », « jeu minecraft new 3ds »)
+MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection", "edition jeu", "blu ray", "dvd"]
+SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
+
+
+def est_un_jeu(tn):
+    t = tn
+    for m in SAUF_JEU:
+        t = t.replace(m, " ")
+    return bool(vb.find_words(t, MOTS_JEU)) and not vb.find_words(tn, ["console", "consoles"])
+
+
 def interdit(tn, produit_type_console):
     mots = list(INTERDITS)
     if produit_type_console and vb.find_words(tn, ["console"]):
@@ -153,6 +165,9 @@ def main():
                 continue
             prix = vb.amount(item.get("total_item_price")) or vb.amount(item.get("price"))
             if not prix:
+                continue
+            if type_console and est_un_jeu(tn):
+                stats["jeu, pas la console"] += 1
                 continue
             if interdit(tn, type_console):
                 stats["panne / accessoire / boîte vide / copie"] += 1
