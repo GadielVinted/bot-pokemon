@@ -90,11 +90,12 @@ GRADEE_MOTS = [
 LANG_MOTS = {
     "fr": ["fr", "francais", "francaise", "francaises", "vf", "version francaise", "en francais"],
     "en": ["eng", "anglais", "anglaise", "anglaises", "english", "version anglaise", "en anglais", "us", "uk"],
-    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon", "japonnaise", "japonaises", "japs", "jpn"],
+    "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon", "japonnaise", "japonaises", "japs", "jpn",
+           "japonesa", "japones", "giapponese"],
     "ko": ["coreen", "coreenne", "korean", "kr", "kor"],
     "zh": ["chinois", "chinoise", "chinese", "cn", "chine"],
     "de": ["allemand", "allemande", "deutsch", "german"],
-    "it": ["italien", "italienne", "italiano", "italian"],
+    "it": ["italien", "italienne", "italiano", "italian", "ita", "italiana"],
     "es": ["espagnol", "espagnole", "espanol", "spanish"],
     "pt": ["portugais", "portugaise", "portugues", "portuguese"],
 }
@@ -1325,8 +1326,15 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     # La note du titre fait foi : une description qui parle d'une autre PSA 10 ne transforme pas une PSA 9 en PSA 10.
     notes_psa = notes_titre or [float(m.group(2).replace(",", ".")) for m in GRADE_RE.finditer(t) if m.group(1) == "psa"]
     autres = [m.group(1) for m in GRADE_RE.finditer(norm(title)) if m.group(1) in ("pca", "cgc", "bgs", "beckett", "sgc", "collect aura", "collectaura", "ca")]
+    if find_words(tn, ["bgs", "beckett", "cgc", "pca", "sgc", "collect aura", "collectaura"]):
+        autres.append("autre société dans le titre")
     if not notes_psa or autres:
         stats["slab : pas une PSA"] += 1
+        return None
+    # La langue écrite dans le TITRE fait foi (« Ita 2022 » = carte italienne, même si la description parle du Japon)
+    lang_titre, _ = detect_language(tn)
+    if lang_titre and lang_titre not in (sc.get("langues") or ["fr", "ja"]):
+        stats["slab : langue non voulue ou inconnue"] += 1
         return None
     note = max(notes_psa)
     if note < float(sc.get("note_min", 9)):
