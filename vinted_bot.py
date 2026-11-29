@@ -1752,6 +1752,12 @@ def main():
                 liste = [c for c in liste if c == 2]
                 if not liste:
                     continue
+            elif filtre == "bot1" and 2 in liste and (res.get("type") == "slab" or (amount(item.get("price")) or 0) >= 50):
+                # les slabs et les annonces à 50 € et + sont déjà couvertes par le workflow du bot 2 (vinted2.yml) :
+                # les deux workflows tournant en même temps, les envoyer aussi d'ici les ferait arriver en double au bot 2
+                liste = [c for c in liste if c != 2]
+                if not liste:
+                    continue
             photo = (item.get("photo") or {}).get("url")
             msg = {"gradees": build_message_gradees, "slab": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
             vendeur_id = str((item.get("user") or {}).get("id") or "")
