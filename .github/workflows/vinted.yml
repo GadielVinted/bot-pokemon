@@ -37,6 +37,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BOUCLE_MINUTES: "50"
+          BOT_FILTRE: "bot1"
           PAUSE_SECONDES: "30"
 
       - name: Sauvegarder

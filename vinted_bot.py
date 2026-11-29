@@ -1660,7 +1660,13 @@ def main():
     for ids in seen.values():
         deja_analysees.update(ids)
 
-    for search in cfg["recherches"] + rotation_searches(cfg, cat, cache):
+    filtre = os.environ.get("BOT_FILTRE", "")
+    recherches = cfg["recherches"] + rotation_searches(cfg, cat, cache)
+    if filtre == "bot1":
+        recherches = [r for r in recherches if not r.get("bot2_seulement")]
+    elif filtre == "bot2":
+        recherches = [r for r in cfg["recherches"] if r.get("bot2_seulement")]
+    for search in recherches:
         name, url = search.get("nom", "Recherche"), search["url"]
         cle = search.get("seen_key", url)
         base, params = url_to_api(url)
