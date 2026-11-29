@@ -55,6 +55,13 @@ INTERDITS = [
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
     "en 1", "multi jeux", "multijeux",
+    # tirage au sort / concours : pas une vente
+    "verlosen", "verlosung", "gewinnspiel", "tombola", "concours", "giveaway", "a gagner", "loterie", "sorteo",
+    "estrazione", "jeu concours",
+    # annonces en allemand / anglais / italien / espagnol / portugais
+    "zu", "verkaufe", "verkaufen", "und", "mit", "neu", "gebraucht", "defekt", "kaputt", "tausch", "suche",
+    "for sale", "selling", "brand new", "with", "used", "vendo", "venta", "nuevo", "usado", "nuovo", "usato",
+    "vendesi", "funzionante", "novo", "vende se",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [

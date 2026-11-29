@@ -1284,7 +1284,7 @@ def canaux(est, cfg):
     return out
 
 
-def analyse_slab(item, base, cfg, vinted, budget, stats):
+def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     """Bot 2 : une seule carte gradée PSA 9 ou 10, prix total ≤ prix_max (120 €)."""
     sc = cfg.get("slab_bot2") or {}
     title = item.get("title") or ""
@@ -1326,7 +1326,13 @@ def analyse_slab(item, base, cfg, vinted, budget, stats):
     if not lang and seller:
         pays = norm(str(seller.get("country_iso_code") or seller.get("country_code") or ""))
         if pays in PAYS_FRANCOPHONES:
-            lang, lang_src = "fr", "supposée (vendeur en pays francophone)"
+            # REGLES.md : seule une carte au NOM FRANÇAIS vendue en France/Belgique compte comme FR
+            # (« Piplup psa 10 » = nom anglais, « Carte gradée psa 10 » = aucun nom : langue inconnue)
+            mots = set(tn.split())
+            fr_noms, etr_noms = cat.noms_especes_fr_etrangers() if cat else (set(), set())
+            connus = fr_noms | ((cat.noms_connus() - {"psa", "gem", "mint", "gradee", "graded"}) if cat else set())
+            if (mots & connus) and not (mots & etr_noms):
+                lang, lang_src = "fr", "supposée (nom français, vendeur en pays francophone)"
     if lang not in (sc.get("langues") or ["fr", "ja"]):
         stats["slab : langue non voulue ou inconnue"] += 1
         return None
@@ -1347,7 +1353,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         if (cfg.get("gradees") or {}).get("actif"):
             r = analyse_gradees(item, base, cfg, vinted, budget, stats)
         if not r and (cfg.get("slab_bot2") or {}).get("actif"):
-            r = analyse_slab(item, base, cfg, vinted, budget, stats)
+            r = analyse_slab(item, base, cfg, vinted, budget, stats, cat)
         if r or (cfg.get("gradees") or {}).get("actif") or (cfg.get("slab_bot2") or {}).get("actif"):
             return r
     if (cfg.get("lots_box") or {}).get("actif") and (find_words(tn, ["lot", "lots", "classeur", "vrac", "collection"])
