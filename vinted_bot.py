@@ -1299,6 +1299,11 @@ def alerte_propre(v):
     return [max(heures), prix[-1] if prix else 0]
 
 
+AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball", "lorcana", "digimon", "magic the gathering",
+                   "mtg", "naruto", "union arena", "flesh and blood", "star wars unlimited"]
+AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])(op|eb|st|prb)\s?\d{2}\s?\d{3}(?![0-9])")
+
+
 def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     """Bot 2 : une seule carte gradée PSA 9 ou 10, prix total ≤ prix_max (120 €)."""
     sc = cfg.get("slab_bot2") or {}
@@ -1319,6 +1324,10 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
         budget["desc_slab"] -= 1
         description = (vinted.details(base, item["id"]) or {}).get("description") or ""
     t = norm(title + " " + description).replace("9 5", "9.5")
+    # Bot 2 = cartes Pokémon uniquement : pas de One Piece / Yu-Gi-Oh / Lorcana… (ex. « Yasopp SP - CCC 9.5 - OP09-013 »)
+    if find_words(tn, AUTRES_TCG_MOTS) or AUTRES_TCG_RE.search(tn):
+        stats["slab : pas une carte Pokémon"] += 1
+        return None
     if find_words(t, ["non gradee", "pas gradee", "ungraded", "raw", "a grader", "pour grader", "a faire grader",
                       "custom", "fake", "faux", "fan made", "proxy", "replica"]):
         stats["slab : pas une vraie PSA"] += 1
@@ -1355,6 +1364,14 @@ def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, no
         stats["slab : langue non voulue ou inconnue"] += 1
         return None
     lang, _ = detect_language(t)
+    # Titre au nom ANGLAIS (« Ivysaur psa 10 », « N's Zorua ») : la carte est anglaise, même si la description
+    # dit « FR » (REGLES.md : jamais EN). Une carte japonaise annoncée sous son nom anglais reste acceptée.
+    if lang_titre is None and lang == "fr" and cat:
+        mots = set(tn.split())
+        fr_noms, etr_noms = cat.noms_especes_fr_etrangers()
+        if (mots & etr_noms and not mots & fr_noms) or re.search(r"[a-zA-Z][’']s(?![a-zA-Z])", item.get("title") or ""):
+            stats["slab : nom anglais dans le titre"] += 1
+            return None
     user_id = (item.get("user") or {}).get("id")
     seller = vinted.user(base, user_id) if user_id else None
     lang_src = "annonce"
