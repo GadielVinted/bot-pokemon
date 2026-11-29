@@ -302,6 +302,29 @@ class Catalogue:
         self.cache["noms_sets_en"] = {"t": time.time(), "d": noms}
         return noms
 
+    def noms_connus(self):
+        """Mots des noms de cartes / Pokémon déjà vus (cache) : sert à savoir si un titre parle d'une carte précise."""
+        if getattr(self, "_noms", None) is None:
+            stop = {"pokemon", "carte", "cartes", "energie", "dresseur", "mega", "promo", "holo", "full", "art",
+                    "rare", "dark", "light", "team", "tag", "star", "prime", "break", "baby", "radieux", "brillant",
+                    "shining", "obscur", "lumineux", "special", "speciale", "objet", "outil", "stade", "pour", "avec",
+                    "dans", "sans", "plus", "super", "grand", "petit", "mini", "boost", "ball", "fossile",
+                    "les", "des", "pas", "art", "box", "fan", "sar", "sir", "chr", "csr", "the", "and", "lot", "set", "neo", "mon", "ton", "son"}
+            noms = []
+            for v in self.cache.get("cartes", {}).values():
+                d = v.get("d") if isinstance(v, dict) else None
+                if d and d.get("name"):
+                    noms.append(d["name"])
+            for v in self.cache.get("especes2", {}).values():
+                noms.extend(v or [])
+            toks = set()
+            for n in noms:
+                for t in norm(n).split():
+                    if len(t) >= 3 and t not in stop and not t.isdigit():
+                        toks.add(t)
+            self._noms = toks
+        return self._noms
+
     def species_names(self, dex_id):
         especes = self.cache.setdefault("especes2", {})
         if str(dex_id) in especes:
@@ -1014,15 +1037,25 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
 CARTE_MOTS = ["carte", "cartes", "card", "cards", "holo", "reverse", "ex", "gx", "vmax", "vstar", "full art",
               "illustration", "rare", "secrete", "alternative", "alt art", "promo", "tag team", "shiny", "brillante",
               "japonaise", "japonais", "sar", "sir", "ar", "chr", "ultra rare", "gold", "radiant", "vmax", "v max"]
+SANS_NUM_LOT_MOTS = ["paquet", "lotto", "lote", "set", "full set", "collection", "complet", "complete", "duo", "trio",
+                     "raccoglitore", "kollektion", "sammlung", "sealed", "scelle", "scellee", "cahier", "rangement",
+                     "mazzo", "carton", "vrac", "bulk"]
+SANS_NUM_LOT_RE = re.compile(r"(?<![a-z0-9/])([2-9]|\d{2,4})\s*(?:cartes?|cards?|karten|cartas)(?![a-z])")
+ETRANGER_MOTS = ["card", "cards", "trading", "english", "anglais", "anglaise", "con", "doppio", "edizione", "limitata",
+                 "nuovo", "nuova", "esimo", "anniversario", "promozionali", "compagni", "giappone", "giapponese",
+                 "italiana", "italiano", "inglese", "lotta", "potenza", "japonesa", "japones", "coreano", "espanol",
+                 "inglés", "ingles", "carta", "cartas", "karte", "karten", "jahre", "englisch", "deutsch", "japanisch",
+                 "und", "mit", "the", "and", "with"]
 PAS_CARTE_MOTS = ["figurine", "figurines", "peluche", "peluches", "jeu video", "jeux video", "switch", "nintendo ds",
                   "3ds", "gameboy", "game boy", "wii", "t shirt", "tshirt", "sweat", "pull", "pyjama", "mug", "tasse",
                   "poster", "affiche", "livre", "livres", "manga", "puzzle", "lego", "deguisement", "casquette", "sac",
                   "chaussette", "chaussettes", "coque", "porte cle", "badge", "plaid", "jouet", "jouets", "veilleuse",
                   "lampe", "tapis", "doudou", "costume", "bonnet", "echarpe", "gourde", "trousse", "cartable",
-                  "stickers", "autocollant", "pokeball", "pokeballs", "montre", "bracelet", "collier", "bijou"]
+                  "stickers", "autocollant", "pokeball", "pokeballs", "montre", "bracelet", "collier", "bijou",
+                  "guide", "magazine", "topps", "dvd", "cd", "console", "manette", "jeu", "jeux"]
 
 
-def analyse_sans_numero(item, base, cfg, vinted, description, stats):
+def analyse_sans_numero(item, base, cfg, cat, vinted, description, stats):
     """Carte sans numéro : pas de cote possible, envoyée « à vérifier » si elle respecte les autres règles."""
     sn = cfg.get("sans_numero") or {}
     title = item.get("title") or ""
@@ -1036,6 +1069,23 @@ def analyse_sans_numero(item, base, cfg, vinted, description, stats):
         return None
     if find_words(t, FAUX_FORTS):
         stats["sans numéro : mots suspects"] += 1
+        return None
+    if (find_words(tn, LOT_MOTS + SANS_NUM_LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn)):
+        stats["sans numéro : lot / plusieurs cartes"] += 1
+        return None
+    if GRADE_RE.search(tn) and find_words(tn, ["psa", "pca", "cgc", "bgs", "collect aura", "gradee", "graded", "slab"]):
+        stats["sans numéro : carte gradée seule"] += 1
+        return None
+    lang_titre, _ = detect_language(tn)
+    asie = lang_titre in ("ja", "ko", "zh") or find_words(tn, ["jap", "japon", "japan", "japanese", "japonesa", "giapponese",
+                                                                 "japanisch", "giappone", "coreen", "coreenne", "korean", "coreano", "chinois",
+                                                                 "chinoise", "chinese"]) or re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", title)
+    if not asie and (find_words(tn, ETRANGER_MOTS) or re.search(r"\d+(esimo|esima|jahre|th anniversary)", tn) or any(f in title for f in ("🇮🇹", "🇪🇸", "🇩🇪", "🇬🇧", "🇺🇸", "🇵🇹"))):
+        stats["sans numéro : annonce en langue étrangère"] += 1
+        return None
+    noms = cat.noms_connus() if cat else set()
+    if noms and not (set(tn.split()) & noms):
+        stats["sans numéro : aucune carte précise dans le titre"] += 1
         return None
     if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
         prix = amount(item.get("total_item_price"))
@@ -1218,7 +1268,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         numbers = find_numbers(description)
     if not numbers:
         if (cfg.get("sans_numero") or {}).get("actif"):
-            return analyse_sans_numero(item, base, cfg, vinted, description, stats)
+            return analyse_sans_numero(item, base, cfg, cat, vinted, description, stats)
         stats["pas de numéro de carte"] += 1
         return None
 

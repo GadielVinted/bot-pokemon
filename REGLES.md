@@ -6,7 +6,8 @@
 - Mode strict : langue, réédition (cote de la réédition), version (normale/holo/reverse), faux, vendeur.
 
 ## Cartes sans numéro (ajouté le 29/11 à 8 h)
-- Envoyées « à vérifier » sans cote : vraies cartes seulement (pas de peluches, figurines, accessoires, lots),
+- Envoyées « à vérifier » sans cote : UNE carte précise nommée dans le titre (pas « Cartes Pokémon »), jamais de lots / paquets /
+  sets / gradées seules / annonces en italien-anglais-espagnol-allemand ; pas de peluches, figurines, accessoires,
   3 à 300 €, langue FR/JA/ZH/KO ou non indiquée, vendeur ≥ 10 évaluations.
 
 ## Cartes gradées
