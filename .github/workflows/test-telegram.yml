@@ -7,6 +7,10 @@ on:
         description: "Message à envoyer"
         required: false
         default: "✅ Test : le bot Vinted Pokémon est bien connecté à Telegram !"
+      bot:
+        description: "Quel bot (1 ou 2)"
+        required: false
+        default: "1"
 
 jobs:
   tester:
@@ -24,7 +28,7 @@ jobs:
 
       - name: Envoyer le message de test
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_TOKEN: ${{ inputs.bot == '2' && secrets.TELEGRAM_TOKEN_2 || secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MESSAGE: ${{ inputs.message }}
         run: |
