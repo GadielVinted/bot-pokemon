@@ -8,6 +8,9 @@ on:
       user_id:
         description: "ID Vinted (facultatif)"
         required: false
+      ids:
+        description: "IDs d'articles à relire (facultatif, séparés par des virgules)"
+        required: false
 jobs:
   analyse:
     runs-on: ubuntu-latest
@@ -22,3 +25,5 @@ jobs:
         env:
           LOGIN: ${{ inputs.login }}
           USER_ID: ${{ inputs.user_id }}
+          IDS: ${{ inputs.ids }}
+          PAUSE: "5"

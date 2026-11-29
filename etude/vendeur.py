@@ -94,13 +94,15 @@ s, _, _ = v._session(BASE)
 for a in avis:
     if not a.get("item_id") or (a.get("date") or "") < os.environ.get("DEPUIS", "2026-10-01"):
         continue
+    if os.environ.get("IDS") and str(a["item_id"]) not in os.environ["IDS"].split(","):
+        continue
     info = {"item_id": a["item_id"], "date": a["date"]}
     try:
         r = s.get(f"{BASE}/items/{a['item_id']}", timeout=20, headers={"Accept": "text/html"})
         info["code"] = r.status_code
         head = r.text[:400000]
         for k, pat in [("titre", r'property="og:title"[^>]+content="([^"]*)"|content="([^"]*)"[^>]+property="og:title"'),
-                       ("prix", r'"price"\s*:\s*"?([\d.]+)'),
+                       ("prix", r'itemprop="price"[^>]*content="([\d.]+)"|product:price:amount"[^>]*content="([\d.]+)"|\\?"price\\?":\{\\?"amount\\?":\\?"([\d.]+)'),
                        ("vendeur", r'"user_id\\?"\s*:\s*(\d+)')]:
             m = re.search(pat, head)
             if m:
@@ -108,4 +110,6 @@ for a in avis:
     except Exception as ex:
         info["err"] = str(ex)[:80]
     print("ART", json.dumps(info, ensure_ascii=False))
-    time.sleep(1.5)
+    time.sleep(float(os.environ.get('PAUSE', '1.5')))
+    if info.get('code') == 429:
+        time.sleep(30)
