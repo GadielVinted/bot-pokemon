@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Partir du dernier état
+        run: git pull --ff-only origin main || true
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -40,9 +43,13 @@ jobs:
         run: |
           git config user.name "vinted-bot"
           git config user.email "vinted-bot@users.noreply.github.com"
-          for f in seen.json cache_prix.json; do [ -f "$f" ] && git add "$f"; done
-          if ! git diff --cached --quiet; then
-            git commit -m "Mise à jour automatique"
-            git pull --rebase || true
-            git push
-          fi
+          mkdir -p /tmp/etat && cp -f seen.json cache_prix.json /tmp/etat/ 2>/dev/null || true
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python fusion.py /tmp/etat
+            for f in seen.json cache_prix.json; do [ -f "$f" ] && git add "$f"; done
+            git diff --cached --quiet && break
+            git commit -q -m "Mise à jour automatique"
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
