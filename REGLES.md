@@ -26,3 +26,4 @@
 - Langue : une carte au nom français (ex. « Dracaufeu ») vendue par un vendeur en France/Belgique compte comme FR même sans « FR » écrit.
 - Bot 2 reçoit aussi les SLABS PSA 9 ou 10 vendues SEULES, ≤ 120 € frais compris, FR ou JP (demandé le 29/11 à 9 h 18 : « toutes celles qu'il trouve »).
   Pas les PCA/CGC/BGS, pas les lots (les lots de gradées restent au bot 1).
+- Doublons : une même annonce (même vendeur + même titre, même si republiée) n'est jamais renvoyée pendant 7 jours.

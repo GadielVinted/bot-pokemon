@@ -1046,7 +1046,8 @@ ETRANGER_MOTS = ["card", "cards", "trading", "english", "anglais", "anglaise", "
                  "nuovo", "nuova", "esimo", "anniversario", "promozionali", "compagni", "giappone", "giapponese",
                  "italiana", "italiano", "inglese", "lotta", "potenza", "japonesa", "japones", "coreano", "espanol",
                  "inglés", "ingles", "carta", "cartas", "karte", "karten", "jahre", "englisch", "deutsch", "japanisch",
-                 "und", "mit", "the", "and", "with"]
+                 "und", "mit", "the", "and", "with", "senza", "solo", "accessori", "accessorio", "della", "delle",
+                 "nuove", "ottime", "ottimo", "condizioni", "originale", "spedizione", "frontiers", "for", "only"]
 PAS_CARTE_MOTS = ["figurine", "figurines", "peluche", "peluches", "jeu video", "jeux video", "switch", "nintendo ds",
                   "3ds", "gameboy", "game boy", "wii", "t shirt", "tshirt", "sweat", "pull", "pyjama", "mug", "tasse",
                   "poster", "affiche", "livre", "livres", "manga", "puzzle", "lego", "deguisement", "casquette", "sac",
@@ -1083,6 +1084,13 @@ def analyse_sans_numero(item, base, cfg, cat, vinted, description, stats):
                                                                  "chinoise", "chinese"]) or re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", title)
     if not asie and (find_words(tn, ETRANGER_MOTS) or re.search(r"\d+(esimo|esima|jahre|th anniversary)", tn) or any(f in title for f in ("🇮🇹", "🇪🇸", "🇩🇪", "🇬🇧", "🇺🇸", "🇵🇹"))):
         stats["sans numéro : annonce en langue étrangère"] += 1
+        return None
+    try:
+        sets_en = cat.en_set_names() if cat else []
+    except Exception:
+        sets_en = []
+    if not asie and sets_en and find_words(tn, sets_en):
+        stats["sans numéro : extension anglaise dans le titre"] += 1
         return None
     noms = cat.noms_connus() if cat else set()
     if noms and not (set(tn.split()) & noms):
@@ -1699,12 +1707,20 @@ def main():
                     continue
             photo = (item.get("photo") or {}).get("url")
             msg = {"gradees": build_message_gradees, "slab": build_message_gradees, "lots": build_message_lots, "sans_numero": build_message_sans_numero}.get(res.get("type"), build_message)(res, base)
+            vendeur_id = str((item.get("user") or {}).get("id") or "")
+            cle_annonce = "annonce|" + vendeur_id + "|" + norm(item.get("title") or "")
             for canal in liste:
                 cle = cle_carte if canal == 1 else "bot2|" + cle_carte
+                cle_a = cle_annonce if canal == 1 else "bot2|" + cle_annonce
                 avant = alertes.get(cle)
                 if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
                     stats["même carte déjà envoyée (24 h)"] += 1
                     continue
+                avant_a = alertes.get(cle_a)
+                if vendeur_id and avant_a and time.time() - avant_a[0] < 7 * JOUR and e["prix"] >= avant_a[1] * 0.95:
+                    stats["même annonce republiée (7 jours)"] += 1
+                    continue
+                alertes[cle_a] = [time.time(), e["prix"]]
                 tok = token if canal == 1 else token2
                 if not tok:
                     stats["bot 2 : pas de TELEGRAM_TOKEN_2"] += 1
@@ -1726,7 +1742,7 @@ def main():
     seen = {k: v for k, v in seen.items() if k in active}
     cat.prune()
     cache["alertes_cartes"] = {k: v for k, v in cache.get("alertes_cartes", {}).items()
-                               if time.time() - v[0] < JOUR}
+                               if time.time() - v[0] < (7 * JOUR if "annonce|" in k else JOUR)}
     with open(SEEN_FILE, "w", encoding="utf-8") as f:
         json.dump(seen, f)
     with open(CACHE_FILE, "w", encoding="utf-8") as f:
