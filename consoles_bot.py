@@ -65,12 +65,17 @@ INTERDITS = [
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
     "en 1", "multi jeux", "multijeux",
+    # stockage vendu seul (« Expansion card Seagate 2 To disque dur externe Xbox series X »)
+    "expansion card", "carte d extension", "carte extension", "disque dur externe", "ssd externe", "seagate",
+    "carte memoire seule", "memory card",
+    # paiement hors Vinted = arnaque (« will sell quick no vinted payments »)
+    "hors vinted", "no vinted", "paypal", "whatsapp", "virement",
     # tirage au sort / concours : pas une vente
     "verlosen", "verlosung", "gewinnspiel", "tombola", "concours", "giveaway", "a gagner", "loterie", "sorteo",
     "estrazione", "jeu concours",
     # annonces en allemand / anglais / italien / espagnol / portugais
     "zu", "verkaufe", "verkaufen", "und", "mit", "neu", "gebraucht", "defekt", "kaputt", "tausch", "suche",
-    "for sale", "selling", "brand new", "with", "used", "vendo", "venta", "nuevo", "usado", "nuovo", "usato",
+    "for sale", "selling", "sell", "serious", "only", "quick", "payments", "payment", "brand new", "with", "used", "vendo", "venta", "nuevo", "usado", "nuovo", "usato",
     "vendesi", "funzionante", "novo", "vende se",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
@@ -198,6 +203,15 @@ def main():
                 stats["image / photo / objet, pas le produit"] += 1
                 continue
             desc = vb.norm((vinted.details("https://www.vinted.fr", item["id"]) or {}).get("description") or "")
+            # jeu vendu seul sans le mot « jeu » dans le titre (« Mutant blobs attack PlayStation vita ») :
+            # la description parle du jeu / de la cartouche et jamais de la console
+            desc_sans_marque = desc
+            for m in SAUF_JEU:
+                desc_sans_marque = desc_sans_marque.replace(m, " ")
+            if type_console and not vb.find_words(tn + " " + desc, ["console", "consoles", "manette", "manettes", "joycon", "joy con", "chargeur", "alimentation"]) \
+                    and vb.find_words(desc_sans_marque, ["jeu", "cartouche", "le jeu", "ce jeu"]):
+                stats["jeu, pas la console"] += 1
+                continue
             if vb.find_words(desc, PAS_LE_PRODUIT_DESCRIPTION + INTERDITS_DESCRIPTION):
                 stats["description : image / panne / pas le produit"] += 1
                 continue
