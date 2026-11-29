@@ -1612,6 +1612,14 @@ def rotation_searches(cfg, cat, cache):
     return out
 
 
+def ecrire_json(chemin, data):
+    """Écriture sûre (fichier temporaire puis renommage) : un arrêt brutal ne laisse jamais un fichier cassé."""
+    tmp = chemin + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.replace(tmp, chemin)
+
+
 def main():
     token = os.environ.get("TELEGRAM_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
@@ -1732,6 +1740,8 @@ def main():
                     send_telegram(tok, chat_id, msg, photo)
                 except Exception as ex:
                     print(f"  erreur Telegram (bot {canal}) : {ex}")
+                # mémorise l'envoi tout de suite : si le bot est arrêté en plein passage, il ne renverra pas cette annonce
+                ecrire_json(CACHE_FILE, cache)
                 time.sleep(1)
 
         vus = [str(i.get("id")) for i in new_items if str(i.get("id")) not in a_refaire]
@@ -1743,10 +1753,8 @@ def main():
     cat.prune()
     cache["alertes_cartes"] = {k: v for k, v in cache.get("alertes_cartes", {}).items()
                                if time.time() - v[0] < (7 * JOUR if "annonce|" in k else JOUR)}
-    with open(SEEN_FILE, "w", encoding="utf-8") as f:
-        json.dump(seen, f)
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f)
+    ecrire_json(SEEN_FILE, seen)
+    ecrire_json(CACHE_FILE, cache)
 
     print("Bilan :", dict(stats) or "rien de nouveau")
 
