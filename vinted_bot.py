@@ -965,6 +965,11 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
     if find_words(norm(title), ACCESSOIRES_MOTS):
         stats["gradées : accessoire (sleeves, boîtiers…)"] += 1
         return None
+    # REGLES.md : cartes Pokémon FR/JP uniquement (ex. « Carte one piece King op01-096 EN psa 10 » envoyée le 29/11)
+    lang_t, _ = detect_language(norm(title))
+    if titre_hors_pokemon_ou_anglais(title) or (lang_t and lang_t not in (g.get("langues") or ["fr", "ja"])):
+        stats["gradées : autre jeu ou langue non voulue (titre)"] += 1
+        return None
     description = ""
     if budget.setdefault("desc_gradees", int(g.get("max_descriptions", 30))) > 0:
         budget["desc_gradees"] -= 1
@@ -1302,6 +1307,19 @@ def alerte_propre(v):
 AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball", "lorcana", "digimon", "magic the gathering",
                    "mtg", "naruto", "union arena", "flesh and blood", "star wars unlimited"]
 AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])(op|eb|st|prb)\s?\d{2}\s?\d{3}(?![0-9])")
+# « ... alt art EN psa 10 » : « EN » écrit en majuscules dans un titre qui n'est pas tout en majuscules = carte anglaise
+EN_MAJ_RE = re.compile(r"(?<![A-Za-z])EN(?![A-Za-z])(?!\s*(?:FR|FRAN|fran))")
+# « Potentiel PSA 10 », « parfait pour grader » : carte NON gradée, pas un slab
+POTENTIEL_RE = re.compile(r"(?<![a-z])(potentiel|potentielle|potential|candidat|candidate|digne|ideal|parfait|parfaite|pret|prete|ready)"
+                          r"\s*(?:pour\s*|for\s*|d\s*|a\s*)?(?:une?\s*|la\s*|le\s*)?(psa|pca|cgc|ccc|bgs|10|grade|grader|gradation|grading|slab)(?![a-z])")
+
+
+def titre_hors_pokemon_ou_anglais(title):
+    """Vrai si le titre annonce un autre jeu (One Piece…) ou une carte anglaise (« EN » en majuscules)."""
+    tn = norm(title)
+    if find_words(tn, AUTRES_TCG_MOTS) or AUTRES_TCG_RE.search(tn):
+        return True
+    return bool(title != title.upper() and EN_MAJ_RE.search(title))
 
 
 def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
@@ -1327,6 +1345,13 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     # Bot 2 = cartes Pokémon uniquement : pas de One Piece / Yu-Gi-Oh / Lorcana… (ex. « Yasopp SP - CCC 9.5 - OP09-013 »)
     if find_words(tn, AUTRES_TCG_MOTS) or AUTRES_TCG_RE.search(tn):
         stats["slab : pas une carte Pokémon"] += 1
+        return None
+    if titre_hors_pokemon_ou_anglais(title):
+        stats["slab : langue non voulue ou inconnue"] += 1
+        return None
+    # « Mew ex 152/128 – FR – Potentiel PSA 10 » : carte brute, pas un slab (envoyée au bot 2 le 29/11)
+    if POTENTIEL_RE.search(tn):
+        stats["slab : pas une vraie PSA"] += 1
         return None
     if find_words(t, ["non gradee", "pas gradee", "ungraded", "raw", "a grader", "pour grader", "a faire grader",
                       "custom", "fake", "faux", "fan made", "proxy", "replica"]):
