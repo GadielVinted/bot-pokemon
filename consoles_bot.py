@@ -23,12 +23,12 @@ PRODUITS = [
     ("Nintendo Switch OLED", "switch oled", ["oled"], ["lite"], 120),
     ("Nintendo Switch Lite", "switch lite", ["lite"], ["oled"], 60),
     ("Nintendo Switch (classique)", "console nintendo switch", ["switch"], ["oled", "lite", "2"], 90),
-    ("PS5 (lecteur)", "ps5 console", ["ps5"], ["digital", "digitale", "numerique", "slim digital"], 200),
-    ("PS5 Digital", "ps5 digital", ["ps5", "digital"], [], 170),
+    ("PS5 (lecteur)", "ps5 console", ["ps5"], ["digital", "digitale", "numerique", "slim digital", "pro"], 200),
+    ("PS5 Digital", "ps5 digital", ["ps5", "digital"], ["pro"], 170),
     ("PS4 Pro", "ps4 pro", ["ps4", "pro"], [], 90),
     ("PS4 Slim", "ps4 slim", ["ps4", "slim"], ["pro"], 70),
-    ("Xbox Series X", "xbox series x", ["series", "x"], ["series s"], 200),
-    ("Xbox Series S", "xbox series s", ["series", "s"], ["series x"], 120),
+    ("Xbox Series X", "xbox series x", ["series", "x"], ["series s", "s"], 200),
+    ("Xbox Series S", "xbox series s", ["series", "s"], ["series x", "x"], 120),
     ("Steam Deck", "steam deck", ["steam", "deck"], ["dock seul"], 200),
     ("Game Boy Color", "game boy color", ["color"], [], 35),
     ("Game Boy Advance SP", "game boy advance sp", ["sp"], [], 45),
@@ -53,7 +53,8 @@ INTERDITS = [
     "alimentation", "support", "station", "batterie seule", "sans console", "jeu seul", "notice", "guide",
     "recherche", "cherche", "echange", "location", "louer", "repro", "reproduction", "copie", "replica",
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
-    "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell",
+    "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
+    "en 1", "multi jeux", "multijeux",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [
@@ -83,10 +84,11 @@ INTERDITS_DESCRIPTION = [
 
 
 def ref_prix(refs, nom):
-    prix = [p for p, _t in (refs.get(nom) or {}).values()]
+    prix = sorted(p for p, _t in (refs.get(nom) or {}).values())
     if len(prix) < MIN_ECHANTILLON:
         return None
-    return statistics.median(prix)
+    # prix « habituel bas » (35e centile) : les packs avec jeux et les prix exagérés ne gonflent pas la référence
+    return prix[int(0.35 * (len(prix) - 1))]
 
 
 def ajouter_ref(refs, nom, item_id, prix):
