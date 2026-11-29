@@ -1284,6 +1284,18 @@ def canaux(est, cfg):
     return out
 
 
+def alerte_propre(v):
+    """[heure du dernier envoi, prix] ; répare les entrées fusionnées en une seule liste par erreur
+    ([t1, t2, prix1, t3, prix2…]) : dernier envoi = plus grande heure, prix = dernier prix."""
+    if not isinstance(v, list) or not v:
+        return None
+    heures = [x for x in v if isinstance(x, (int, float)) and x > 1e9]
+    prix = [x for x in v if isinstance(x, (int, float)) and x < 1e8]
+    if not heures:
+        return None
+    return [max(heures), prix[-1] if prix else 0]
+
+
 def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     """Bot 2 : une seule carte gradée PSA 9 ou 10, prix total ≤ prix_max (120 €)."""
     sc = cfg.get("slab_bot2") or {}
@@ -1771,12 +1783,13 @@ def main():
             for canal in liste:
                 cle = cle_carte if canal == 1 else "bot2|" + cle_carte
                 cle_a = cle_annonce if canal == 1 else "bot2|" + cle_annonce
-                avant = alertes.get(cle)
+                avant = alerte_propre(alertes.get(cle))
                 if avant and time.time() - avant[0] < JOUR and e["prix"] >= avant[1] * 0.95:
                     stats["même carte déjà envoyée (24 h)"] += 1
                     continue
-                avant_a = alertes.get(cle_a)
-                if vendeur_id and avant_a and time.time() - avant_a[0] < 7 * JOUR and e["prix"] >= avant_a[1] * 0.95:
+                avant_a = alerte_propre(alertes.get(cle_a))
+                # REGLES.md : même vendeur + même titre = jamais renvoyée pendant 7 jours, même si le prix baisse
+                if vendeur_id and avant_a and time.time() - avant_a[0] < 7 * JOUR:
                     stats["même annonce republiée (7 jours)"] += 1
                     continue
                 alertes[cle_a] = [time.time(), e["prix"]]
@@ -1802,8 +1815,9 @@ def main():
     active = {s["url"] for s in cfg["recherches"]} | {"rotation"}
     seen = {k: v for k, v in seen.items() if k in active}
     cat.prune()
-    cache["alertes_cartes"] = {k: v for k, v in cache.get("alertes_cartes", {}).items()
-                               if time.time() - v[0] < (7 * JOUR if "annonce|" in k else JOUR)}
+    propres = {k: alerte_propre(v) for k, v in cache.get("alertes_cartes", {}).items()}
+    cache["alertes_cartes"] = {k: v for k, v in propres.items()
+                               if v and time.time() - v[0] < (7 * JOUR if "annonce|" in k else JOUR)}
     ecrire_json(SEEN_FILE, seen)
     ecrire_json(CACHE_FILE, cache)
 
