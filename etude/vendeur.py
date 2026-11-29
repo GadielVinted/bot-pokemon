@@ -88,3 +88,24 @@ if items:
     print("BRUT_ITEM", json.dumps(d.get("items", [{}])[:1], ensure_ascii=False)[:3000])
 for i in items:
     print("ITEM", json.dumps(i, ensure_ascii=False))
+
+# prix et titre des articles évalués récemment (pages d'articles vendus encore en ligne)
+s, _, _ = v._session(BASE)
+for a in avis:
+    if not a.get("item_id") or (a.get("date") or "") < os.environ.get("DEPUIS", "2026-10-01"):
+        continue
+    info = {"item_id": a["item_id"], "date": a["date"]}
+    try:
+        r = s.get(f"{BASE}/items/{a['item_id']}", timeout=20, headers={"Accept": "text/html"})
+        info["code"] = r.status_code
+        head = r.text[:400000]
+        for k, pat in [("titre", r'property="og:title"[^>]+content="([^"]*)"|content="([^"]*)"[^>]+property="og:title"'),
+                       ("prix", r'"price"\s*:\s*"?([\d.]+)'),
+                       ("vendeur", r'"user_id\\?"\s*:\s*(\d+)')]:
+            m = re.search(pat, head)
+            if m:
+                info[k] = next(g for g in m.groups() if g)
+    except Exception as ex:
+        info["err"] = str(ex)[:80]
+    print("ART", json.dumps(info, ensure_ascii=False))
+    time.sleep(1.5)
