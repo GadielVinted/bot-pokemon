@@ -1475,6 +1475,11 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         if liste_ok is None:
             liste_ok = not ia_dispo
         if est_reed(desc, liste_ok):
+            # Le numéro peut désigner une carte d'une extension « anniversaire » à part entière
+            # (ex. 30ᵉ Anniversaire 063/128) : on garde alors la cote de CETTE carte.
+            e = estimate(it, titre + "\n" + desc, numbers, cfg, cat, False)
+            if e and find_words(norm(e.get("set_name") or ""), REEDITION_MOTS + ["collection classique"]):
+                return e
             return estimate_reedition(it, titre + "\n" + desc, numbers, cfg, cat)
         return estimate(it, titre + "\n" + desc, numbers, cfg, cat, False)
 
