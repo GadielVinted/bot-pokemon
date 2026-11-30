@@ -21,7 +21,8 @@ FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "quali
                     "haute qualite", "meilleure qualite", "imitation", "contrefacon", "non authentique", "pas authentique",
                     "pas original", "non original", "inspire", "style nike", "comme l original", "sans boite fake",
                     "dupe", "dupes", "ua quality", "batch", "pk batch", "lj batch", "g batch", "badge brode", "sans badge",
-                    "badge non original", "qualite premium", "premium quality", "made in china"]
+                    "badge non original", "qualite premium", "premium quality", "made in china",
+                    "sans logo", "sans logos", "logo retire", "logos retires"]
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
 CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "pointure"]
@@ -34,6 +35,8 @@ FAMILLES_CHAUSSURES = {"Nike TN (Air Max Plus) 46", "Nike Shox 46", "Nike Vomero
 T_SHIRTS = ["t shirt", "tee shirt", "tshirt", "tee", "polo", "debardeur", "maillot"]
 ANCIEN = ["vintage", "ancien", "ancienne", "anciens", "anciennes", "retro", "old", "oldschool", "old school", "90s", "90 s",
           "annees 90", "annee 90", "2000s", "y2k", "archive", "archives", "ancienne collection", "collector", "rare vintage"]
+# année de collection ancienne dans le titre (« 2003 Stone Island micro ribbed overshirt » envoyée le 30/11)
+ANNEE_ANCIENNE = re.compile(r"(?<![0-9])(?:19[5-9][0-9]|200[0-9]|201[0-5])(?![0-9])")
 
 # annonces étrangères (allemand, néerlandais, anglais, italien, espagnol…) et articles femme : pas le style recherché
 ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest men", "pants", "trousers", "joggers",
@@ -149,7 +152,7 @@ def main():
             if vb.find_words(tn, T_SHIRTS):
                 stats["t-shirt / polo"] += 1
                 continue
-            if vb.find_words(tn, ANCIEN) or "satisfaisant" in vb.norm(str(item.get("status") or "")):
+            if vb.find_words(tn, ANCIEN) or ANNEE_ANCIENNE.search(tn) or "satisfaisant" in vb.norm(str(item.get("status") or "")):
                 stats["pièce ancienne / usée"] += 1
                 continue
             if nom in FAMILLES_CHAUSSURES:

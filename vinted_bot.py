@@ -68,7 +68,7 @@ ETAT_NOMS = {"NM": "Near Mint", "EX": "Excellent", "GD": "Good",
 ETAT_ORDRE = ["NM", "EX", "GD", "LP", "PL", "PO"]
 
 FAUX_FORTS = [
-    "proxy", "proxies", "custom", "fan art", "fanart", "fan made", "fanmade", "fake",
+    "proxy", "proxies", "custom", "fan art", "fanart", "fan made", "fanmade", "fake", "diy", "fait main", "handmade",
     "replique", "replica", "contrefacon", "orica", "reproduction", "repro",
     "non officiel", "non officielle", "pas officiel", "pas officielle",
     "gold card", "golden card", "carte doree", "cartes dorees", "carte or", "metal card",
@@ -992,6 +992,9 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
         for m in rx.finditer(t):
             v = int(m.group(1))
             if not 2 <= v <= 300:
+                continue
+            # « … PSA 10 Carte gradée » : 10 est la note de la carte, pas un nombre de cartes (envoyée au bot 1 le 30/11)
+            if re.search(r"(?<![a-z])(psa|pca|cgc|bgs|ccc|sgc|grade|gradee|note|mint|collect aura)\s*(?:de\s*)?$", t[:m.start()]):
                 continue
             mot_fin = m.group(0).strip().split()[-1]
             explicite = "carte" in m.group(0) or mot_fin in ("gradees", "gradee", "graded", "slabs", "slab")
