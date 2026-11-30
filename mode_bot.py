@@ -12,7 +12,7 @@ from consoles_bot import ref_prix, ajouter_ref
 
 SEEN_FILE = "mode_seen.json"
 REF_FILE = "mode_ref.json"
-SEUIL = float(os.environ.get("MODE_SEUIL", "0.70"))
+SEUIL = float(os.environ.get("MODE_SEUIL", "0.60"))
 JOUR = 86400
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
