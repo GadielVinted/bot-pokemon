@@ -44,5 +44,6 @@
 - 30/11 16 h 06 : retirés car pas à la mode : Windrunner, Repel, UA t-shirts / shorts / sweats.
 - Alerte si prix ≤ 60 % du prix habituel Vinted de la famille d'articles (demandé le 30/11 à 15 h 38).
 - Jamais : contrefaçon (« style / inspiré / réplique », « 1:1 », « batch »… dans titre OU description, ou prix < 30 % du prix habituel),
-  vendeur < 3 évaluations, tailles enfant, recherche / échange, boîte vide.
+  vendeur < 3 évaluations, tailles enfant, recherche / échange, boîte vide, annonces étrangères (Hose, jas, women's…),
+  articles femme.
 - Workflow vinted4.yml, token TELEGRAM_TOKEN_4.

@@ -8,7 +8,7 @@ import time
 from urllib.parse import quote_plus
 
 import vinted_bot as vb
-from consoles_bot import ref_prix, ajouter_ref
+from consoles_bot import ref_prix, ajouter_ref, etranger
 
 SEEN_FILE = "mode_seen.json"
 REF_FILE = "mode_ref.json"
@@ -23,6 +23,12 @@ FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "quali
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
 CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "pointure"]
+
+# annonces étrangères (allemand, néerlandais, anglais, italien, espagnol…) et articles femme : pas le style recherché
+ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest men", "pants", "trousers", "joggers",
+                 "pantaloni", "giacca", "chaqueta", "pantalones", "calca", "herren", "damen", "heren", "dames", "uomo",
+                 "donna", "hombre", "mujer", "mens", "men s", "size", "new", "used", "for", "with", "and", "the"]
+FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
 PRODUITS = [
@@ -104,6 +110,12 @@ def main():
                 continue
             if not vb.find_words(tn, requis) or (exclus and vb.find_words(tn, exclus)):
                 stats["autre article"] += 1
+                continue
+            if etranger(item.get("title")) or vb.find_words(tn, ETRANGER_MODE):
+                stats["annonce étrangère"] += 1
+                continue
+            if vb.find_words(tn, FEMME):
+                stats["article femme"] += 1
                 continue
             if vb.find_words(tn, INTERDITS):
                 stats["contrefaçon / enfant / pas l'article"] += 1
