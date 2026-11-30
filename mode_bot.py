@@ -14,30 +14,31 @@ SEEN_FILE = "mode_seen.json"
 REF_FILE = "mode_ref.json"
 SEUIL = float(os.environ.get("MODE_SEUIL", "0.60"))
 JOUR = 86400
+RATIO_MIN = 0.30          # sous 30 % du prix habituel : presque toujours une contrefaçon
+VENDEUR_MIN_AVIS = 3
+FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "qualite 1 1", "aaa", "top qualite",
+                    "haute qualite", "meilleure qualite", "imitation", "contrefacon", "non authentique", "pas authentique",
+                    "pas original", "non original", "inspire", "style nike", "comme l original", "sans boite fake",
+                    "dupe", "dupes", "ua quality", "batch", "pk batch", "lj batch", "g batch"]
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
 CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "pointure"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
 PRODUITS = [
-    ("Nike Phenom Elite", "nike phenom elite", NIKE, ["phenom"], CHAUSSURES, 8),
-    ("Nike Division", "nike division", NIKE, ["division"], CHAUSSURES, 8),
-    ("Nike Trail (vêtements)", "nike trail veste pantalon", NIKE, ["trail"], CHAUSSURES + ["pegasus", "wildhorse", "terra"], 8),
-    ("Nike Dri-FIT ADV", "nike dri fit adv", NIKE, ["adv"], CHAUSSURES, 8),
-    ("Nike Aeroswift", "nike aeroswift", NIKE, ["aeroswift"], CHAUSSURES, 8),
-    ("Nike Storm-FIT", "nike storm fit", NIKE, ["storm"], CHAUSSURES, 8),
-    ("Nike Repel", "nike repel", NIKE, ["repel"], CHAUSSURES, 8),
-    ("Nike Windrunner", "nike windrunner", NIKE, ["windrunner"], CHAUSSURES, 8),
-    ("Nike Tech Fleece", "nike tech fleece", NIKE, ["tech"], CHAUSSURES, 12),
-    ("Nike ACG", "nike acg", NIKE, ["acg"], CHAUSSURES, 10),
-    ("Nike gilet / sans manches running", "nike gilet sans manche running", NIKE, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 8),
-    ("Nike TN (Air Max Plus)", "nike tn air max plus", NIKE, ["tn", "air max plus", "airmax plus"], [], 30),
-    ("Under Armour veste", "under armour veste", UA, ["veste", "jacket", "coupe vent", "doudoune", "parka"], CHAUSSURES, 8),
-    ("Under Armour gilet", "under armour gilet", UA, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 6),
-    ("Under Armour bas (pantalon / jogging)", "under armour pantalon jogging", UA, ["pantalon", "jogging", "jogger", "bas", "survetement", "pants", "legging"], CHAUSSURES, 6),
-    ("Under Armour short", "under armour short", UA, ["short", "shorts"], CHAUSSURES, 5),
-    ("Under Armour sweat / hoodie", "under armour sweat", UA, ["sweat", "hoodie", "pull", "polaire", "zip"], CHAUSSURES, 6),
-    ("Under Armour haut / t-shirt", "under armour t shirt haut", UA, ["t shirt", "tee shirt", "haut", "maillot", "compression", "manches longues"], CHAUSSURES, 4),
+    ("Nike Phenom Elite", "nike phenom elite", NIKE, ["phenom"], CHAUSSURES, 20),
+    ("Nike Division", "nike division", NIKE, ["division"], CHAUSSURES, 15),
+    ("Nike Trail (vêtements)", "nike trail veste pantalon", NIKE, ["trail"], CHAUSSURES + ["pegasus", "wildhorse", "terra"], 15),
+    ("Nike Dri-FIT ADV", "nike dri fit adv", NIKE, ["adv"], CHAUSSURES, 12),
+    ("Nike Aeroswift", "nike aeroswift", NIKE, ["aeroswift"], CHAUSSURES, 12),
+    ("Nike Storm-FIT", "nike storm fit", NIKE, ["storm"], CHAUSSURES, 12),
+    ("Nike Tech Fleece", "nike tech fleece", NIKE, ["tech"], CHAUSSURES, 25),
+    ("Nike ACG", "nike acg", NIKE, ["acg"], CHAUSSURES, 20),
+    ("Nike gilet / sans manches running", "nike gilet sans manche running", NIKE, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 12),
+    ("Nike TN (Air Max Plus)", "nike tn air max plus", NIKE, ["tn", "air max plus", "airmax plus"], [], 45),
+    ("Under Armour veste", "under armour veste", UA, ["veste", "jacket", "coupe vent", "doudoune", "parka"], CHAUSSURES, 10),
+    ("Under Armour gilet", "under armour gilet", UA, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 10),
+    ("Under Armour bas (pantalon / jogging)", "under armour pantalon jogging", UA, ["pantalon", "jogging", "jogger", "bas", "survetement", "pants", "legging"], CHAUSSURES, 10),
 ]
 
 INTERDITS = [
@@ -121,6 +122,17 @@ def main():
                 continue
             if prix < plancher:
                 stats["trop bas pour être sérieux"] += 1
+                continue
+            if ratio < RATIO_MIN:
+                stats["prix bien trop bas : probablement un faux"] += 1
+                continue
+            desc = vb.norm((vinted.details("https://www.vinted.fr", item["id"]) or {}).get("description") or "")
+            if vb.find_words(desc, FAUX_DESCRIPTION) or vb.find_words(tn, FAUX_DESCRIPTION):
+                stats["description : contrefaçon"] += 1
+                continue
+            vendeur_infos = vinted.user("https://www.vinted.fr", (item.get("user") or {}).get("id")) or {}
+            if int(vendeur_infos.get("feedback_count") or 0) < VENDEUR_MIN_AVIS:
+                stats["vendeur sans assez d'évaluations"] += 1
                 continue
             vendeur = str((item.get("user") or {}).get("id") or "")
             cle = f"{vendeur}|{tn}"

@@ -40,7 +40,9 @@
 
 ## Bot 4 : mode running / tech (ajouté le 30/11 à 15 h 33)
 - Nike : Phenom Elite, Division, Trail (vêtements), Dri-FIT ADV, Aeroswift, Storm-FIT, Repel, Windrunner, Tech Fleece, ACG,
-  gilets / sans manches running, TN (Air Max Plus). Under Armour : vestes, gilets, tous les bas, shorts, sweats, hauts.
+  gilets / sans manches running, TN (Air Max Plus). Under Armour : vestes, gilets, bas (pantalons / joggings).
+- 30/11 16 h 06 : retirés car pas à la mode : Windrunner, Repel, UA t-shirts / shorts / sweats.
 - Alerte si prix ≤ 60 % du prix habituel Vinted de la famille d'articles (demandé le 30/11 à 15 h 38).
-- Jamais : contrefaçon (« style / inspiré / réplique »), tailles enfant, recherche / échange, boîte vide.
+- Jamais : contrefaçon (« style / inspiré / réplique », « 1:1 », « batch »… dans titre OU description, ou prix < 30 % du prix habituel),
+  vendeur < 3 évaluations, tailles enfant, recherche / échange, boîte vide.
 - Workflow vinted4.yml, token TELEGRAM_TOKEN_4.
