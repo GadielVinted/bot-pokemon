@@ -140,7 +140,9 @@ def ajouter_ref(refs, nom, item_id, prix):
 # un JEU vendu seul n'est pas la console (« the sly trilogy ps vita », « jeu minecraft new 3ds »)
 MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection", "edition jeu", "blu ray", "dvd",
             # titres de jeux connus vendus seuls (« The Legend of Zelda Oracle of Seasons Game Boy Color »)
-            "oracle of", "oracle of seasons", "oracle of ages", "links awakening", "link s awakening", "minish cap"]
+            "oracle of", "oracle of seasons", "oracle of ages", "links awakening", "link s awakening", "minish cap",
+            # jeu vendu seul en édition spéciale (« Corpse Party Blood Drive (Edition spéciale) - PS Vita » envoyé le 30/11)
+            "edition speciale", "steelbook"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 

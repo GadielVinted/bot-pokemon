@@ -270,6 +270,9 @@ def euros(x):
     return f"{x:,.2f} €".replace(",", " ").replace(".", ",")
 
 
+NOMS_DRESSEURS_EN = {"lady", "professor", "iono", "lillie", "marnie", "misty", "brock", "sabrina", "penny", "arven"}
+
+
 class Catalogue:
     def __init__(self, get_json, cache):
         self.get_json = get_json
@@ -336,6 +339,8 @@ class Catalogue:
                 fr.update(t for t in norm(v[0]).split() if len(t) >= 4)
                 for n in v[1:]:
                     etr.update(t for t in norm(n).split() if len(t) >= 4)
+            # noms ANGLAIS de dresseurs (« Pokémon - Lady SV86/SV94 PSA 10 » envoyée au bot 2 le 30/11 ; FR = « Dame »)
+            etr |= NOMS_DRESSEURS_EN
             self._noms_lang = (fr, etr - fr - {"mega", "pokemon", "carte", "holo", "promo"})
         return self._noms_lang
 
