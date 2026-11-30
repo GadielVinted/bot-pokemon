@@ -154,7 +154,9 @@ def est_un_jeu(tn):
 # jeu en version étrangère (« Pokemon Cristal Versión ») : accents espagnols vérifiés sur le titre brut
 ETRANGER_ACCENTS = ["versión", "edición", "colección"]
 ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "esmeralda", "plata", "smaragd",
-                 "kristall", "kristall edition", "silberne", "goldene", "edicion", "coleccion"]
+                 "kristall", "kristall edition", "silberne", "goldene", "edicion", "coleccion",
+                 # couleurs en italien / espagnol / allemand (« Console Nintendo DS Lite Rosso » envoyée le 30/11)
+                 "rosso", "nero", "bianco", "grigio", "azzurro", "rojo", "negro", "blanco", "schwarz", "weiss"]
 
 
 def etranger(titre):
