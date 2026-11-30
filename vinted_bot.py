@@ -1615,6 +1615,12 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         if nom_fr_ok and est["lang_src"] != "annonce":
             est["lang_src"] = "nom français de la carte, vendeur en France/Belgique"
 
+    # objet décoratif vendu au lieu de la carte (« Affiche … décoration A4 fabrication artisanale ») : titre seul
+    if find_words(norm(title), ["affiche", "poster", "decoration", "deco", "fabrication artisanale", "artisanal",
+                                "artisanale", "a4", "a5", "cadre", "tableau"]):
+        stats["pas une carte (affiche / déco)"] += 1
+        return None
+
     niveau, raisons = authenticity(norm(title + " " + description), est, item, seller)
     if niveau == 2 and not cfg["envoyer_probables_faux"]:
         stats["probable faux écarté"] += 1

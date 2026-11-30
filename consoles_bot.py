@@ -65,6 +65,8 @@ INTERDITS = [
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
     "en 1", "multi jeux", "multijeux",
+    # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
+    "manual", "manuel", "instrucciones", "instructions", "mode d emploi",
     # pièce détachée vendue seule (« Ecran IPS v4 pour Game Boy Advance SP »)
     "kit ips", "ecran de remplacement", "dalle", "piece de rechange", "pieces de rechange",
     "rechange", "remplacement", "kit", "nappe", "boutons",
