@@ -74,6 +74,8 @@ INTERDITS = [
     # stockage vendu seul (« Expansion card Seagate 2 To disque dur externe Xbox series X »)
     "expansion card", "carte d extension", "carte extension", "disque dur externe", "ssd externe", "seagate",
     "carte memoire seule", "memory card",
+    # SSD vendu seul (« SSD Corsair MP600 Mini 1TB NVMe M.2 2230 (Steam Deck / ROG Ally / Surface) »)
+    "nvme", "2230", "m 2", "corsair", "rog ally", "legion go", "ssd seul", "ssd interne",
     # paiement hors Vinted = arnaque (« will sell quick no vinted payments »)
     "hors vinted", "no vinted", "paypal", "whatsapp", "virement",
     # tirage au sort / concours : pas une vente
@@ -93,7 +95,7 @@ PAS_LE_PRODUIT = [
     "seulement la photo", "ceci est une", "arnaque", "brique", "plastique", "faux", "demo", "display", "presentoir",
 ]
 # une console vendue avec sa manette ou ses jeux reste une console : ces mots n'excluent pas quand « console » est écrit
-MOTS_TOLERES_SI_CONSOLE = {"manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
+MOTS_TOLERES_SI_CONSOLE = {"nvme", "2230", "m 2", "ssd interne", "manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
                            "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con",
                            # console moddée (écran IPS installé) = vraie console
                            "ecran ips", "kit ips", "mod ips", "ecran lcd", "kit", "backlight", "retroeclairage",

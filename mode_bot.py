@@ -88,6 +88,11 @@ INTERDITS = [
 ]
 
 
+# taille enfant écrite collée ou en mois (« 10ans », « 140 cm », « 18 mois »)
+AGE_ENFANT = re.compile(r"(?<![a-z0-9])(?:[2-9]|1[0-6]) ?ans(?![a-z0-9])|(?<![a-z0-9])\d{1,2} ?mois(?![a-z0-9])"
+                        r"|(?<![a-z0-9])1[0-6]\d ?cm(?![a-z0-9])")
+
+
 def taille_et_marque(item):
     box = item.get("item_box") or {}
     first = (box.get("first_line") or "").strip()
@@ -156,7 +161,7 @@ def main():
             if vb.find_words(tn, FEMME):
                 stats["article femme"] += 1
                 continue
-            if vb.find_words(tn, INTERDITS):
+            if vb.find_words(tn, INTERDITS) or AGE_ENFANT.search(tn + " " + vb.norm(taille_et_marque(item)[1] or "")):
                 stats["contrefaçon / enfant / pas l'article"] += 1
                 continue
             prix = vb.amount(item.get("total_item_price")) or vb.amount(item.get("price"))
