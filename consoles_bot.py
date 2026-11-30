@@ -65,6 +65,12 @@ INTERDITS = [
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
     "en 1", "multi jeux", "multijeux",
+    # pièce détachée vendue seule (« Ecran IPS v4 pour Game Boy Advance SP »)
+    "kit ips", "ecran de remplacement", "dalle", "piece de rechange", "pieces de rechange",
+    "rechange", "remplacement", "kit", "nappe", "boutons",
+    "pour game boy", "pour gameboy", "pour gba", "pour nintendo", "pour ds", "pour 3ds", "pour new 3ds", "pour switch",
+    "pour ps5", "pour ps4", "pour playstation", "pour psp", "pour ps vita", "pour vita", "pour xbox", "pour steam deck",
+    "pour gamecube",
     # stockage vendu seul (« Expansion card Seagate 2 To disque dur externe Xbox series X »)
     "expansion card", "carte d extension", "carte extension", "disque dur externe", "ssd externe", "seagate",
     "carte memoire seule", "memory card",
@@ -88,7 +94,12 @@ PAS_LE_PRODUIT = [
 ]
 # une console vendue avec sa manette ou ses jeux reste une console : ces mots n'excluent pas quand « console » est écrit
 MOTS_TOLERES_SI_CONSOLE = {"manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
-                           "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con"}
+                           "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con",
+                           # console moddée (écran IPS installé) = vraie console
+                           "ecran ips", "kit ips", "mod ips", "ecran lcd", "kit", "backlight", "retroeclairage",
+                           "pour game boy", "pour gameboy", "pour gba", "pour nintendo", "pour ds", "pour 3ds",
+                           "pour new 3ds", "pour switch", "pour ps5", "pour ps4", "pour playstation", "pour psp",
+                           "pour ps vita", "pour vita", "pour xbox", "pour steam deck", "pour gamecube"}
 
 
 # dans la description, « photo » seul est normal (« voir photos ») : on ne garde que les formules sans ambiguïté
