@@ -47,3 +47,6 @@
   vendeur < 3 évaluations, tailles enfant, recherche / échange, boîte vide, annonces étrangères (Hose, jas, women's…),
   articles femme.
 - Workflow vinted4.yml, token TELEGRAM_TOKEN_4.
+- 30/11 16 h 18 : bot 4 = Nike + Under Armour + STONE ISLAND (toutes pièces sauf t-shirts / polos).
+  Jamais de t-shirts / polos, jamais de pièces anciennes (vintage, rétro, 90s, archive… ou état « satisfaisant »).
+  Chaussures (TN, Shox, Vomero, Air Max 95) UNIQUEMENT en pointure 46.

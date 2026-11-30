@@ -1,9 +1,10 @@
-"""Bot 4 : mode running / tech (Nike Phenom, Division, Trail, ACG, Tech Fleece, TN… + Under Armour) pas chère sur Vinted.
+"""Bot 4 : mode (Nike running / tech, Under Armour, Stone Island) + chaussures en 46, pas chère sur Vinted.
 
 Même principe que le bot 3 : le prix habituel de chaque famille d'articles est appris sur Vinted
 (35e centile des annonces vues) et une alerte part quand une annonce est à SEUIL × ce prix ou moins.
 """
 import os
+import re
 import time
 from urllib.parse import quote_plus
 
@@ -19,10 +20,20 @@ VENDEUR_MIN_AVIS = 3
 FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "qualite 1 1", "aaa", "top qualite",
                     "haute qualite", "meilleure qualite", "imitation", "contrefacon", "non authentique", "pas authentique",
                     "pas original", "non original", "inspire", "style nike", "comme l original", "sans boite fake",
-                    "dupe", "dupes", "ua quality", "batch", "pk batch", "lj batch", "g batch"]
+                    "dupe", "dupes", "ua quality", "batch", "pk batch", "lj batch", "g batch", "badge brode", "sans badge",
+                    "badge non original", "qualite premium", "premium quality", "made in china"]
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
 CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "pointure"]
+SI = ["stone island", "stoneisland", "stone isl"]
+SI_PAS_PIECE = ["badge seul", "badge uniquement", "patch seul", "patch uniquement", "boussole seule", "boutons", "etiquette",
+                "boite", "sticker", "porte cle", "pins"]
+POINTURE = "46"
+FAMILLES_CHAUSSURES = {"Nike TN (Air Max Plus) 46", "Nike Shox 46", "Nike Vomero 46", "Nike Air Max 95 46"}
+# pas de t-shirts / polos, pas de pièces anciennes (30/11 16 h 18)
+T_SHIRTS = ["t shirt", "tee shirt", "tshirt", "tee", "polo", "debardeur", "maillot"]
+ANCIEN = ["vintage", "ancien", "ancienne", "anciens", "anciennes", "retro", "old", "oldschool", "old school", "90s", "90 s",
+          "annees 90", "annee 90", "2000s", "y2k", "archive", "archives", "ancienne collection", "collector", "rare vintage"]
 
 # annonces étrangères (allemand, néerlandais, anglais, italien, espagnol…) et articles femme : pas le style recherché
 ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest men", "pants", "trousers", "joggers",
@@ -41,10 +52,26 @@ PRODUITS = [
     ("Nike Tech Fleece", "nike tech fleece", NIKE, ["tech"], CHAUSSURES, 25),
     ("Nike ACG", "nike acg", NIKE, ["acg"], CHAUSSURES, 20),
     ("Nike gilet / sans manches running", "nike gilet sans manche running", NIKE, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 12),
-    ("Nike TN (Air Max Plus)", "nike tn air max plus", NIKE, ["tn", "air max plus", "airmax plus"], [], 45),
+    # chaussures : uniquement en pointure 46 (voir POINTURE)
+    ("Nike TN (Air Max Plus) 46", "nike tn air max plus 46", NIKE, ["tn", "air max plus", "airmax plus"], [], 45),
+    ("Nike Shox 46", "nike shox 46", NIKE, ["shox"], [], 40),
+    ("Nike Vomero 46", "nike vomero 46", NIKE, ["vomero"], [], 40),
+    ("Nike Air Max 95 46", "nike air max 95 46", NIKE, ["95"], [], 40),
     ("Under Armour veste", "under armour veste", UA, ["veste", "jacket", "coupe vent", "doudoune", "parka"], CHAUSSURES, 10),
     ("Under Armour gilet", "under armour gilet", UA, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 10),
     ("Under Armour bas (pantalon / jogging)", "under armour pantalon jogging", UA, ["pantalon", "jogging", "jogger", "bas", "survetement", "pants", "legging"], CHAUSSURES, 10),
+    # Stone Island : toutes les pièces sauf t-shirts / polos (30/11 16 h 18)
+    ("Stone Island veste / blouson", "stone island veste", SI, ["veste", "blouson", "jacket", "coupe vent", "parka", "windbreaker", "anorak", "softshell", "soft shell", "shell"], SI_PAS_PIECE, 80),
+    ("Stone Island doudoune", "stone island doudoune", SI, ["doudoune", "down", "puffer"], SI_PAS_PIECE, 110),
+    ("Stone Island overshirt / surchemise", "stone island overshirt", SI, ["overshirt", "surchemise", "chemise"], SI_PAS_PIECE, 60),
+    ("Stone Island gilet / sans manches", "stone island gilet", SI, ["gilet", "sans manche", "sans manches", "vest"], SI_PAS_PIECE, 60),
+    ("Stone Island sweat / hoodie", "stone island sweat", SI, ["sweat", "hoodie", "sweatshirt", "crewneck", "zip"], SI_PAS_PIECE, 45),
+    ("Stone Island pull", "stone island pull", SI, ["pull", "pullover", "maille", "tricot", "knit"], SI_PAS_PIECE, 45),
+    ("Stone Island pantalon / jogging / cargo", "stone island pantalon", SI, ["pantalon", "jogging", "jogger", "cargo", "bas", "survetement"], SI_PAS_PIECE, 45),
+    ("Stone Island short", "stone island short", SI, ["short", "shorts", "bermuda"], SI_PAS_PIECE, 30),
+    ("Stone Island ensemble", "stone island ensemble", SI, ["ensemble"], SI_PAS_PIECE, 80),
+    ("Stone Island bonnet / casquette", "stone island bonnet casquette", SI, ["bonnet", "casquette", "cap", "beanie", "bob"], SI_PAS_PIECE, 25),
+    ("Stone Island sacoche / sac", "stone island sacoche", SI, ["sacoche", "sac", "banane", "bag"], SI_PAS_PIECE, 35),
 ]
 
 INTERDITS = [
@@ -114,6 +141,18 @@ def main():
             if etranger(item.get("title")) or vb.find_words(tn, ETRANGER_MODE):
                 stats["annonce étrangère"] += 1
                 continue
+            if vb.find_words(tn, T_SHIRTS):
+                stats["t-shirt / polo"] += 1
+                continue
+            if vb.find_words(tn, ANCIEN) or "satisfaisant" in vb.norm(str(item.get("status") or "")):
+                stats["pièce ancienne / usée"] += 1
+                continue
+            if nom in FAMILLES_CHAUSSURES:
+                _m, taille = taille_et_marque(item)
+                pointures = re.findall(r"\d{2}(?:[.,]5)?", taille + " " + tn)
+                if POINTURE not in pointures:
+                    stats["chaussure pas en 46"] += 1
+                    continue
             if vb.find_words(tn, FEMME):
                 stats["article femme"] += 1
                 continue
