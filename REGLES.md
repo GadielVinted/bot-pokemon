@@ -37,3 +37,10 @@
   ni annonce qui vend une IMAGE / photo / poster / objet au lieu du vrai produit (titre ET description vérifiés).
 - Workflow vinted3.yml, token TELEGRAM_TOKEN_3.
 - Bot 2 reçoit aussi les slabs CCC (société française de gradation), TOUTES LES NOTES, vendues seules, ≤ 120 € frais compris, FR ou JP (demandé le 29/11 à 20 h 29).
+
+## Bot 4 : mode running / tech (ajouté le 30/11 à 15 h 33)
+- Nike : Phenom Elite, Division, Trail (vêtements), Dri-FIT ADV, Aeroswift, Storm-FIT, Repel, Windrunner, Tech Fleece, ACG,
+  gilets / sans manches running, TN (Air Max Plus). Under Armour : vestes, gilets, tous les bas, shorts, sweats, hauts.
+- Alerte si prix ≤ 70 % du prix habituel Vinted de la famille d'articles (« pas trop cher »).
+- Jamais : contrefaçon (« style / inspiré / réplique »), tailles enfant, recherche / échange, boîte vide.
+- Workflow vinted4.yml, token TELEGRAM_TOKEN_4.
