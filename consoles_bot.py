@@ -138,6 +138,17 @@ def est_un_jeu(tn):
     return bool(vb.find_words(t, MOTS_JEU)) and not vb.find_words(tn, ["console", "consoles"])
 
 
+# jeu en version étrangère (« Pokemon Cristal Versión ») : accents espagnols vérifiés sur le titre brut
+ETRANGER_ACCENTS = ["versión", "edición", "colección"]
+ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "esmeralda", "plata", "smaragd",
+                 "kristall", "kristall edition", "silberne", "goldene", "edicion", "coleccion"]
+
+
+def etranger(titre):
+    t = (titre or "").lower()
+    return any(a in t for a in ETRANGER_ACCENTS) or bool(vb.find_words(vb.norm(titre), ETRANGER_MOTS))
+
+
 def interdit(tn, produit_type_console):
     mots = list(INTERDITS)
     if produit_type_console and vb.find_words(tn, ["console"]):
@@ -188,6 +199,9 @@ def main():
                 continue
             if type_console and est_un_jeu(tn):
                 stats["jeu, pas la console"] += 1
+                continue
+            if etranger(item.get("title")):
+                stats["annonce en langue étrangère"] += 1
                 continue
             if interdit(tn, type_console):
                 stats["panne / accessoire / boîte vide / copie"] += 1
