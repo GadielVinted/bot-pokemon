@@ -32,7 +32,8 @@ SI_PAS_PIECE = ["badge seul", "badge uniquement", "patch seul", "patch uniquemen
 POINTURE = "46"
 FAMILLES_CHAUSSURES = {"Nike TN (Air Max Plus) 46", "Nike Shox 46", "Nike Vomero 46", "Nike Air Max 95 46"}
 # pas de t-shirts / polos, pas de pièces anciennes (30/11 16 h 18)
-T_SHIRTS = ["t shirt", "tee shirt", "tshirt", "tee", "polo", "debardeur", "maillot"]
+T_SHIRTS = ["t shirt", "tee shirt", "tshirt", "tee", "polo", "debardeur", "maillot", "camiseta", "camisetas", "maglietta",
+            "maglia", "playera", "polera"]
 ANCIEN = ["vintage", "ancien", "ancienne", "anciens", "anciennes", "retro", "old", "oldschool", "old school", "90s", "90 s",
           "annees 90", "annee 90", "2000s", "y2k", "archive", "archives", "ancienne collection", "collector", "rare vintage"]
 # année de collection ancienne dans le titre (« 2003 Stone Island micro ribbed overshirt » envoyée le 30/11)
@@ -41,7 +42,7 @@ ANNEE_ANCIENNE = re.compile(r"(?<![0-9])(?:19[5-9][0-9]|200[0-9]|201[0-5])(?![0-
 # annonces étrangères (allemand, néerlandais, anglais, italien, espagnol…) et articles femme : pas le style recherché
 ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest men", "pants", "trousers", "joggers",
                  "pantaloni", "giacca", "chaqueta", "pantalones", "calca", "herren", "damen", "heren", "dames", "uomo",
-                 "donna", "hombre", "mujer", "mens", "men s", "size", "new", "used", "for", "with", "and", "the"]
+                 "donna", "hombre", "mujer", "talla", "camiseta", "sudadera", "mens", "men s", "size", "new", "used", "for", "with", "and", "the"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)

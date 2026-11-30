@@ -1330,7 +1330,10 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     sc = cfg.get("slab_bot2") or {}
     title = item.get("title") or ""
     tn = norm(title)
-    if find_words(tn, ACCESSOIRES_MOTS) or find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn):
+    # deux numéros de carte différents = plusieurs slabs (« PSA 10 Kyogre 007/028 Groudon 006/028 » envoyée le 30/11)
+    plusieurs = len({m.group(0).replace(" ", "") for m in NUM_RE.finditer(title)}) >= 2
+    if (find_words(tn, ACCESSOIRES_MOTS) or find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn)
+            or plusieurs):
         stats["slab : lot ou accessoire"] += 1
         return None
     if cfg["prix_avec_frais_protection"] and amount(item.get("total_item_price")):
