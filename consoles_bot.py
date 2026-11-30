@@ -144,7 +144,14 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # titres de jeux connus vendus seuls (« The Legend of Zelda Oracle of Seasons Game Boy Color »)
             "oracle of", "oracle of seasons", "oracle of ages", "links awakening", "link s awakening", "minish cap",
             # jeu vendu seul en édition spéciale (« Corpse Party Blood Drive (Edition spéciale) - PS Vita » envoyé le 30/11)
-            "edition speciale", "steelbook"]
+            "edition speciale", "steelbook",
+            # jeu vendu seul sans le mot « jeu » (« Persona 4 golden ps vita » envoyé le 30/11)
+            "persona", "golden", "uncharted", "killzone", "tearaway", "little big planet", "littlebigplanet",
+            "gravity rush", "wipeout", "danganronpa", "ratchet", "god of war", "gran turismo", "fifa", "call of duty",
+            "minecraft", "final fantasy", "kingdom hearts", "metal gear", "resident evil", "assassin s creed",
+            "need for speed", "gta", "grand theft auto", "dragon ball", "naruto", "crash bandicoot", "spyro", "rayman",
+            "tekken", "street fighter", "disgaea", "tales of", "fire emblem", "metroid", "layton", "ace attorney",
+            "yo kai", "nintendogs", "mario kart", "new super mario", "super smash", "lego"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 

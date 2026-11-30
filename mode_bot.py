@@ -26,6 +26,11 @@ FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "quali
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
 CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "pointure"]
+# chaussures hors des familles « 46 » (« Nike ACG boots » envoyée le 30/11) : jamais dans les familles vêtements
+MOTS_CHAUSSURE = CHAUSSURES + ["sneaker", "boots", "boot", "bottes", "botte", "bottines", "bottine", "shoes", "shoe",
+                               "trainers", "sandales", "sandale", "claquettes", "claquette", "mules", "mountain fly",
+                               "gaiadome", "lowcate", "watercat", "air max", "tn", "shox", "vomero", "pegasus", "zegama",
+                               "wildhorse", "ultrafly", "air zoom", "react", "crampons", "air mada", "rufus"]
 SI = ["stone island", "stoneisland", "stone isl"]
 SI_PAS_PIECE = ["badge seul", "badge uniquement", "patch seul", "patch uniquement", "boussole seule", "boutons", "etiquette",
                 "boite", "sticker", "porte cle", "pins"]
@@ -156,6 +161,9 @@ def main():
                 continue
             if vb.find_words(tn, ANCIEN) or ANNEE_ANCIENNE.search(tn) or "satisfaisant" in vb.norm(str(item.get("status") or "")):
                 stats["pièce ancienne / usée"] += 1
+                continue
+            if nom not in FAMILLES_CHAUSSURES and vb.find_words(tn, MOTS_CHAUSSURE):
+                stats["chaussure hors familles 46"] += 1
                 continue
             if nom in FAMILLES_CHAUSSURES:
                 _m, taille = taille_et_marque(item)
