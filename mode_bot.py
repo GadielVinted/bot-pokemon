@@ -48,6 +48,8 @@ ANNEE_ANCIENNE = re.compile(r"(?<![0-9])(?:19[5-9][0-9]|200[0-9]|201[0-5])(?![0-
 ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest men", "pants", "trousers", "joggers",
                  "pantaloni", "giacca", "chaqueta", "pantalones", "calca", "herren", "damen", "heren", "dames", "uomo",
                  "donna", "hombre", "mujer", "talla", "camiseta", "sudadera", "mens", "men s", "size", "new", "used", "for", "with", "and", "the",
+                 "mallas", "largas", "largo", "cortas", "corto", "chandal", "chaleco", "abrigo", "zapatillas", "cortavientos",
+                 "felpa", "giubbotto", "maglia", "pantaloncini", "casaco", "jaqueta",
                  "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
