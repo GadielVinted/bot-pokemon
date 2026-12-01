@@ -1006,6 +1006,9 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
             v = int(m.group(1))
             if not 2 <= v <= 300:
                 continue
+            # « Mega dracaufeu x 023 psa 10 » : 023 (zéro devant) est le numéro de la carte, pas 23 slabs (envoyée au bot 1 le 01/12)
+            if len(m.group(1)) >= 2 and m.group(1).startswith("0"):
+                continue
             # « … PSA 10 Carte gradée » : 10 est la note de la carte, pas un nombre de cartes (envoyée au bot 1 le 30/11)
             if re.search(r"(?<![a-z])(psa|pca|cgc|bgs|ccc|sgc|grade|gradee|note|mint|collect aura)\s*(?:de\s*)?$", t[:m.start()]):
                 continue

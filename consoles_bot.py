@@ -6,6 +6,7 @@ SEUIL × la médiane ou moins, sans mot qui indique une panne, une boîte vide o
 """
 import json
 import os
+import re
 import statistics
 import time
 from urllib.parse import quote_plus
@@ -199,7 +200,15 @@ def interdit(tn, produit_type_console):
     mots = list(INTERDITS)
     if produit_type_console and vb.find_words(tn, ["console"]):
         mots = [m for m in mots if m not in MOTS_TOLERES_SI_CONSOLE]
+    # carte mémoire vendue seule (« Lot de 2 Cartes sd PS VITA officielle 32gb et 16gb », envoyée le 01/12) :
+    # le titre COMMENCE par la carte ; « PS Vita + carte mémoire 16 Go » reste une console
+    if CARTE_MEMOIRE_SEULE_RE.search(tn):
+        return ["carte mémoire seule"]
     return vb.find_words(tn, mots)
+
+
+CARTE_MEMOIRE_SEULE_RE = re.compile(
+    r"^(?:lot\s*(?:de\s*)?\d*\s*)?(?:\d+\s*)?(?:cartes?\s*(?:micro\s*)?(?:sd|memoire|memory)|micro\s*sd|microsd|sd\s*card|memory\s*(?:card|stick))(?![a-z])")
 
 
 def message(nom, item, prix, ref, ratio):
