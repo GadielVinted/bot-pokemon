@@ -45,7 +45,7 @@ ANCIEN = ["vintage", "ancien", "ancienne", "anciens", "anciennes", "retro", "old
 ANNEE_ANCIENNE = re.compile(r"(?<![0-9])(?:19[5-9][0-9]|200[0-9]|201[0-5])(?![0-9])")
 
 # annonces étrangères (allemand, néerlandais, anglais, italien, espagnol…) et articles femme : pas le style recherché
-ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest men", "pants", "trousers", "joggers",
+ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", "broek", "trui", "vest men", "pants", "trousers", "joggers",
                  "pantaloni", "giacca", "chaqueta", "pantalones", "calca", "herren", "damen", "heren", "dames", "uomo",
                  "donna", "hombre", "mujer", "talla", "camiseta", "sudadera", "mens", "men s", "size", "new", "used", "for", "with", "and", "the",
                  "mallas", "largas", "largo", "cortas", "corto", "chandal", "chaleco", "abrigo", "zapatillas", "cortavientos",

@@ -69,7 +69,7 @@ INTERDITS = [
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
     # panne / pièces en italien / espagnol / français (« DS Lite Gold (Scocca Nuova) Per Riparazione o Ricambi », 01/12)
     "riparazione", "riparare", "ricambi", "ricambio", "per pezzi", "non funziona", "guasto", "guasta", "rotto", "rotta",
-    "scocca", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
+    "scocca", "carcaca", "carcasa", "carcassa", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
     "reparation", "pour reparation", "a restaurer",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
     "manual", "manuel", "instrucciones", "instructions", "mode d emploi",
@@ -185,7 +185,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # couleurs en italien / espagnol / allemand (« Console Nintendo DS Lite Rosso » envoyée le 30/11)
                  "rosso", "nero", "bianco", "grigio", "azzurro", "rojo", "negro", "blanco", "schwarz", "weiss",
                  # néerlandais (« Nintendo DS Lite zwart rood (bovenscherm zwak) » envoyée le 01/12)
-                 "zwart", "rood", "wit", "grijs", "blauw", "roze", "bovenscherm", "onderscherm", "werkt", "zwak"]
+                 "zwart", "rood", "wit", "grijs", "blauw", "roze", "bovenscherm", "onderscherm", "werkt", "zwak",
+                 # portugais (« Carcaça Branca Nintendo DS Lite Nova » = coque seule, envoyée le 01/12)
+                 "branca", "branco", "preta", "preto", "nova", "novo", "usada", "usado"]
 
 
 def etranger(titre):
