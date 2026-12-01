@@ -92,6 +92,8 @@ INTERDITS = [
     # consoles rétro « clones » / émulateurs (« Anbernic RG35XX SP » vu comme GBA SP, 01/12)
     "anbernic", "miyoo", "powkiddy", "retroid", "rg35xx", "rg35xxsp", "rg34xx", "rg40xx", "rg406", "rg505", "rg556",
     "r36s", "r35s", "trimui", "ayaneo", "ayn", "odin", "emulateur",
+    # linker / carte de copie (« Nintendo DS lite + scheda R4 », 01/12) = copie de jeux
+    "r4", "r4i", "r4 3ds", "linker", "carte r4", "scheda", "sky3ds", "everdrive", "ez flash",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [
@@ -124,6 +126,7 @@ INTERDITS_DESCRIPTION = [
     "sans console", "flashee", "flashe", "pucee", "repro", "reproduction", "copie",
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
     "anbernic", "miyoo", "powkiddy", "retroid", "rg35xx", "r36s", "trimui", "emulateur",
+    "r4", "r4i", "linker", "carte r4", "sky3ds", "everdrive",
 ]
 
 
