@@ -89,6 +89,9 @@ INTERDITS = [
     "zu", "verkaufe", "verkaufen", "und", "mit", "neu", "gebraucht", "defekt", "kaputt", "tausch", "suche",
     "for sale", "selling", "sell", "serious", "only", "quick", "payments", "payment", "brand new", "with", "used", "vendo", "venta", "nuevo", "usado", "nuovo", "usato",
     "vendesi", "funzionante", "novo", "vende se",
+    # consoles rétro « clones » / émulateurs (« Anbernic RG35XX SP » vu comme GBA SP, 01/12)
+    "anbernic", "miyoo", "powkiddy", "retroid", "rg35xx", "rg35xxsp", "rg34xx", "rg40xx", "rg406", "rg505", "rg556",
+    "r36s", "r35s", "trimui", "ayaneo", "ayn", "odin", "emulateur",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [
@@ -120,6 +123,7 @@ INTERDITS_DESCRIPTION = [
     "defectueux", "defectueuse", "ecran casse", "a reparer", "bannie", "banni", "boite vide", "boite seule",
     "sans console", "flashee", "flashe", "pucee", "repro", "reproduction", "copie",
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
+    "anbernic", "miyoo", "powkiddy", "retroid", "rg35xx", "r36s", "trimui", "emulateur",
 ]
 
 

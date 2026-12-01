@@ -50,6 +50,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "broek", "trui", "vest me
                  "donna", "hombre", "mujer", "talla", "camiseta", "sudadera", "mens", "men s", "size", "new", "used", "for", "with", "and", "the",
                  "mallas", "largas", "largo", "cortas", "corto", "chandal", "chaleco", "abrigo", "zapatillas", "cortavientos",
                  "felpa", "giubbotto", "maglia", "pantaloncini", "casaco", "jaqueta",
+                 # italien (« Leggings da corsa … Taglia S », « Nike Shox nere con dettagli », 01/12)
+                 "taglia", "da corsa", "nere", "nero", "nera", "con", "dettagli", "scarpe", "uomo", "giubbino", "tuta",
+                 "leggings", "legging",
                  "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
