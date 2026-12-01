@@ -30,7 +30,8 @@ CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "point
 MOTS_CHAUSSURE = CHAUSSURES + ["sneaker", "boots", "boot", "bottes", "botte", "bottines", "bottine", "shoes", "shoe",
                                "trainers", "sandales", "sandale", "claquettes", "claquette", "mules", "mountain fly",
                                "gaiadome", "lowcate", "watercat", "air max", "tn", "shox", "vomero", "pegasus", "zegama",
-                               "wildhorse", "ultrafly", "air zoom", "react", "crampons", "air mada", "rufus"]
+                               "wildhorse", "ultrafly", "air zoom", "react", "crampons", "air mada", "rufus",
+                               "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel", "schoenen", "zapatillas", "scarpe"]
 SI = ["stone island", "stoneisland", "stone isl"]
 SI_PAS_PIECE = ["badge seul", "badge uniquement", "patch seul", "patch uniquement", "boussole seule", "boutons", "etiquette",
                 "boite", "sticker", "porte cle", "pins"]
@@ -56,7 +57,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  # allemand composé (« Original Nike ACG Strickjacke » envoyée le 01/12)
                  "strickjacke", "trainingsjacke", "laufjacke", "regenjacke", "sweatjacke", "kapuzenjacke", "funktionsjacke",
                  "winterjacke", "ubergangsjacke", "jogginghose", "trainingshose", "laufhose", "weste", "laufweste",
-                 "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen"]
+                 "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen",
+                 # allemand chaussures (« Nike ACG Winterschuhe Größe 38 » envoyée le 01/12 ; « Größe » devient « groe »)
+                 "groe", "grosse", "groesse", "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
