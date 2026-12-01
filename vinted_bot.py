@@ -992,6 +992,14 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
                       "pour grader", "a faire grader"]):
         stats["gradées : cartes non gradées"] += 1
         return None
+    # « lots possibles », « je fais des lots » : ce n'est pas un lot (Pyroli TG01 / Deoxys GG12 PCA 9,5 seules envoyées au bot 1 le 01/12)
+    t = re.sub(r"(?:possibilite de |je fais |peux faire |faire |fais )?(?:un |des |en )?lots? (?:possibles?|possible|bienvenus?|acceptes?)"
+               r"|possibilite de (?:faire )?(?:un |des )?lots?|(?:je )?(?:fais|faire|peux faire) (?:un |des )?lots?", " ", t)
+    tt = norm(title)
+    if (re.search(r"(?<![a-z0-9])[a-z]{0,3}\d{1,3}\s*/\s*[a-z]{0,3}\d{1,3}(?![0-9])", title.lower())
+            and not find_words(tt, ["lot", "lots", "gradees", "slabs", "cartes"]) and not re.search(r"(?<![a-z0-9])x\s?\d", tt)):
+        stats["gradées : carte seule (titre)"] += 1
+        return None
     nb = 0
     for i, rx in enumerate(NB_GRADEES_RE):
         for m in rx.finditer(t):
