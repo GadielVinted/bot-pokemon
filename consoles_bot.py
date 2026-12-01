@@ -67,6 +67,10 @@ INTERDITS = [
     "en 1", "multi jeux", "multijeux",
     # panne en néerlandais / anglais (« bovenscherm zwak » = écran du haut faible, 01/12)
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
+    # panne / pièces en italien / espagnol / français (« DS Lite Gold (Scocca Nuova) Per Riparazione o Ricambi », 01/12)
+    "riparazione", "riparare", "ricambi", "ricambio", "per pezzi", "non funziona", "guasto", "guasta", "rotto", "rotta",
+    "scocca", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
+    "reparation", "pour reparation", "a restaurer",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
     "manual", "manuel", "instrucciones", "instructions", "mode d emploi",
     # pièce détachée vendue seule (« Ecran IPS v4 pour Game Boy Advance SP »)
@@ -125,6 +129,8 @@ INTERDITS_DESCRIPTION = [
     "defectueux", "defectueuse", "ecran casse", "a reparer", "bannie", "banni", "boite vide", "boite seule",
     "sans console", "flashee", "flashe", "pucee", "repro", "reproduction", "copie",
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
+    "riparazione", "ricambi", "per pezzi", "non funziona", "guasto", "reparar", "piezas", "no funciona", "averiado",
+    "pour reparation", "a restaurer",
     "anbernic", "miyoo", "powkiddy", "retroid", "rg35xx", "r36s", "trimui", "emulateur",
     "r4", "r4i", "linker", "carte r4", "sky3ds", "everdrive",
 ]
@@ -271,10 +277,13 @@ def main():
                 continue
             vendeur = str((item.get("user") or {}).get("id") or "")
             cle = f"{vendeur}|{tn}"
-            if cle in alertes and time.time() - alertes[cle] < 7 * JOUR:
+            # même vendeur + même produit + même prix = même annonce republiée avec un titre retouché
+            # (« Nintendo ds lite bien lire l'annonc » puis « … l'annonce », 01/12)
+            cle2 = f"{vendeur}|{nom}|{prix:.2f}"
+            if any(k in alertes and time.time() - alertes[k] < 7 * JOUR for k in (cle, cle2)):
                 stats["déjà envoyée"] += 1
                 continue
-            alertes[cle] = time.time()
+            alertes[cle] = alertes[cle2] = time.time()
             stats["alertes envoyées"] += 1
             print(f"  🔥 [bot 3] {item.get('title')} -> {round(ratio * 100)} % ({nom}, réf {ref:.0f} €)")
             if token and chat_id:
