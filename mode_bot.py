@@ -53,6 +53,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  # italien (« Leggings da corsa … Taglia S », « Nike Shox nere con dettagli », 01/12)
                  "taglia", "da corsa", "nere", "nero", "nera", "con", "dettagli", "scarpe", "uomo", "giubbino", "tuta",
                  "leggings", "legging",
+                 # allemand composé (« Original Nike ACG Strickjacke » envoyée le 01/12)
+                 "strickjacke", "trainingsjacke", "laufjacke", "regenjacke", "sweatjacke", "kapuzenjacke", "funktionsjacke",
+                 "winterjacke", "ubergangsjacke", "jogginghose", "trainingshose", "laufhose", "weste", "laufweste",
                  "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
