@@ -65,6 +65,8 @@ INTERDITS = [
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
     "en 1", "multi jeux", "multijeux",
+    # panne en néerlandais / anglais (« bovenscherm zwak » = écran du haut faible, 01/12)
+    "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
     "manual", "manuel", "instrucciones", "instructions", "mode d emploi",
     # pièce détachée vendue seule (« Ecran IPS v4 pour Game Boy Advance SP »)
@@ -117,6 +119,7 @@ INTERDITS_DESCRIPTION = [
     "en panne", "hs", "ne fonctionne pas", "ne marche pas", "ne s allume pas", "ne s allume plus", "pour pieces",
     "defectueux", "defectueuse", "ecran casse", "a reparer", "bannie", "banni", "boite vide", "boite seule",
     "sans console", "flashee", "flashe", "pucee", "repro", "reproduction", "copie",
+    "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
 ]
 
 
@@ -167,7 +170,9 @@ ETRANGER_ACCENTS = ["versión", "edición", "colección"]
 ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "esmeralda", "plata", "smaragd",
                  "kristall", "kristall edition", "silberne", "goldene", "edicion", "coleccion",
                  # couleurs en italien / espagnol / allemand (« Console Nintendo DS Lite Rosso » envoyée le 30/11)
-                 "rosso", "nero", "bianco", "grigio", "azzurro", "rojo", "negro", "blanco", "schwarz", "weiss"]
+                 "rosso", "nero", "bianco", "grigio", "azzurro", "rojo", "negro", "blanco", "schwarz", "weiss",
+                 # néerlandais (« Nintendo DS Lite zwart rood (bovenscherm zwak) » envoyée le 01/12)
+                 "zwart", "rood", "wit", "grijs", "blauw", "roze", "bovenscherm", "onderscherm", "werkt", "zwak"]
 
 
 def etranger(titre):
