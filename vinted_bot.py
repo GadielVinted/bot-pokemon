@@ -1447,7 +1447,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
     if (cfg.get("lots_box") or {}).get("actif") and (find_words(tn, ["lot", "lots", "classeur", "vrac", "collection"])
                                                      or LOT_RE.search(tn)):
         return analyse_lots(item, base, cfg, vinted, budget, stats)
-    if find_words(tn, LOT_MOTS) or LOT_RE.search(tn):
+    if find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn):
         stats["lot / produit scellé"] += 1
         return None
     if cfg["ignorer_gradees"] and find_words(tn, GRADEE_MOTS):
