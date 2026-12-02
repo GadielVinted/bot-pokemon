@@ -859,6 +859,20 @@ def verifier_ia(item, est, cfg):
     return {"erreur": "IA indisponible"}
 
 
+def numero_reedition_ok(r, numbers):
+    """Le numéro de l'annonce doit être celui de la réédition (numéro d'origine connu
+    ou numéro propre dans la collection) : sinon c'est une autre carte (ex. Pikachu
+    051/162 de Forces Temporelles évalué à tort avec la cote du Pikachu réédité)."""
+    m = re.search(r"(\d+)$", r.get("id") or "")
+    if m and any(n == int(m.group(1)) for n, _t in numbers):
+        return True
+    nom_r = norm(r.get("name") or "")
+    connus = [num for noms, num in REEDITIONS if find_words(nom_r, noms)]
+    if not connus:
+        return True
+    return any(num is None or find_numbers(num)[0] in numbers for num in connus)
+
+
 def estimate_reedition(item, text, numbers, cfg, cat):
     tn = norm(text)
     lang_kw, _ = detect_language(tn)
@@ -874,7 +888,7 @@ def estimate_reedition(item, text, numbers, cfg, cat):
         return None
     best = None
     for r in cat.reprints():
-        if name_matches(r["name"], tn):
+        if name_matches(r["name"], tn) and numero_reedition_ok(r, numbers):
             rc = cat.card_by_id(r["lang"], r["id"])
             c = cardmarket_cote(rc["cm"], False, cfg["type_cote"]) if rc else None
             if c and (best is None or c < best[0]):
