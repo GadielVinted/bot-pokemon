@@ -1338,7 +1338,9 @@ def alerte_propre(v):
 
 
 AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball", "lorcana", "digimon", "magic the gathering",
-                   "mtg", "naruto", "union arena", "flesh and blood", "star wars unlimited"]
+                   "mtg", "naruto", "union arena", "flesh and blood", "star wars unlimited",
+                   # personnages One Piece / Dragon Ball sans le nom du jeu (« P-075 Monkey D. Luffy … CCC 9.5 » envoyée le 02/12)
+                   "luffy", "monkey d", "roronoa", "zoro", "sanji", "shanks", "saikyo jump", "goku", "vegeta"]
 AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])(op|eb|st|prb)\s?\d{2}\s?\d{3}(?![0-9])")
 # « ... alt art EN psa 10 » : « EN » écrit en majuscules dans un titre qui n'est pas tout en majuscules = carte anglaise
 EN_MAJ_RE = re.compile(r"(?<![A-Za-z])EN(?![A-Za-z])(?!\s*(?:FR|FRAN|fran))")
