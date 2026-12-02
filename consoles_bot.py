@@ -180,7 +180,9 @@ def est_un_jeu(tn):
 
 
 # jeu en version étrangère (« Pokemon Cristal Versión ») : accents espagnols vérifiés sur le titre brut
-ETRANGER_ACCENTS = ["versión", "edición", "colección"]
+ETRANGER_ACCENTS = ["versión", "edición", "colección",
+                    # espagnol (« Pantalón Under Amour » bot 4 et « PS Vita … cargador y 4 juegos » bot 3, envoyées le 02/12)
+                    "pantalón", "pantalónes"]
 ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "esmeralda", "plata", "smaragd",
                  "kristall", "kristall edition", "silberne", "goldene", "edicion", "coleccion",
                  # couleurs en italien / espagnol / allemand (« Console Nintendo DS Lite Rosso » envoyée le 30/11)
@@ -188,7 +190,8 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # néerlandais (« Nintendo DS Lite zwart rood (bovenscherm zwak) » envoyée le 01/12)
                  "zwart", "rood", "wit", "grijs", "blauw", "roze", "bovenscherm", "onderscherm", "werkt", "zwak",
                  # portugais (« Carcaça Branca Nintendo DS Lite Nova » = coque seule, envoyée le 01/12)
-                 "branca", "branco", "preta", "preto", "nova", "novo", "usada", "usado"]
+                 "branca", "branco", "preta", "preto", "nova", "novo", "usada", "usado",
+                 "cargador", "juegos", "juego", "mando", "mandos", "funciona"]
 
 
 def etranger(titre):
