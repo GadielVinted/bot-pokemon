@@ -95,7 +95,7 @@ LANG_MOTS = {
     "ko": ["coreen", "coreenne", "korean", "kr", "kor"],
     "zh": ["chinois", "chinoise", "chinese", "cn", "chine"],
     "de": ["allemand", "allemande", "deutsch", "german"],
-    "it": ["italien", "italienne", "italiano", "italian", "ita", "italiana"],
+    "it": ["italien", "italienne", "italiano", "italian", "ita", "italiana", "italie", "italia"],
     "es": ["espagnol", "espagnole", "espanol", "spanish"],
     "pt": ["portugais", "portugaise", "portugues", "portuguese"],
 }
