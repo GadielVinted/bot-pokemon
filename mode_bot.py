@@ -72,7 +72,7 @@ PRODUITS = [
     ("Nike Trail (vêtements)", "nike trail veste pantalon", NIKE, ["trail"], CHAUSSURES + ["pegasus", "wildhorse", "terra"], 15),
     ("Nike Dri-FIT ADV", "nike dri fit adv", NIKE, ["adv"], CHAUSSURES, 12),
     ("Nike Aeroswift", "nike aeroswift", NIKE, ["aeroswift"], CHAUSSURES, 12),
-    ("Nike Storm-FIT", "nike storm fit", NIKE, ["storm"], CHAUSSURES, 12),
+    ("Nike Storm-FIT", "nike storm fit", NIKE, ["storm fit", "stormfit"], CHAUSSURES, 12),  # pas « Therma-FIT Storm Football » (nom d'équipe, envoyée le 02/12)
     ("Nike Tech Fleece", "nike tech fleece", NIKE, ["tech"], CHAUSSURES, 25),
     ("Nike ACG", "nike acg", NIKE, ["acg"], CHAUSSURES, 20),
     ("Nike gilet / sans manches running", "nike gilet sans manche running", NIKE, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 12),
