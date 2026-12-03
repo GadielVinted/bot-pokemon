@@ -65,7 +65,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  "winterjacke", "ubergangsjacke", "jogginghose", "trainingshose", "laufhose", "weste", "laufweste",
                  "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen",
                  # allemand chaussures (« Nike ACG Winterschuhe Größe 38 » envoyée le 01/12 ; « Größe » devient « groe »)
-                 "groe", "grosse", "groesse", "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel"]
+                 "groe", "grosse", "groesse", "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel",
+                 # portugais (« Calções de corrida Nike Aeroswift » envoyée le 03/12)
+                 "calcoes", "calcao", "corrida", "tamanho", "casaco", "camisola", "calcas"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
