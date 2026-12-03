@@ -396,6 +396,17 @@ class Catalogue:
                 for lang in ("fr", "en"):
                     c = self.card(lang, set_id, n)
                     if c and name_matches(c["name"], text_norm):
+                        if lang == "fr":
+                            # « Mr mime 179/165 » : le nom FR « M. Mime » matche (« mime ») mais le titre porte
+                            # le nom ANGLAIS (« Mr ») → carte anglaise (REGLES.md : jamais EN)
+                            ce = self.card("en", set_id, n)
+                            if ce and name_matches(ce["name"], text_norm):
+                                mots_fr = {w for w in norm(c["name"]).split()}
+                                mots_en = [w for w in norm(ce["name"]).split()
+                                           if w not in NOM_IGNORES and len(w) > 1][:3]
+                                if any(w not in mots_fr for w in mots_en):
+                                    candidates.append((ce, "en"))
+                                    break
                         candidates.append((c, lang))
                         break
             if candidates:
