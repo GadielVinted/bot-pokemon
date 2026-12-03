@@ -168,7 +168,11 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             "minecraft", "final fantasy", "kingdom hearts", "metal gear", "resident evil", "assassin s creed",
             "need for speed", "gta", "grand theft auto", "dragon ball", "naruto", "crash bandicoot", "spyro", "rayman",
             "tekken", "street fighter", "disgaea", "tales of", "fire emblem", "metroid", "layton", "ace attorney",
-            "yo kai", "nintendogs", "mario kart", "new super mario", "super smash", "lego"]
+            "yo kai", "nintendogs", "mario kart", "new super mario", "super smash", "lego",
+            # « Playstation Ps Vita Demon Gaze 2 » (jeu seul) envoyé le 03/12
+            "demon gaze", "sword art online", "atelier", "soul sacrifice", "freedom wars", "toukiden", "god eater",
+            "zero escape", "steins gate", "project diva", "hatsune miku", "borderlands", "mortal kombat", "dragon s crown",
+            "muramasa", "odin sphere", "valkyria", "senran kagura", "hyperdimension", "neptunia", "oddworld"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 
