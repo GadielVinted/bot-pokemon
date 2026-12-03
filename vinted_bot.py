@@ -1459,7 +1459,9 @@ def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, no
             mots = set(tn.split())
             fr_noms, etr_noms = cat.noms_especes_fr_etrangers() if cat else (set(), set())
             connus = fr_noms | ((cat.noms_connus() - {"psa", "gem", "mint", "gradee", "graded"}) if cat else set())
-            if (mots & connus) and not (mots & etr_noms):
+            # « Pokémon N’s plan psa 10 » (envoyée au bot 2 le 03/12) : le possessif anglais trahit une carte EN
+            anglais = re.search(r"[a-zA-Z][’']s(?![a-zA-Z])", item.get("title") or "")
+            if (mots & connus) and not (mots & etr_noms) and not anglais:
                 lang, lang_src = "fr", "supposée (nom français, vendeur en pays francophone)"
     if lang not in (sc.get("langues") or ["fr", "ja"]):
         stats["slab : langue non voulue ou inconnue"] += 1
