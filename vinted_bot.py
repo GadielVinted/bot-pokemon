@@ -1714,22 +1714,31 @@ def build_message(res, base):
     )
 
 
+def _post_telegram(url, data):
+    # une connexion coupée par Telegram (« Connection reset by peer ») faisait perdre l'alerte (bot 4, 03/12) : on réessaie
+    for essai in range(3):
+        try:
+            return requests.post(url, data=data, timeout=20)
+        except (requests.ConnectionError, requests.Timeout):
+            if essai == 2:
+                raise
+            time.sleep(3 * (essai + 1))
+
+
 def send_telegram(token, chat_id, text, photo):
     api = f"https://api.telegram.org/bot{token}"
     if photo and len(text) <= 1024:
-        r = requests.post(
+        r = _post_telegram(
             f"{api}/sendPhoto",
-            data={"chat_id": chat_id, "photo": photo, "caption": text, "parse_mode": "HTML"},
-            timeout=20,
+            {"chat_id": chat_id, "photo": photo, "caption": text, "parse_mode": "HTML"},
         )
         if r.ok:
             return
     elif photo:
-        requests.post(f"{api}/sendPhoto", data={"chat_id": chat_id, "photo": photo}, timeout=20)
-    requests.post(
+        _post_telegram(f"{api}/sendPhoto", {"chat_id": chat_id, "photo": photo})
+    _post_telegram(
         f"{api}/sendMessage",
-        data={"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"},
-        timeout=20,
+        {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"},
     ).raise_for_status()
 
 
