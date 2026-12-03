@@ -1893,6 +1893,10 @@ def main():
             liste = canaux(e, cfg) if not res.get("type") and "cote" in e else ([2] if res.get("type") == "slab" else [1])
             if bot2_seul:
                 liste = [c for c in liste if c == 2]
+                if res.get("type") != "slab" and (amount(item.get("price")) or 0) < 50:
+                    # carte non gradée à moins de 50 € trouvée par une recherche PSA / CCC du bot 2 : le workflow du bot 1
+                    # l'envoie déjà au bot 2 (seuil 50 €) ; l'envoyer aussi d'ici la ferait arriver en double
+                    liste = []
                 if not liste:
                     continue
             elif filtre == "bot1" and 2 in liste and (res.get("type") == "slab" or (amount(item.get("price")) or 0) >= 50):
