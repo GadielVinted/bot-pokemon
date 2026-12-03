@@ -60,6 +60,8 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  "marrone", "azzurro", "nuovo", "nuova", "usato", "giubbotto", "sovracamicia", "camicia",
                  # italien / anglais (« Smanicato termico Nike Acg », « Nike ACG … Outdoor Hiking Unisex Cap » envoyées le 03/12)
                  "smanicato", "smanicati", "termico", "termica", "hiking",
+                 # italien (« Cappello Dri Fit adv Nike » envoyée le 03/12)
+                 "cappello", "cappellino", "berretto",
                  # allemand composé (« Original Nike ACG Strickjacke » envoyée le 01/12)
                  "strickjacke", "trainingsjacke", "laufjacke", "regenjacke", "sweatjacke", "kapuzenjacke", "funktionsjacke",
                  "winterjacke", "ubergangsjacke", "jogginghose", "trainingshose", "laufhose", "weste", "laufweste",
