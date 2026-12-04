@@ -72,7 +72,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  "calcoes", "calcao", "corrida", "tamanho", "casaco", "camisola", "calcas",
                  # portugais couleurs (« Sweat Nike ACG rework patchwork cinzento e vermelho » envoyée le 04/12)
                  "cinzento", "cinzenta", "cinza", "vermelho", "vermelha", "preto", "preta", "branco", "branca",
-                 "azul", "amarelo", "castanho", "homem", "usado", "usada", "novo", "nova"]
+                 "azul", "amarelo", "castanho", "homem", "usado", "usada", "novo", "nova",
+                 # espagnol (« Gorro Nike ACG » envoyée le 04/12)
+                 "gorro", "gorra", "gorros", "gorras"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames",
          # « Nike Aeroswift Running Crop Top weiß Mesh S » envoyée le 04/12 (« weiß » devient « wei »)
          "crop", "crop top", "brassiere", "bra"]
@@ -121,6 +123,8 @@ INTERDITS = [
     # pas l'article
     "recherche", "cherche", "echange", "boite vide", "boite seule", "lacets", "semelles", "image", "poster",
     "sticker", "patch", "etiquette seule",
+    # accessoire seul (« Arm sleeve / manchon Nike ACG UV cooling » envoyée le 04/12)
+    "manchon", "manchons", "arm sleeve", "arm sleeves", "armsleeve",
 ]
 
 
