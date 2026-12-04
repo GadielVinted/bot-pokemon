@@ -69,7 +69,10 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  # allemand chaussures (« Nike ACG Winterschuhe Größe 38 » envoyée le 01/12 ; « Größe » devient « groe »)
                  "groe", "grosse", "groesse", "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel",
                  # portugais (« Calções de corrida Nike Aeroswift » envoyée le 03/12)
-                 "calcoes", "calcao", "corrida", "tamanho", "casaco", "camisola", "calcas"]
+                 "calcoes", "calcao", "corrida", "tamanho", "casaco", "camisola", "calcas",
+                 # portugais couleurs (« Sweat Nike ACG rework patchwork cinzento e vermelho » envoyée le 04/12)
+                 "cinzento", "cinzenta", "cinza", "vermelho", "vermelha", "preto", "preta", "branco", "branca",
+                 "azul", "amarelo", "castanho", "homem", "usado", "usada", "novo", "nova"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames",
          # « Nike Aeroswift Running Crop Top weiß Mesh S » envoyée le 04/12 (« weiß » devient « wei »)
          "crop", "crop top", "brassiere", "bra"]
