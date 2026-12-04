@@ -102,6 +102,8 @@ INTERDITS = [
     # adaptateur / écouteurs vendus seuls (« adaptador auriculares game boy advance sp ags-004 », 04/12)
     "adaptateur", "adaptador", "adattatore", "adapter", "adaptor", "auriculares", "auricular", "ecouteurs", "ecouteur",
     "headphone", "headphones", "earphones", "ags 004",
+    # cartouche de triche vendue seule (« Action replay 3ds xl,3ds,dsi,ds lite et ds », 04/12)
+    "action replay", "actionreplay", "game shark", "gameshark", "codebreaker", "code breaker", "powersaves", "power saves",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [
