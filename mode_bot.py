@@ -62,6 +62,8 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  "smanicato", "smanicati", "termico", "termica", "hiking",
                  # italien (« Cappello Dri Fit adv Nike » envoyée le 03/12)
                  "cappello", "cappellino", "berretto",
+                 # italien pluriels (« Set 2 cappellini Nike Club Cap Dri-FIT ADV bianchi » envoyée le 04/12)
+                 "cappellini", "cappelli", "berretti", "bianchi", "bianche", "neri", "grigi", "rossi", "blu scuro",
                  # allemand composé (« Original Nike ACG Strickjacke » envoyée le 01/12)
                  "strickjacke", "trainingsjacke", "laufjacke", "regenjacke", "sweatjacke", "kapuzenjacke", "funktionsjacke",
                  "winterjacke", "ubergangsjacke", "jogginghose", "trainingshose", "laufhose", "weste", "laufweste",
