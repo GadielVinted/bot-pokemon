@@ -89,7 +89,7 @@ GRADEE_MOTS = [
 
 LANG_MOTS = {
     "fr": ["fr", "francais", "francaise", "francaises", "vf", "version francaise", "en francais"],
-    "en": ["eng", "anglais", "anglaise", "anglaises", "english", "version anglaise", "en anglais", "us", "uk"],
+    "en": ["eng", "ang", "angl", "anglais", "anglaise", "anglaises", "english", "version anglaise", "en anglais", "us", "uk"],
     "ja": ["jap", "jp", "jpn", "japonais", "japonaise", "japanese", "japan", "japon", "japonnaise", "japonaises", "japs", "jpn",
            "japonesa", "japones", "giapponese"],
     "ko": ["coreen", "coreenne", "korean", "kr", "kor"],
