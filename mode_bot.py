@@ -31,7 +31,7 @@ MOTS_CHAUSSURE = CHAUSSURES + ["sneaker", "boots", "boot", "bottes", "botte", "b
                                "trainers", "sandales", "sandale", "claquettes", "claquette", "mules", "mountain fly",
                                "gaiadome", "lowcate", "watercat", "air max", "tn", "shox", "vomero", "pegasus", "zegama",
                                "wildhorse", "ultrafly", "air zoom", "react", "crampons", "air mada", "rufus",
-                               "okwahn", "moc", "lowcate", "torre", "mada", "zoom gaiadome", "cyclone", "pocket knife",
+                               "okwahn", "mowabb", "moc", "lowcate", "torre", "mada", "zoom gaiadome", "cyclone", "pocket knife",
                                "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel", "schoenen", "zapatillas", "scarpe"]
 SI = ["stone island", "stoneisland", "stone isl"]
 SI_PAS_PIECE = ["badge seul", "badge uniquement", "patch seul", "patch uniquement", "boussole seule", "boutons", "etiquette",
@@ -65,12 +65,14 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  # allemand composé (« Original Nike ACG Strickjacke » envoyée le 01/12)
                  "strickjacke", "trainingsjacke", "laufjacke", "regenjacke", "sweatjacke", "kapuzenjacke", "funktionsjacke",
                  "winterjacke", "ubergangsjacke", "jogginghose", "trainingshose", "laufhose", "weste", "laufweste",
-                 "gr", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen",
+                 "gr", "wei", "dunkelblau", "hellblau", "schwarz", "grau", "weiss", "blau", "rot", "grun", "laufen",
                  # allemand chaussures (« Nike ACG Winterschuhe Größe 38 » envoyée le 01/12 ; « Größe » devient « groe »)
                  "groe", "grosse", "groesse", "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel",
                  # portugais (« Calções de corrida Nike Aeroswift » envoyée le 03/12)
                  "calcoes", "calcao", "corrida", "tamanho", "casaco", "camisola", "calcas"]
-FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames"]
+FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames",
+         # « Nike Aeroswift Running Crop Top weiß Mesh S » envoyée le 04/12 (« weiß » devient « wei »)
+         "crop", "crop top", "brassiere", "bra"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
 PRODUITS = [
