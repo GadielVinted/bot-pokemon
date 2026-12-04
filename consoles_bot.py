@@ -99,6 +99,9 @@ INTERDITS = [
     "r36s", "r35s", "trimui", "ayaneo", "ayn", "odin", "emulateur",
     # linker / carte de copie (« Nintendo DS lite + scheda R4 », 01/12) = copie de jeux
     "r4", "r4i", "r4 3ds", "linker", "carte r4", "scheda", "sky3ds", "everdrive", "ez flash",
+    # adaptateur / écouteurs vendus seuls (« adaptador auriculares game boy advance sp ags-004 », 04/12)
+    "adaptateur", "adaptador", "adattatore", "adapter", "adaptor", "auriculares", "auricular", "ecouteurs", "ecouteur",
+    "headphone", "headphones", "earphones", "ags 004",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [
@@ -110,7 +113,7 @@ PAS_LE_PRODUIT = [
 ]
 # une console vendue avec sa manette ou ses jeux reste une console : ces mots n'excluent pas quand « console » est écrit
 MOTS_TOLERES_SI_CONSOLE = {"nvme", "2230", "m 2", "ssd interne", "manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
-                           "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con",
+                           "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con", "adaptateur", "adapter",
                            # console moddée (écran IPS installé) = vraie console
                            "ecran ips", "kit ips", "mod ips", "ecran lcd", "kit", "backlight", "retroeclairage",
                            "pour game boy", "pour gameboy", "pour gba", "pour nintendo", "pour ds", "pour 3ds",
