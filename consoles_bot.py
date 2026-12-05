@@ -59,7 +59,7 @@ INTERDITS = [
     "boite vide", "boite seule", "boite uniquement", "carton seul", "emballage", "en panne", "hs", "ne fonctionne pas",
     "ne marche pas", "ne s allume pas", "ne s allume plus", "pour pieces", "pieces detachees", "defectueux",
     "defectueuse", "casse", "cassee", "ecran casse", "a reparer", "bloque", "bloquee", "banni", "bannie",
-    "coque", "housse", "etui", "sacoche", "protection", "skin", "sticker", "stickers", "film", "verre trempe",
+    "coque", "housse", "etui", "sacoche", "funda", "fundas", "protection", "skin", "sticker", "stickers", "film", "verre trempe",
     "manette seule", "manettes seules", "joycon", "joy con", "dock seul", "chargeur seul", "chargeur", "cable",
     "alimentation", "support", "station", "batterie seule", "sans console", "jeu seul", "notice", "guide",
     "recherche", "cherche", "echange", "location", "louer", "repro", "reproduction", "copie", "replica",
@@ -200,7 +200,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  "zwart", "rood", "wit", "grijs", "blauw", "roze", "bovenscherm", "onderscherm", "werkt", "zwak",
                  # portugais (« Carcaça Branca Nintendo DS Lite Nova » = coque seule, envoyée le 01/12)
                  "branca", "branco", "preta", "preto", "nova", "novo", "usada", "usado",
-                 "cargador", "juegos", "juego", "mando", "mandos", "funciona"]
+                 "cargador", "juegos", "juego", "mando", "mandos", "funciona",
+                 # espagnol (« Funda original Pokémon Groudon Game Boy Advance SP » = housse seule, envoyée le 05/12)
+                 "funda", "fundas", "carcasa", "estuche"]
 
 
 def etranger(titre):

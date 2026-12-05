@@ -80,7 +80,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  # espagnol (« Nike acg pantalon de montaña » envoyée le 05/12)
                  "montana", "senderismo", "montanismo",
                  # allemand (« Nike ACG Cap Neu » envoyée le 05/12)
-                 "neu", "neuwertig", "getragen", "mutze", "kappe", "kaum", "unisex herren"]
+                 "neu", "neuwertig", "getragen", "mutze", "kappe", "kaum", "unisex herren",
+                 # italien pluriels (« Nike Air Max Plus TN Arancioni/Gialle – Numero 46 » envoyée le 05/12)
+                 "arancioni", "gialle", "gialli", "azzurre", "azzurri", "verdi", "viola"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames",
          # « Nike Aeroswift Running Crop Top weiß Mesh S » envoyée le 04/12 (« weiß » devient « wei »)
          "crop", "crop top", "brassiere", "bra"]
