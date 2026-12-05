@@ -76,7 +76,9 @@ ETRANGER_MODE = ["hose", "jas", "jacke", "jacket men", "jacket", "windbreaker", 
                  "cinzento", "cinzenta", "cinza", "vermelho", "vermelha", "preto", "preta", "branco", "branca",
                  "azul", "amarelo", "castanho", "homem", "usado", "usada", "novo", "nova",
                  # espagnol (« Gorro Nike ACG » envoyée le 04/12)
-                 "gorro", "gorra", "gorros", "gorras"]
+                 "gorro", "gorra", "gorros", "gorras",
+                 # espagnol (« Nike acg pantalon de montaña » envoyée le 05/12)
+                 "montana", "senderismo", "montanismo"]
 FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", "lady", "ladies", "fille", "damen", "dames",
          # « Nike Aeroswift Running Crop Top weiß Mesh S » envoyée le 04/12 (« weiß » devient « wei »)
          "crop", "crop top", "brassiere", "bra"]
