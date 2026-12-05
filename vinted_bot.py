@@ -1379,6 +1379,11 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     tn = norm(title)
     # deux numéros de carte différents = plusieurs slabs (« PSA 10 Kyogre 007/028 Groudon 006/028 » envoyée le 30/11)
     plusieurs = len({m.group(0).replace(" ", "") for m in NUM_RE.finditer(title)}) >= 2
+    # deux notes dans le titre ou « coppia / paire / duo » = plusieurs slabs
+    # (« Coppia Carte Pokémon Gradate PSA 10 & PSA 9 - Talonflame V SR & Tyranitar AR (JAP) » envoyée le 05/12)
+    if len(list(GRADE_RE.finditer(tn.replace("9 5", "9.5")))) >= 2 or find_words(
+            tn, ["coppia", "paire", "pair", "duo", "trio", "gradate", "gradata", "carte gradate"]):
+        plusieurs = True
     if (find_words(tn, ACCESSOIRES_MOTS) or find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn)
             or plusieurs):
         stats["slab : lot ou accessoire"] += 1
