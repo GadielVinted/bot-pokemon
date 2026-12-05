@@ -26,12 +26,12 @@ FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "quali
 NIKE = ["nike"]
 UA = ["under armour", "underarmour", "under armor", "ua"]
 CHAUSSURES = ["chaussure", "chaussures", "basket", "baskets", "sneakers", "pointure"]
-# chaussures hors des familles « 46 » (« Nike ACG boots » envoyée le 30/11, « Nike acg okwahn II » le 03/12) : jamais dans les familles vêtements
+# chaussures hors des familles « 46 » (« Nike ACG boots » envoyée le 30/11, « Nike acg okwahn II » le 03/12, « Nike ACG Air Exploraid (40-41) » le 05/12) : jamais dans les familles vêtements
 MOTS_CHAUSSURE = CHAUSSURES + ["sneaker", "boots", "boot", "bottes", "botte", "bottines", "bottine", "shoes", "shoe",
                                "trainers", "sandales", "sandale", "claquettes", "claquette", "mules", "mountain fly",
                                "gaiadome", "lowcate", "watercat", "air max", "tn", "shox", "vomero", "pegasus", "zegama",
                                "wildhorse", "ultrafly", "air zoom", "react", "crampons", "air mada", "rufus",
-                               "okwahn", "mowabb", "moc", "lowcate", "torre", "mada", "zoom gaiadome", "cyclone", "pocket knife",
+                               "okwahn", "exploraid", "ispa", "mowabb", "moc", "lowcate", "torre", "mada", "zoom gaiadome", "cyclone", "pocket knife",
                                "schuhe", "winterschuhe", "laufschuhe", "turnschuhe", "stiefel", "schoenen", "zapatillas", "scarpe"]
 SI = ["stone island", "stoneisland", "stone isl"]
 SI_PAS_PIECE = ["badge seul", "badge uniquement", "patch seul", "patch uniquement", "boussole seule", "boutons", "etiquette",
