@@ -131,6 +131,8 @@ REEDITION_MOTS = [
     "celebrations", "celebration", "collection classique", "classic collection", "mcdonald",
     "mcdonalds", "mc do", "mcdo", "reprint", "reedition", "anniversaire", "anniversary",
     "anniversario", "aniversario", "jubilee",
+    # cartes de deck World Championships (dos doré, non officielles en tournoi : « Mew VMAX 114/264 FR - World Championships 2023 » le 05/12)
+    "world championship", "world championships", "world championships deck", "championnat du monde", "wcs",
 ]
 REEDITION_RE = re.compile(r"(?<![a-z0-9])(25|30)\s?(ans|th|eme|e)(?![a-z0-9])")
 MAX_APPELS_COTES = 900
