@@ -1353,8 +1353,10 @@ AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball",
                    # personnages One Piece / Dragon Ball sans le nom du jeu (« P-075 Monkey D. Luffy … CCC 9.5 » envoyée le 02/12)
                    "luffy", "monkey d", "roronoa", "zoro", "sanji", "shanks", "saikyo jump", "goku", "vegeta",
                    # « Krieg Alternate Art - OP15 JP 001 » et « Don!! Card Alternate Art Gold - OP15 JP » envoyées le 03/12
-                   "krieg", "don card", "don cards", "don gold"]
-AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])((op|eb|st|prb)\s?\d{2}\s?\d{3}|(op|prb)\s?\d{2}\s?(jp|en|fr|jap|japanese))(?![a-z0-9])")
+                   "krieg", "don card", "don cards", "don gold",
+                   # « FB09-044 R* grade 10 CCC » (Dragon Ball Super Fusion World) envoyée le 05/12
+                   "fusion world"]
+AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])((op|eb|st|prb|fb|bt)\s?\d{2}\s?\d{3}|(op|prb)\s?\d{2}\s?(jp|en|fr|jap|japanese))(?![a-z0-9])")
 # « ... alt art EN psa 10 » : « EN » écrit en majuscules dans un titre qui n'est pas tout en majuscules = carte anglaise
 EN_MAJ_RE = re.compile(r"(?<![A-Za-z])EN(?![A-Za-z])(?!\s*(?:FR|FRAN|fran))")
 # « Potentiel PSA 10 », « parfait pour grader » : carte NON gradée, pas un slab
