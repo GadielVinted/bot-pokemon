@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition visible ne montre pas le code style : authenticité non vérifiable.",
+ "points": [
+  "Étiquette page 1/5 visible (Made in Cambodia, Nike Retail B.V.) mais sans code style XX0000-000",
+  "Étiquette de taille avec code style absente des photos",
+  "Coupe maille noire, ceinture 'NIKE RUNNING', zips de cheville réfléchissants : cohérents avec un Phenom Elite",
+  "Règle stricte appliquée faute de code"
+ ]
+}
