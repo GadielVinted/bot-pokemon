@@ -62,3 +62,7 @@
 - 06/12 à 9 h 27, PRÉCISION : bot 4 = UNIQUEMENT les BAS running Nike (pantalons / joggings ; pas de vestes, hauts, shorts,
   collants ni leggings) et UNIQUEMENT en TAILLE M. Toujours sans critère de prix, toujours avec les contrôles d'authenticité.
 - 06/12 à 9 h 40 : le bot 4 envoie AUSSI les annonces déjà en ligne (pas seulement les nouvelles).
+- 06/12 à 10 h 08 : bot 4 = VÉRIFICATION SUR PHOTOS obligatoire avant envoi. Les annonces qui passent les contrôles texte
+  partent dans la branche « verif-bot4 » (photos + annonce.json). Claude (tâche planifiée) regarde les photos : étiquette
+  intérieure et CODE STYLE (doit correspondre au modèle), écriture / logos, cordons de serrage, bandes / zips du bas
+  (trop épais = faux). verdict.json authentique true → envoyé ; sinon jamais envoyé. Étiquette non visible = pas envoyé.

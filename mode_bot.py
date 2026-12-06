@@ -9,6 +9,7 @@ import time
 from urllib.parse import quote_plus
 
 import vinted_bot as vb
+import verif_photos as vp
 from consoles_bot import ref_prix, ajouter_ref, etranger
 
 SEEN_FILE = "mode_seen.json"
@@ -164,6 +165,42 @@ def message(nom, item, prix, ref, ratio, c):
     )
 
 
+def message_verifie(a, v):
+    e = vb.html.escape
+    c = a.get("controle") or {}
+    note = " · note " + str(round(float(c["note"]) * 5, 1)).replace(".", ",") + "/5" if c.get("note") is not None else ""
+    points = "".join(f"   • {e(str(p))}\n" for p in (v.get("points") or [])[:6])
+    return (
+        f"🏃 <b>{e(a.get('modele', ''))}</b> à <b>{vb.euros(a.get('prix') or 0)}</b>\n"
+        + (f"📏 Taille : {e(a.get('taille') or '')}\n" if a.get("taille") else "")
+        + f"📝 {e(a.get('titre') or '')}\n"
+        f"🔎 <b>Vérifié sur les photos</b> : {e(v.get('raison') or 'aucun signe de contrefaçon')}\n{points}"
+        f"👤 Vendeur {c.get('avis', '?')} évaluations{note}\n"
+        f"<a href=\"{e(a.get('url') or '')}\">👉 Voir l'annonce</a>"
+    )
+
+
+def envoyer_verdicts(token, chat_id, stats):
+    """Envoie les annonces que Claude a jugées authentiques sur photos (une seule fois chacune)."""
+    a_pousser = False
+    for iid, d, verdict, annonce in vp.verdicts_a_envoyer():
+        if verdict.get("authentique") is True and token and chat_id:
+            try:
+                vb.send_telegram(token, chat_id, message_verifie(annonce, verdict), annonce.get("photo"))
+                stats["alertes envoyées (authentiques sur photos)"] += 1
+                print(f"  🔥 [bot 4] authentique : {annonce.get('titre')} ({vb.euros(annonce.get('prix') or 0)})")
+            except Exception as ex:
+                print(f"  erreur Telegram (bot 4) : {ex}")
+                continue
+            time.sleep(1)
+        elif verdict.get("authentique") is not True:
+            stats["refusées sur photos"] += 1
+        vp.marquer_envoye(d)
+        a_pousser = True
+    if a_pousser:
+        vp.pousser("Verdicts traités")
+
+
 def main():
     token = os.environ.get("TELEGRAM_TOKEN_4")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
@@ -172,6 +209,9 @@ def main():
     alertes = seen.setdefault("_alertes", {})
     vinted = vb.Vinted()
     stats = __import__("collections").Counter()
+    vp.preparer()
+    envoyer_verdicts(token, chat_id, stats)
+    a_revoir = set()
     for nom, recherche, marques, requis, exclus, plancher in PRODUITS:
         url = f"https://www.vinted.fr/catalog?search_text={quote_plus(recherche)}&order=newest_first"
         base, params = vb.url_to_api(url)
@@ -258,24 +298,33 @@ def main():
             if cle in alertes and time.time() - alertes[cle] < 7 * JOUR:
                 stats["déjà envoyée"] += 1
                 continue
+            if not vp.place_libre():
+                stats["file de vérification pleine (repassera plus tard)"] += 1
+                a_revoir.add(str(item.get("id")))
+                continue
+            # 06/12 10 h 08 : plus d'envoi direct. Les photos partent en vérification (Claude les regarde),
+            # et seules les annonces jugées authentiques sont envoyées (voir verdicts plus bas).
+            _m, taille = taille_et_marque(item)
+            n = vp.mettre_en_file(vinted, "https://www.vinted.fr", item, dict(
+                id=item.get("id"), modele=nom, titre=item.get("title"), prix=prix, taille=taille,
+                url=item.get("url") or f"https://www.vinted.fr/items/{item.get('id')}",
+                photo=(item.get("photo") or {}).get("url"), description=desc[:1500], controle=controle,
+                prix_habituel=round(ref) if ref else None))
             alertes[cle] = time.time()
-            stats["alertes envoyées"] += 1
-            print(f"  🔥 [bot 4] {item.get('title')} -> {vb.euros(prix)} ({nom})")
-            if token and chat_id:
-                try:
-                    vb.send_telegram(token, chat_id, message(nom, item, prix, ref, ratio, controle), (item.get("photo") or {}).get("url"))
-                except Exception as ex:
-                    print(f"  erreur Telegram (bot 4) : {ex}")
-            else:
-                stats["bot 4 : pas de TELEGRAM_TOKEN_4"] += 1
+            if n > 0:
+                stats["mises en vérification photos"] += 1
+                print(f"  📸 [bot 4] en vérification : {item.get('title')} ({n} photos)")
+            elif n == 0:
+                stats["pas de photo récupérable"] += 1
             vb.ecrire_json(SEEN_FILE, seen)
-            time.sleep(1)
-        seen[nom] = ([str(i.get("id")) for i in items] + seen.get(nom, []))[:1500]
+        seen[nom] = ([str(i.get("id")) for i in items if str(i.get("id")) not in a_revoir] + seen.get(nom, []))[:1500]
         time.sleep(2)
     for k in [k for k, t in alertes.items() if time.time() - t > 7 * JOUR]:
         del alertes[k]
     vb.ecrire_json(SEEN_FILE, seen)
     vb.ecrire_json(REF_FILE, refs)
+    vp.nettoyer()
+    vp.pousser()
     print("Références :", {n: (round(ref_prix(refs, n)) if ref_prix(refs, n) else f"{len(refs.get(n, {}))} prix") for n, *_ in PRODUITS})
     print("Bilan :", dict(stats) or "rien de nouveau")
 
