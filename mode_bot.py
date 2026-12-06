@@ -3,6 +3,7 @@
 Même principe que le bot 3 : le prix habituel de chaque famille d'articles est appris sur Vinted
 (35e centile des annonces vues) et une alerte part quand une annonce est à SEUIL × ce prix ou moins.
 """
+import json
 import os
 import re
 import time
@@ -314,6 +315,12 @@ def main():
             if n > 0:
                 stats["mises en vérification photos"] += 1
                 print(f"  📸 [bot 4] en vérification : {item.get('title')} ({n} photos)")
+                # vérification immédiate par Gemini si la clé existe ; sinon Claude vérifie toutes les heures
+                d = os.path.join(vp.DOSSIER, str(item.get("id")))
+                v = vp.verifier_gemini(d, json.load(open(os.path.join(d, "annonce.json"))))
+                if v is not None:
+                    stats["vérifiées tout de suite (Gemini)"] += 1
+                    envoyer_verdicts(token, chat_id, stats)
             elif n == 0:
                 stats["pas de photo récupérable"] += 1
             vb.ecrire_json(SEEN_FILE, seen)

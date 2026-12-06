@@ -66,3 +66,5 @@
   partent dans la branche « verif-bot4 » (photos + annonce.json). Claude (tâche planifiée) regarde les photos : étiquette
   intérieure et CODE STYLE (doit correspondre au modèle), écriture / logos, cordons de serrage, bandes / zips du bas
   (trop épais = faux). verdict.json authentique true → envoyé ; sinon jamais envoyé. Étiquette non visible = pas envoyé.
+- 06/12 à 11 h 42 : si le secret GEMINI_API_KEY existe, le bot 4 vérifie les photos TOUT DE SUITE avec Gemini (mêmes points, règle stricte :
+  étiquette visible + code style cohérent + confiance ≥ 0,7) et envoie aussitôt. Sinon, Claude vérifie toutes les heures à :40.

@@ -52,6 +52,7 @@ def preparer():
 
 def photos_annonce(vinted, base, item_id):
     """URLs des photos (grand format) trouvées sur la page de l'annonce, avec 3 essais (Vinted refuse parfois)."""
+    out = []
     for essai in range(3):
         try:
             s, _, _ = vinted._session(base, fresh=essai == 2) if essai == 2 else vinted._session(base)
@@ -73,7 +74,33 @@ def photos_annonce(vinted, base, item_id):
             return out[:MAX_PHOTOS]
         print(f"  (photos : {len(out)} trouvée(s) sur l'annonce {item_id}, code {r.status_code}, essai {essai + 1})")
         time.sleep(2 + 3 * essai)
-    return out[:MAX_PHOTOS] if "out" in dir() else []
+    return out[:MAX_PHOTOS]
+
+
+_ajoutees = {"n": 0}
+
+
+def en_attente():
+    if not os.path.isdir(DOSSIER):
+        return 0
+    return sum(1 for i in os.listdir(DOSSIER) if os.path.isdir(os.path.join(DOSSIER, i)) and not i.startswith(".")
+               and not os.path.exists(os.path.join(DOSSIER, i, "verdict.json")))
+
+
+def place_libre():
+    return _ajoutees["n"] < MAX_PAR_PASSAGE and en_attente() < MAX_EN_ATTENTE
+
+
+def _sauver_photo(contenu, chemin):
+    """Réduit la photo (1000 px, JPEG 82) pour garder la branche légère ; garde l'original si Pillow manque."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(io.BytesIO(contenu)).convert("RGB")
+        im.thumbnail((1000, 1000))
+        im.save(chemin, "JPEG", quality=82)
+    except Exception:
+        open(chemin, "wb").write(contenu)
 
 
 def mettre_en_file(vinted, base, item, infos):
@@ -147,3 +174,64 @@ def nettoyer(jours=3):
         d = os.path.join(DOSSIER, iid)
         if os.path.isdir(d) and not iid.startswith(".") and os.path.getmtime(d) < limite:
             shutil.rmtree(d, ignore_errors=True)
+
+
+# ---------- vérification immédiate par Gemini (si GEMINI_API_KEY existe) ----------
+PROMPT_NIKE = """Tu es expert en authentification de vêtements Nike. Voici les photos d'une annonce Vinted.
+Annonce : « {titre} ». Modèle attendu : {modele} (bas de running Nike : pantalon / jogging). Taille annoncée : {taille}.
+Contrôle, photo par photo :
+1. L'étiquette intérieure (étiquette blanche de taille / composition) est-elle visible ? Lis le CODE STYLE
+   (format 2 lettres + 4 chiffres + tiret + 3 chiffres, ex. FB7499-010). Correspond-il à un {modele} ?
+2. Typographie des étiquettes et du logo : police Nike nette, pas de fautes, Swoosh bien proportionné, impressions propres.
+3. Cordons de serrage et embouts : propres, pas trop épais, cohérents avec le modèle.
+4. Bas des jambes : zips de cheville et bandes / ourlets. Bandes trop épaisses ou zips génériques = faux.
+5. Coupe et coutures cohérentes ; photos de catalogue seules = refus.
+RÈGLE STRICTE : au moindre doute, ou si le code style n'est lisible sur aucune photo, authentique = false.
+Réponds UNIQUEMENT en JSON : {{"authentique": true/false, "etiquette_visible": true/false, "code_style_lu": "" ,
+"code_coherent": true/false, "confiance": 0 à 1, "raison": "une phrase courte en français",
+"points": ["3 à 5 constats précis en français"]}}"""
+
+
+def verifier_gemini(dossier, annonce):
+    """Vérifie les photos d'un dossier de la file avec Gemini et écrit verdict.json. Renvoie le verdict ou None."""
+    import base64
+    import requests
+    cle = os.environ.get("GEMINI_API_KEY")
+    if not cle:
+        return None
+    photos = sorted(f for f in os.listdir(dossier) if f.startswith("photo") and f.endswith(".jpg"))
+    if not photos:
+        return None
+    parts = [{"text": PROMPT_NIKE.format(titre=annonce.get("titre", ""), modele=annonce.get("modele", ""),
+                                         taille=annonce.get("taille", ""))}]
+    for f in photos:
+        parts.append({"inline_data": {"mime_type": "image/jpeg",
+                                      "data": base64.b64encode(open(os.path.join(dossier, f), "rb").read()).decode()}})
+    body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    for modele in ("gemini-flash-latest", "gemini-flash-lite-latest"):
+        for essai in range(2):
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
+                                  json=body, headers={"x-goog-api-key": cle}, timeout=90)
+                if r.status_code == 429:
+                    time.sleep(10)
+                    continue
+                if not r.ok:
+                    print(f"  Gemini {modele} : erreur {r.status_code} {r.text[:150]}")
+                    break
+                txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip().strip("`")
+                if txt.startswith("json"):
+                    txt = txt[4:]
+                v = json.loads(txt)
+                ok = (v.get("authentique") is True and v.get("etiquette_visible") is True
+                      and v.get("code_coherent") is True and float(v.get("confiance") or 0) >= 0.7)
+                verdict = {"authentique": ok, "raison": v.get("raison") or "", "points": v.get("points") or [],
+                           "code_style_lu": v.get("code_style_lu") or "", "par": f"Gemini ({modele})"}
+                if v.get("authentique") is True and not ok:
+                    verdict["raison"] = "Doute : " + (verdict["raison"] or "étiquette ou code style non confirmé")
+                json.dump(verdict, open(os.path.join(dossier, "verdict.json"), "w"), ensure_ascii=False, indent=1)
+                return verdict
+            except Exception as ex:
+                print(f"  Gemini {modele} : {ex}")
+                break
+    return None
