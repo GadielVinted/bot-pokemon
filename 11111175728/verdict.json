@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Étiquette intérieure sans code style, et taille L selon la description.",
+ "points": [
+  "Étiquette intérieure 'DRI-FIT ADV' visible, mais code style absent",
+  "Description : 'taille L convient à du M' (pas une taille M)",
+  "Logo Trail et cordon chiné propres",
+  "Bas de jambe à pression non détaillé"
+ ]
+}
