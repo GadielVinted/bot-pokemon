@@ -1,4 +1,4 @@
-"""Bot 4 : mode (Nike running / tech, Under Armour, Stone Island) + chaussures en 46, pas chère sur Vinted.
+"""Bot 4 : vêtements RUNNING Nike authentiques sur Vinted, à n'importe quel prix (06/12).
 
 Même principe que le bot 3 : le prix habituel de chaque famille d'articles est appris sur Vinted
 (35e centile des annonces vues) et une alerte part quand une annonce est à SEUIL × ce prix ou moins.
@@ -17,6 +17,8 @@ SEUIL = float(os.environ.get("MODE_SEUIL", "0.60"))
 JOUR = 86400
 RATIO_MIN = 0.30          # sous 30 % du prix habituel : presque toujours une contrefaçon
 VENDEUR_MIN_AVIS = 3
+NOTE_MIN = 0.90           # note Vinted ≥ 4,5 / 5
+PHOTOS_MIN = 2
 FAUX_DESCRIPTION = ["rep", "reps", "replica", "replique", "copie", "1 1", "qualite 1 1", "aaa", "top qualite",
                     "haute qualite", "meilleure qualite", "imitation", "contrefacon", "non authentique", "pas authentique",
                     "pas original", "non original", "inspire", "style nike", "comme l original", "sans boite fake",
@@ -88,36 +90,18 @@ FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", 
          "crop", "crop top", "brassiere", "bra"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
+# 06/12 9 h 26 : uniquement les vêtements RUNNING Nike, n'importe quel prix, mais authentiques
 PRODUITS = [
     ("Nike Phenom Elite", "nike phenom elite", NIKE, ["phenom"], CHAUSSURES, 20),
+    ("Nike Phenom", "nike phenom", NIKE, ["phenom"], CHAUSSURES, 15),
     ("Nike Division", "nike division", NIKE, ["division"], CHAUSSURES, 15),
-    ("Nike Trail (vêtements)", "nike trail veste pantalon", NIKE, ["trail"], CHAUSSURES + ["pegasus", "wildhorse", "terra"], 15),
-    ("Nike Dri-FIT ADV", "nike dri fit adv", NIKE, ["adv"], CHAUSSURES, 12),
+    ("Nike Trail (vêtements)", "nike trail veste pantalon", NIKE, ["trail"], CHAUSSURES + ["pegasus", "wildhorse", "terra", "juniper", "zegama", "ultrafly"], 15),
+    ("Nike Dri-FIT ADV", "nike dri fit adv running", NIKE, ["adv"], CHAUSSURES, 12),
     ("Nike Aeroswift", "nike aeroswift", NIKE, ["aeroswift"], CHAUSSURES, 12),
-    ("Nike Storm-FIT", "nike storm fit", NIKE, ["storm fit", "stormfit"], CHAUSSURES, 12),  # pas « Therma-FIT Storm Football » (nom d'équipe, envoyée le 02/12)
-    ("Nike Tech Fleece", "nike tech fleece", NIKE, ["tech"], CHAUSSURES, 25),
-    ("Nike ACG", "nike acg", NIKE, ["acg"], CHAUSSURES, 20),
+    ("Nike Storm-FIT running", "nike storm fit running", NIKE, ["storm fit", "stormfit"], CHAUSSURES, 12),
+    ("Nike Repel running", "nike repel running", NIKE, ["repel"], CHAUSSURES, 12),
     ("Nike gilet / sans manches running", "nike gilet sans manche running", NIKE, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 12),
-    # chaussures : uniquement en pointure 46 (voir POINTURE)
-    ("Nike TN (Air Max Plus) 46", "nike tn air max plus 46", NIKE, ["tn", "air max plus", "airmax plus"], [], 45),
-    ("Nike Shox 46", "nike shox 46", NIKE, ["shox"], [], 40),
-    ("Nike Vomero 46", "nike vomero 46", NIKE, ["vomero"], [], 40),
-    ("Nike Air Max 95 46", "nike air max 95 46", NIKE, ["95"], [], 40),
-    ("Under Armour veste", "under armour veste", UA, ["veste", "jacket", "coupe vent", "doudoune", "parka"], CHAUSSURES, 10),
-    ("Under Armour gilet", "under armour gilet", UA, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 10),
-    ("Under Armour bas (pantalon / jogging)", "under armour pantalon jogging", UA, ["pantalon", "jogging", "jogger", "bas", "survetement", "pants", "legging"], CHAUSSURES, 10),
-    # Stone Island : toutes les pièces sauf t-shirts / polos (30/11 16 h 18)
-    ("Stone Island veste / blouson", "stone island veste", SI, ["veste", "blouson", "jacket", "coupe vent", "parka", "windbreaker", "anorak", "softshell", "soft shell", "shell"], SI_PAS_PIECE, 80),
-    ("Stone Island doudoune", "stone island doudoune", SI, ["doudoune", "down", "puffer"], SI_PAS_PIECE, 110),
-    ("Stone Island overshirt / surchemise", "stone island overshirt", SI, ["overshirt", "surchemise", "chemise"], SI_PAS_PIECE, 60),
-    ("Stone Island gilet / sans manches", "stone island gilet", SI, ["gilet", "sans manche", "sans manches", "vest"], SI_PAS_PIECE, 60),
-    ("Stone Island sweat / hoodie", "stone island sweat", SI, ["sweat", "hoodie", "sweatshirt", "crewneck", "zip"], SI_PAS_PIECE, 45),
-    ("Stone Island pull", "stone island pull", SI, ["pull", "pullover", "maille", "tricot", "knit"], SI_PAS_PIECE, 45),
-    ("Stone Island pantalon / jogging / cargo", "stone island pantalon", SI, ["pantalon", "jogging", "jogger", "cargo", "bas", "survetement"], SI_PAS_PIECE, 45),
-    ("Stone Island short", "stone island short", SI, ["short", "shorts", "bermuda"], SI_PAS_PIECE, 30),
-    ("Stone Island ensemble", "stone island ensemble", SI, ["ensemble"], SI_PAS_PIECE, 80),
-    ("Stone Island bonnet / casquette", "stone island bonnet casquette", SI, ["bonnet", "casquette", "cap", "beanie", "bob"], SI_PAS_PIECE, 25),
-    ("Stone Island sacoche / sac", "stone island sacoche", SI, ["sacoche", "sac", "banane", "bag"], SI_PAS_PIECE, 35),
+    ("Nike running (autres)", "nike running veste pantalon", NIKE, ["running"], CHAUSSURES, 12),
 ]
 
 INTERDITS = [
@@ -149,16 +133,20 @@ def taille_et_marque(item):
     return first, taille
 
 
-def message(nom, item, prix, ref, ratio):
+def message(nom, item, prix, ref, ratio, c):
     e = vb.html.escape
     marque, taille = taille_et_marque(item)
     url = item.get("url") or f"https://www.vinted.fr/items/{item.get('id')}"
+    note = " · note " + str(round(float(c["note"]) * 5, 1)).replace(".", ",") + "/5" if c.get("note") is not None else ""
+    prix_txt = f" ({round(ratio * 100)} % du prix habituel)" if ratio else ""
     return (
-        f"👟 <b>{e(nom)}</b> à <b>{vb.euros(prix)}</b>\n"
-        f"📉 {round(ratio * 100)} % du prix habituel sur Vinted ({vb.euros(ref)})\n"
+        f"🏃 <b>{e(nom)}</b> à <b>{vb.euros(prix)}</b>{prix_txt}\n"
         + (f"📏 Taille : {e(taille)}\n" if taille else "")
         + f"📝 {e(item.get('title') or '')}\n"
-        f"⚠️ Vérifie l'étiquette, le logo et les coutures sur les photos (contrefaçons fréquentes)\n"
+        f"✅ Contrôles passés : marque Nike déclarée, aucun mot de contrefaçon, prix cohérent avec un vrai, "
+        f"{c['photos']} photos, vendeur {c['avis']} évaluations{note}"
+        + (", preuve d'achat mentionnée" if c.get("preuve") else "") + "\n"
+        f"🔍 Avant d'acheter : demande une photo de l'étiquette intérieure et tape le code style (ex. FB7529-010) sur nike.com\n"
         f"<a href=\"{e(url)}\">👉 Voir l'annonce</a>"
     )
 
@@ -220,27 +208,37 @@ def main():
                 continue
             ref = ref_prix(refs, nom)
             ajouter_ref(refs, nom, item.get("id"), prix)
-            if premiere_fois or ref is None:
-                stats["référence en construction"] += 1
+            if premiere_fois:
+                stats["premier passage : apprentissage (pas d'envoi de l'historique)"] += 1
                 continue
-            ratio = prix / ref
-            if ratio > SEUIL:
-                stats["prix normal"] += 1
+            ratio = prix / ref if ref else None
+            # --- contrôles d'authenticité (le prix lui-même n'est pas un critère, sauf s'il trahit un faux) ---
+            if vb.norm(marque) != "nike":
+                stats["authenticité : marque Vinted pas « Nike »"] += 1
                 continue
-            if prix < plancher:
-                stats["trop bas pour être sérieux"] += 1
+            if prix < plancher or (ratio is not None and ratio < RATIO_MIN):
+                stats["authenticité : prix trop bas pour un vrai"] += 1
                 continue
-            if ratio < RATIO_MIN:
-                stats["prix bien trop bas : probablement un faux"] += 1
+            nb_photos = len(item.get("photos") or []) or (1 if item.get("photo") else 0)
+            if nb_photos < PHOTOS_MIN:
+                stats["authenticité : pas assez de photos"] += 1
                 continue
             desc = vb.norm((vinted.details("https://www.vinted.fr", item["id"]) or {}).get("description") or "")
             if vb.find_words(desc, FAUX_DESCRIPTION) or vb.find_words(tn, FAUX_DESCRIPTION):
                 stats["description : contrefaçon"] += 1
                 continue
             vendeur_infos = vinted.user("https://www.vinted.fr", (item.get("user") or {}).get("id")) or {}
-            if int(vendeur_infos.get("feedback_count") or 0) < VENDEUR_MIN_AVIS:
-                stats["vendeur sans assez d'évaluations"] += 1
+            nb_avis = int(vendeur_infos.get("feedback_count") or 0)
+            note = vendeur_infos.get("feedback_reputation")
+            if nb_avis < VENDEUR_MIN_AVIS:
+                stats["authenticité : vendeur avec trop peu d'évaluations"] += 1
                 continue
+            if note is not None and float(note) < NOTE_MIN:
+                stats["authenticité : vendeur mal noté"] += 1
+                continue
+            preuve = vb.find_words(desc, ["facture", "ticket", "preuve d achat", "achete chez nike", "achete sur nike",
+                                          "nike store", "snkrs", "code style", "etiquette interieure"])
+            controle = dict(avis=nb_avis, note=note, photos=nb_photos, preuve=bool(preuve))
             vendeur = str((item.get("user") or {}).get("id") or "")
             cle = f"{vendeur}|{tn}"
             if cle in alertes and time.time() - alertes[cle] < 7 * JOUR:
@@ -248,10 +246,10 @@ def main():
                 continue
             alertes[cle] = time.time()
             stats["alertes envoyées"] += 1
-            print(f"  🔥 [bot 4] {item.get('title')} -> {round(ratio * 100)} % ({nom}, réf {ref:.0f} €)")
+            print(f"  🔥 [bot 4] {item.get('title')} -> {vb.euros(prix)} ({nom})")
             if token and chat_id:
                 try:
-                    vb.send_telegram(token, chat_id, message(nom, item, prix, ref, ratio), (item.get("photo") or {}).get("url"))
+                    vb.send_telegram(token, chat_id, message(nom, item, prix, ref, ratio, controle), (item.get("photo") or {}).get("url"))
                 except Exception as ex:
                     print(f"  erreur Telegram (bot 4) : {ex}")
             else:

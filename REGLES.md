@@ -50,3 +50,12 @@
 - 30/11 16 h 18 : bot 4 = Nike + Under Armour + STONE ISLAND (toutes pièces sauf t-shirts / polos).
   Jamais de t-shirts / polos, jamais de pièces anciennes (vintage, rétro, 90s, archive… ou état « satisfaisant »).
   Chaussures (TN, Shox, Vomero, Air Max 95) UNIQUEMENT en pointure 46.
+
+## Bot 4 — NOUVELLE RÈGLE (06/12 à 9 h 26), remplace tout ce qui précède pour le bot 4
+- UNIQUEMENT les vêtements RUNNING Nike : Phenom / Phenom Elite, Division, Trail (vêtements), Dri-FIT ADV, Aeroswift,
+  Storm-FIT running, Repel running, gilets / sans manches running, autres pièces « running ». Plus d'Under Armour, de Stone Island,
+  de Tech Fleece, d'ACG ni de chaussures.
+- AUCUN critère de prix : TOUTES les annonces conformes et authentiques sont envoyées.
+- Authenticité obligatoire : marque Vinted = Nike, aucun mot de contrefaçon (titre + description), prix pas anormalement bas
+  (plancher par modèle et ≥ 30 % du prix habituel), ≥ 2 photos, vendeur ≥ 3 évaluations et note ≥ 4,5/5.
+- Toujours : pas de t-shirts / polos, pas de pièces anciennes, pas de tailles enfant, pas d'articles femme, pas d'annonces étrangères.
