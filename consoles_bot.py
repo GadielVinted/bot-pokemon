@@ -47,7 +47,7 @@ PRODUITS = [
     ("New 3DS XL", "new 3ds xl", ["new", "3ds", "xl"], [], 90),
     ("3DS XL", "3ds xl", ["3ds", "xl"], ["new"], 70),
     ("PSP", "psp console", ["psp"], ["vita"], 30),
-    ("PS Vita", "ps vita", ["vita"], [], 60),
+    ("PS Vita", "ps vita", ["vita"], ["tv"], 60),  # PS TV / Vita TV = autre produit (envoyée le 06/12)
     ("GameCube", "console gamecube", ["gamecube"], [], 50),
     ("Pokémon Cristal (GBC)", "pokemon cristal game boy", ["cristal"], [], 40),
     ("Pokémon Émeraude (GBA)", "pokemon emeraude", ["emeraude"], [], 40),
