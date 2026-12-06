@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Aucune étiquette intérieure avec code style lisible sur les photos.",
+ "points": [
+  "étiquette de composition visible mais texte illisible, aucun code style",
+  "étiquette Nike intérieure floue, impossible de vérifier la police",
+  "cordons 'NIKE RUNNING' et Swoosh réfléchissant corrects en apparence",
+  "panneaux tissés noirs + jersey gris cohérents avec un Phenom Elite hybride, mais non vérifiable"
+ ]
+}
