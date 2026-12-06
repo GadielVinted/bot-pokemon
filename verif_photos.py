@@ -51,51 +51,29 @@ def preparer():
 
 
 def photos_annonce(vinted, base, item_id):
-    """URLs des photos (grand format) trouvées sur la page de l'annonce."""
-    try:
-        s, _, _ = vinted._session(base)
-        r = s.get(f"{base}/items/{item_id}", timeout=20, headers={"Accept": "text/html,application/xhtml+xml"})
-        page = r.text.replace("\\u002F", "/").replace("\\/", "/")
-    except Exception:
-        return []
-    urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/f800/[0-9A-Za-z]+\.(?:jpe?g|webp|png)\?s=[0-9a-f]+", page)
-    if not urls:
-        urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/[a-z0-9]+/[0-9A-Za-z]+\.(?:jpe?g|webp|png)\?s=[0-9a-f]+", page)
-    if not urls:
-        print(f"  (photos : aucune URL trouvée sur la page {item_id}, code {getattr(r, 'status_code', '?')}, {len(page)} caractères)")
-    vus, out = set(), []
-    for u in urls:
-        cle = u.split("/t/")[1].split("/")[0]  # une photo = un identifiant, quelle que soit la taille
-        if cle not in vus:
-            vus.add(cle)
-            out.append(u)
-    return out[:MAX_PHOTOS]
-
-
-_ajoutees = {"n": 0}
-
-
-def en_attente():
-    if not os.path.isdir(DOSSIER):
-        return 0
-    return sum(1 for i in os.listdir(DOSSIER) if os.path.isdir(os.path.join(DOSSIER, i)) and not i.startswith(".")
-               and not os.path.exists(os.path.join(DOSSIER, i, "verdict.json")))
-
-
-def place_libre():
-    return _ajoutees["n"] < MAX_PAR_PASSAGE and en_attente() < MAX_EN_ATTENTE
-
-
-def _sauver_photo(contenu, chemin):
-    """Réduit la photo (1000 px, JPEG 82) pour garder la branche légère ; garde l'original si Pillow manque."""
-    try:
-        from PIL import Image
-        import io
-        im = Image.open(io.BytesIO(contenu)).convert("RGB")
-        im.thumbnail((1000, 1000))
-        im.save(chemin, "JPEG", quality=82)
-    except Exception:
-        open(chemin, "wb").write(contenu)
+    """URLs des photos (grand format) trouvées sur la page de l'annonce, avec 3 essais (Vinted refuse parfois)."""
+    for essai in range(3):
+        try:
+            s, _, _ = vinted._session(base, fresh=essai == 2) if essai == 2 else vinted._session(base)
+            r = s.get(f"{base}/items/{item_id}", timeout=20, headers={"Accept": "text/html,application/xhtml+xml"})
+            page = r.text.replace("\\u002F", "/").replace("\\/", "/")
+        except Exception:
+            time.sleep(2 + 3 * essai)
+            continue
+        urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/f800/[0-9A-Za-z]+\.(?:jpe?g|webp|png)\?s=[0-9a-f]+", page)
+        if not urls:
+            urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/[a-z0-9]+/[0-9A-Za-z]+\.(?:jpe?g|webp|png)\?s=[0-9a-f]+", page)
+        vus, out = set(), []
+        for u in urls:
+            cle = u.split("/t/")[1].split("/")[0]  # une photo = un identifiant, quelle que soit la taille
+            if cle not in vus:
+                vus.add(cle)
+                out.append(u)
+        if len(out) >= 2:
+            return out[:MAX_PHOTOS]
+        print(f"  (photos : {len(out)} trouvée(s) sur l'annonce {item_id}, code {r.status_code}, essai {essai + 1})")
+        time.sleep(2 + 3 * essai)
+    return out[:MAX_PHOTOS] if "out" in dir() else []
 
 
 def mettre_en_file(vinted, base, item, infos):
