@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Capture d'écran d'une photo de qualité médiocre, aucune étiquette intérieure ni code style lisible.",
+ "points": [
+  "Photo = capture d'écran de téléphone, pas une vraie photo dédiée",
+  "Étiquette cartonnée visible mais illisible",
+  "Silhouette noire avec zip réfléchissant plausible",
+  "Code style absent : modèle non confirmable"
+ ]
+}
