@@ -227,9 +227,7 @@ def main():
                 continue
             ref = ref_prix(refs, nom)
             ajouter_ref(refs, nom, item.get("id"), prix)
-            if premiere_fois:
-                stats["premier passage : apprentissage (pas d'envoi de l'historique)"] += 1
-                continue
+            # 06/12 9 h 40 : on envoie aussi les annonces déjà en ligne (pas seulement les nouvelles)
             ratio = prix / ref if ref else None
             # --- contrôles d'authenticité (le prix lui-même n'est pas un critère, sauf s'il trahit un faux) ---
             if vb.norm(marque) != "nike":

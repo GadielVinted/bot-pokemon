@@ -61,3 +61,4 @@
 - Toujours : pas de t-shirts / polos, pas de pièces anciennes, pas de tailles enfant, pas d'articles femme, pas d'annonces étrangères.
 - 06/12 à 9 h 27, PRÉCISION : bot 4 = UNIQUEMENT les BAS running Nike (pantalons / joggings ; pas de vestes, hauts, shorts,
   collants ni leggings) et UNIQUEMENT en TAILLE M. Toujours sans critère de prix, toujours avec les contrôles d'authenticité.
+- 06/12 à 9 h 40 : le bot 4 envoie AUSSI les annonces déjà en ligne (pas seulement les nouvelles).
