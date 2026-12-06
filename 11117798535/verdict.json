@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Code style illisible, étiquette taille XL au lieu de M et pays de fabrication incohérent.",
+ "points": [
+  "code style illisible sur l'étiquette d'entretien",
+  "étiquette imprimée 'STORM-FIT XL TG EG' alors que l'annonce dit M (et S dans la description)",
+  "impression 'MADE IN CHINA' alors que l'étiquette d'entretien indique 'Made in Cambodia' : incohérent",
+  "motifs réfléchissants et marquage 'Nike Running Division' visuellement plausibles"
+ ]
+}
