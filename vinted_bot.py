@@ -1360,8 +1360,10 @@ AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball",
                    # « Krieg Alternate Art - OP15 JP 001 » et « Don!! Card Alternate Art Gold - OP15 JP » envoyées le 03/12
                    "krieg", "don card", "don cards", "don gold",
                    # « FB09-044 R* grade 10 CCC » (Dragon Ball Super Fusion World) envoyée le 05/12
-                   "fusion world"]
-AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])((op|eb|st|prb|fb|bt)\s?\d{2}\s?\d{3}|(op|prb)\s?\d{2}\s?(jp|en|fr|jap|japanese))(?![a-z0-9])")
+                   "fusion world",
+                   # « CR Madara Uchiwa - NR-CR-021 CCC 9.5 » (Naruto Kayou) envoyée au bot 2 le 06/12
+                   "madara", "uchiwa", "uchiha", "itachi", "kakashi", "sasuke", "kayou"]
+AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])((op|eb|st|prb|fb|bt)\s?\d{2}\s?\d{3}|nr\s?[a-z]{1,3}\s?\d{3}|(op|prb)\s?\d{2}\s?(jp|en|fr|jap|japanese))(?![a-z0-9])")
 # « ... alt art EN psa 10 » : « EN » écrit en majuscules dans un titre qui n'est pas tout en majuscules = carte anglaise
 EN_MAJ_RE = re.compile(r"(?<![A-Za-z])EN(?![A-Za-z])(?!\s*(?:FR|FRAN|fran))")
 # « Potentiel PSA 10 », « parfait pour grader » : carte NON gradée, pas un slab
@@ -1389,6 +1391,12 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     if len(list(GRADE_RE.finditer(tn.replace("9 5", "9.5")))) >= 2 or find_words(
             tn, ["coppia", "paire", "pair", "duo", "trio", "gradate", "gradata", "carte gradate"]):
         plusieurs = True
+    # 4 noms d'espèces ou plus dans le titre = plusieurs slabs
+    # (« 30ans Pokémon carte grade ccc Noctali Pikachu Dracaufeu lugia » envoyée au bot 2 le 06/12)
+    if cat:
+        fr_noms, _ = cat.noms_especes_fr_etrangers()
+        if len(set(tn.split()) & (fr_noms - {"pokemon", "carte", "mega", "holo", "promo", "grade", "gradee"})) >= 4:
+            plusieurs = True
     if (find_words(tn, ACCESSOIRES_MOTS) or find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn)
             or plusieurs):
         stats["slab : lot ou accessoire"] += 1
