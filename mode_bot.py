@@ -1,4 +1,4 @@
-"""Bot 4 : vêtements RUNNING Nike authentiques sur Vinted, à n'importe quel prix (06/12).
+"""Bot 4 : bas running Nike (pantalons / joggings) authentiques, taille M, à n'importe quel prix (06/12).
 
 Même principe que le bot 3 : le prix habituel de chaque famille d'articles est appris sur Vinted
 (35e centile des annonces vues) et une alerte part quand une annonce est à SEUIL × ce prix ou moins.
@@ -90,19 +90,32 @@ FEMME = ["femme", "femmes", "women", "womens", "women s", "woman", "wmns", "w", 
          "crop", "crop top", "brassiere", "bra"]
 
 # nom, recherche Vinted, marques acceptées, mots obligatoires (au moins un), mots interdits en plus, prix plancher (€)
-# 06/12 9 h 26 : uniquement les vêtements RUNNING Nike, n'importe quel prix, mais authentiques
+# 06/12 9 h 27 : uniquement les BAS running Nike (pantalons / joggings), taille M, n'importe quel prix, authentiques
+BAS = ["pantalon", "pantalons", "jogging", "joggings", "jogger", "joggers", "bas", "bas de survetement", "track pant",
+       "pant", "pants"]
+PAS_BAS = ["veste", "jacket", "sweat", "hoodie", "haut", "gilet", "coupe vent", "doudoune", "polaire", "short", "shorts",
+           "collant", "collants", "legging", "leggings", "tights", "brassiere", "manches", "zip", "half zip", "t shirt",
+           "debardeur", "casquette", "bonnet", "chaussettes", "sac", "ensemble"]
+TAILLE = "M"
 PRODUITS = [
-    ("Nike Phenom Elite", "nike phenom elite", NIKE, ["phenom"], CHAUSSURES, 20),
-    ("Nike Phenom", "nike phenom", NIKE, ["phenom"], CHAUSSURES, 15),
-    ("Nike Division", "nike division", NIKE, ["division"], CHAUSSURES, 15),
-    ("Nike Trail (vêtements)", "nike trail veste pantalon", NIKE, ["trail"], CHAUSSURES + ["pegasus", "wildhorse", "terra", "juniper", "zegama", "ultrafly"], 15),
-    ("Nike Dri-FIT ADV", "nike dri fit adv running", NIKE, ["adv"], CHAUSSURES, 12),
-    ("Nike Aeroswift", "nike aeroswift", NIKE, ["aeroswift"], CHAUSSURES, 12),
-    ("Nike Storm-FIT running", "nike storm fit running", NIKE, ["storm fit", "stormfit"], CHAUSSURES, 12),
-    ("Nike Repel running", "nike repel running", NIKE, ["repel"], CHAUSSURES, 12),
-    ("Nike gilet / sans manches running", "nike gilet sans manche running", NIKE, ["gilet", "sans manche", "sans manches", "vest"], CHAUSSURES, 12),
-    ("Nike running (autres)", "nike running veste pantalon", NIKE, ["running"], CHAUSSURES, 12),
+    ("Nike Phenom Elite (bas)", "nike phenom elite", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 20),
+    ("Nike Phenom (bas)", "nike phenom pantalon", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 15),
+    ("Nike Division (bas)", "nike division pantalon", NIKE, ["division"], CHAUSSURES + PAS_BAS, 15),
+    ("Nike Trail (bas)", "nike trail pantalon", NIKE, ["trail"], CHAUSSURES + PAS_BAS + ["pegasus", "wildhorse", "terra", "juniper", "zegama", "ultrafly"], 15),
+    ("Nike Dri-FIT ADV (bas)", "nike dri fit adv pantalon", NIKE, ["adv"], CHAUSSURES + PAS_BAS, 12),
+    ("Nike Storm-FIT running (bas)", "nike storm fit pantalon running", NIKE, ["storm fit", "stormfit"], CHAUSSURES + PAS_BAS, 12),
+    ("Nike Repel running (bas)", "nike repel pantalon running", NIKE, ["repel"], CHAUSSURES + PAS_BAS, 12),
+    ("Nike running (pantalons / joggings)", "nike running pantalon jogging", NIKE, ["running"], CHAUSSURES + PAS_BAS, 12),
 ]
+FAMILLES_SANS_MOT_BAS = {"Nike Phenom Elite (bas)", "Nike Phenom (bas)"}  # le Phenom Elite est un pantalon : « Nike Phenom Elite noir » suffit
+
+
+def taille_m(item, tn):
+    _m, taille = taille_et_marque(item)
+    premiere = vb.norm(taille.split("/")[0]) if taille else ""
+    if premiere:
+        return premiere == TAILLE.lower()
+    return bool(re.search(r"(?:taille|size|t)\s*m(?![a-z])", tn))
 
 INTERDITS = [
     # contrefaçon / pas la vraie marque
@@ -178,6 +191,12 @@ def main():
                 continue
             if not vb.find_words(tn, requis) or (exclus and vb.find_words(tn, exclus)):
                 stats["autre article"] += 1
+                continue
+            if nom not in FAMILLES_SANS_MOT_BAS and not vb.find_words(tn, BAS):
+                stats["pas un bas (pantalon / jogging)"] += 1
+                continue
+            if not taille_m(item, tn):
+                stats["pas en taille M"] += 1
                 continue
             if etranger(item.get("title")) or vb.find_words(tn, ETRANGER_MODE):
                 stats["annonce étrangère"] += 1

@@ -59,3 +59,5 @@
 - Authenticité obligatoire : marque Vinted = Nike, aucun mot de contrefaçon (titre + description), prix pas anormalement bas
   (plancher par modèle et ≥ 30 % du prix habituel), ≥ 2 photos, vendeur ≥ 3 évaluations et note ≥ 4,5/5.
 - Toujours : pas de t-shirts / polos, pas de pièces anciennes, pas de tailles enfant, pas d'articles femme, pas d'annonces étrangères.
+- 06/12 à 9 h 27, PRÉCISION : bot 4 = UNIQUEMENT les BAS running Nike (pantalons / joggings ; pas de vestes, hauts, shorts,
+  collants ni leggings) et UNIQUEMENT en TAILLE M. Toujours sans critère de prix, toujours avec les contrôles d'authenticité.
