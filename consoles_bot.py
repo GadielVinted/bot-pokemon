@@ -72,6 +72,8 @@ INTERDITS = [
     "riparazione", "riparare", "ricambi", "ricambio", "per pezzi", "non funziona", "guasto", "guasta", "rotto", "rotta",
     "scocca", "carcaca", "carcasa", "carcassa", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
     "reparation", "pour reparation", "a restaurer",
+    # panne sans « ne » (« 3ds xl (ecran tactile marche pas) », 06/12)
+    "marche pas", "marche plus", "fonctionne pas", "fonctionne plus", "tactile hs", "repond pas", "repond plus",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
     "manual", "manuel", "instrucciones", "instructions", "mode d emploi",
     # pièce détachée vendue seule (« Ecran IPS v4 pour Game Boy Advance SP »)
@@ -137,6 +139,7 @@ INTERDITS_DESCRIPTION = [
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
     "riparazione", "ricambi", "per pezzi", "non funziona", "guasto", "reparar", "piezas", "no funciona", "averiado",
     "pour reparation", "a restaurer",
+    "marche pas", "marche plus", "fonctionne pas", "fonctionne plus", "tactile hs", "repond pas", "repond plus",
     "anbernic", "miyoo", "powkiddy", "retroid", "rg35xx", "r36s", "trimui", "emulateur",
     "r4", "r4i", "linker", "carte r4", "sky3ds", "everdrive",
 ]
