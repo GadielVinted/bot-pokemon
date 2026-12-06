@@ -58,9 +58,11 @@ def photos_annonce(vinted, base, item_id):
         page = r.text.replace("\\u002F", "/").replace("\\/", "/")
     except Exception:
         return []
-    urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/f800/[0-9]+\.(?:jpe?g|webp)\?s=[0-9a-f]+", page)
+    urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/f800/[0-9A-Za-z]+\.(?:jpe?g|webp|png)\?s=[0-9a-f]+", page)
     if not urls:
-        urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/[a-z0-9]+/[0-9]+\.(?:jpe?g|webp)\?s=[0-9a-f]+", page)
+        urls = re.findall(r"https://images\d*\.vinted\.net/t/[A-Za-z0-9_\-]+/[a-z0-9]+/[0-9A-Za-z]+\.(?:jpe?g|webp|png)\?s=[0-9a-f]+", page)
+    if not urls:
+        print(f"  (photos : aucune URL trouvée sur la page {item_id}, code {getattr(r, 'status_code', '?')}, {len(page)} caractères)")
     vus, out = set(), []
     for u in urls:
         cle = u.split("/t/")[1].split("/")[0]  # une photo = un identifiant, quelle que soit la taille
