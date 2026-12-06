@@ -157,7 +157,7 @@ def message(nom, item, prix, ref, ratio, c):
         + (f"📏 Taille : {e(taille)}\n" if taille else "")
         + f"📝 {e(item.get('title') or '')}\n"
         f"✅ Contrôles passés : marque Nike déclarée, aucun mot de contrefaçon, prix cohérent avec un vrai, "
-        f"{c['photos']} photos, vendeur {c['avis']} évaluations{note}"
+        f"vendeur {c['avis']} évaluations{note}"
         + (", preuve d'achat mentionnée" if c.get("preuve") else "") + "\n"
         f"🔍 Avant d'acheter : demande une photo de l'étiquette intérieure et tape le code style (ex. FB7529-010) sur nike.com\n"
         f"<a href=\"{e(url)}\">👉 Voir l'annonce</a>"
@@ -236,10 +236,7 @@ def main():
             if prix < plancher or (ratio is not None and ratio < RATIO_MIN):
                 stats["authenticité : prix trop bas pour un vrai"] += 1
                 continue
-            nb_photos = len(item.get("photos") or []) or (1 if item.get("photo") else 0)
-            if nb_photos < PHOTOS_MIN:
-                stats["authenticité : pas assez de photos"] += 1
-                continue
+            nb_photos = len(item.get("photos") or [])  # les résultats de recherche n'en donnent qu'une : pas un critère
             desc = vb.norm((vinted.details("https://www.vinted.fr", item["id"]) or {}).get("description") or "")
             if vb.find_words(desc, FAUX_DESCRIPTION) or vb.find_words(tn, FAUX_DESCRIPTION):
                 stats["description : contrefaçon"] += 1
