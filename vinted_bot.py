@@ -83,7 +83,8 @@ LOT_MOTS = [
 LOT_RE = re.compile(r"(?<![a-z0-9])(x\s?\d{1,3}|\d{1,3}\s?x)(?![a-z0-9])")
 
 GRADEE_MOTS = [
-    "psa", "ccc", "pca", "cgc", "bgs", "beckett", "collect aura", "gradee", "gradees", "graded",
+    "psa", "ccc", "pca", "cgc", "bgs", "beckett", "collect aura", "collectaura", "gradee", "gradees", "graded",
+    # « Dracaufeu Reverse 39/165 … FR CollectAura A » (gradée seule) envoyée aux bots 1 et 2 le 06/12
     "slab", "sgc", "ace grading", "grade",
     # néerlandais (« GENGAR chr 074/071 – graad 10 » envoyée au bot 1 le 05/12)
     "graad", "gegradeerd",
