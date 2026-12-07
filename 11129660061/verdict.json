@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette intérieure affichée montre seulement la taille et la technologie sans code style au format Nike.",
+  "Absence totale du code style réglementaire à 9 caractères.",
+  "La photo 4 montre un pantalon totalement différent avec de grosses inscriptions, ce qui ne correspond pas au modèle Nike Phenom.",
+  "Incohérence générale entre les différentes photos de l'annonce."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
