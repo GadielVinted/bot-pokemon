@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure indispensable pour vérifier le code style n'est visible sur aucune photo.",
+ "points": [
+  "Absence totale de photo montrant l'étiquette intérieure de composition et de taille.",
+  "Impossibilité de vérifier le code style requis selon la règle stricte.",
+  "Les cordons de serrage affichent la mention 'NIKE RACING' mais nécessitent la validation de l'étiquette pour authentification.",
+  "Présence du logo Dri-Fit ADV sur l'arrière mais absence de preuve formelle de conformité interne."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
