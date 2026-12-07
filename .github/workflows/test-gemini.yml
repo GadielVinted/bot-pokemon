@@ -15,6 +15,6 @@ jobs:
           if [ -z "$GEMINI_API_KEY" ]; then echo "RESULTAT : secret GEMINI_API_KEY absent ou vide"; exit 1; fi
           code=$(curl -s -o r.json -w "%{http_code}" -H "x-goog-api-key: $GEMINI_API_KEY" -H "Content-Type: application/json" \
             -d '{"contents":[{"parts":[{"text":"Réponds juste OK"}]}]}' \
-            https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent)
+            https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent)
           echo "RESULTAT : HTTP $code"; head -c 300 r.json; echo
           [ "$code" = "200" ]
