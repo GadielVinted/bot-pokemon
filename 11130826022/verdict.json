@@ -1,0 +1,12 @@
+{
+ "authentique": true,
+ "raison": "Le pantalon présente toutes les caractéristiques d'un modèle Nike Running authentique, avec un code style valide et des détails conformes.",
+ "points": [
+  "Étiquette intérieure bien visible avec le code style FB8016-063 correspondant à un pantalon de running Nike",
+  "Typographie des étiquettes et des logos Dri-Fit nette et bien imprimée",
+  "Cordons de serrage spécifiques marqués du texte Nike Running cohérents avec le modèle",
+  "Présence de zips de cheville et de bandes réfléchissantes propres et bien proportionnées"
+ ],
+ "code_style_lu": "FB8016-063",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
