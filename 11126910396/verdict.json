@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Aucune étiquette intérieure visible, photos floues.",
+ "points": [
+  "aucune photo d'étiquette intérieure ni de code style",
+  "photos du Swoosh et du zip de cheville floues",
+  "coloris gris/anthracite non vérifiable sans code",
+  "règle stricte : code absent = refus"
+ ]
+}
