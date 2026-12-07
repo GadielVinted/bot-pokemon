@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Le code style indiqué sur l'étiquette ne respecte pas le format officiel Nike (2 lettres + 4 chiffres + tiret + 3 chiffres).",
+ "points": [
+  "Format du code style incorrect (absence des lettres et du tiret réglementaires).",
+  "Police et typographie des étiquettes non conformes aux standards Nike récents.",
+  "Présence d'une photo hors sujet (chat) dans l'annonce.",
+  "Incohérence globale des détails par rapport au modèle Nike Division attendu."
+ ],
+ "code_style_lu": "6537",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
