@@ -1,0 +1,12 @@
+{
+ "authentique": true,
+ "raison": "Le produit présente toutes les caractéristiques conformes du modèle Nike Stride avec des étiquettes et un code style valides.",
+ "points": [
+  "Présence d'étiquettes de composition et d'une étiquette retail Nike officielle.",
+  "Code style HV6549-010 cohérent avec le modèle Nike Stride Knit Pant.",
+  "Logo Swoosh et finitions de taille élastiquée 'Running' propres et bien proportionnés.",
+  "Présence des détails techniques typiques comme la poche arrière zippée et les zips de cheville."
+ ],
+ "code_style_lu": "HV6549-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
