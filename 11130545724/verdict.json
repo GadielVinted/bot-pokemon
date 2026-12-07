@@ -1,0 +1,12 @@
+{
+ "authentique": true,
+ "raison": "Le code style correspond bien au modèle Nike Wild Run / Tempo, et les détails de fabrication sont conformes.",
+ "points": [
+  "Étiquette intérieure et code style CU5504-010 clairement visibles et valides.",
+  "Typographie Dri-Fit et logos conformes aux standards de la marque.",
+  "Cordons de serrage marqués 'Nike Running' propres et cohérents.",
+  "Présence des patchs réfléchissants caractéristiques de la collection."
+ ],
+ "code_style_lu": "CU5504-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
