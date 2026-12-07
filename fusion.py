@@ -1,6 +1,6 @@
 """Fusionne l'état local (seen.json, cache_prix.json) avec celui déjà poussé par un autre run.
 Usage : python fusion.py <dossier_avec_nos_fichiers>   (à lancer dans le dépôt à jour)"""
-import json, os, sys
+import json, os, sys, time
 
 def est_alerte(x):
     return isinstance(x, list) and len(x) == 2 and all(isinstance(v, (int, float)) for v in x) and x[0] > 1e9
@@ -31,5 +31,10 @@ for f in ("seen.json", "cache_prix.json"):
     except Exception:
         depot = None
     res = fus(nous, depot) if depot is not None else nous
-    json.dump(res, open(f, "w"), ensure_ascii=False)
+    if f == "cache_prix.json" and isinstance(res.get("cartes"), dict):
+        # même règle que CardCatalog.prune : sans ça, la fusion remettait les vieilles cotes et le fichier dépassait 100 Mo
+        now = time.time()
+        res["cartes"] = {k: v for k, v in res["cartes"].items()
+                         if isinstance(v, dict) and now - v.get("t", 0) < (86400 if v.get("d") else 7 * 86400)}
+    json.dump(res, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
     print("fusionné", f)

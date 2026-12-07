@@ -466,8 +466,11 @@ class Catalogue:
 
     def prune(self):
         now = time.time()
+        # une cote trouvée n'est réutilisée que 24 h (voir card / card_by_id) : la garder plus longtemps ne sert à rien
+        # et faisait dépasser 100 Mo à cache_prix.json (push refusé par GitHub, anti-doublon perdu)
         self.cache["cartes"] = {
-            k: v for k, v in self.cache["cartes"].items() if now - v["t"] < 7 * JOUR
+            k: v for k, v in self.cache["cartes"].items()
+            if now - v["t"] < (JOUR if v.get("d") else 7 * JOUR)
         }
 
 
@@ -1825,7 +1828,7 @@ def ecrire_json(chemin, data):
     """Écriture sûre (fichier temporaire puis renommage) : un arrêt brutal ne laisse jamais un fichier cassé."""
     tmp = chemin + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f)
+        json.dump(data, f, separators=(",", ":"))
     os.replace(tmp, chemin)
 
 
