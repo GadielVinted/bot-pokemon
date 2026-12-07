@@ -211,6 +211,16 @@ def main():
     vinted = vb.Vinted()
     stats = __import__("collections").Counter()
     vp.preparer()
+    # annonces déjà en file sans verdict : Gemini les vérifie tout de suite (10 par passage au plus)
+    if os.environ.get("GEMINI_API_KEY") and os.path.isdir(vp.DOSSIER):
+        faits = 0
+        for iid in sorted(os.listdir(vp.DOSSIER)):
+            d = os.path.join(vp.DOSSIER, iid)
+            if faits >= 10 or not os.path.isfile(os.path.join(d, "annonce.json")) or os.path.exists(os.path.join(d, "verdict.json")):
+                continue
+            if vp.verifier_gemini(d, json.load(open(os.path.join(d, "annonce.json")))) is not None:
+                faits += 1
+                stats["vérifiées tout de suite (Gemini)"] += 1
     envoyer_verdicts(token, chat_id, stats)
     a_revoir = set()
     for nom, recherche, marques, requis, exclus, plancher in PRODUITS:

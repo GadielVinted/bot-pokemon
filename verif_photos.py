@@ -213,7 +213,7 @@ def verifier_gemini(dossier, annonce):
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
                                   json=body, headers={"x-goog-api-key": cle}, timeout=90)
-                if r.status_code == 429:
+                if r.status_code in (429, 503):
                     time.sleep(10)
                     continue
                 if not r.ok:
