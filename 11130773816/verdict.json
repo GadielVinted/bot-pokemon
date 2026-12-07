@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition présente une police d'écriture anormale et le code style est incorrect.",
+ "points": [
+  "La typographie sur l'étiquette intérieure est floue et mal alignée.",
+  "Le format du code style sur l'étiquette ne correspond pas aux standards Nike officiels récents.",
+  "Les finitions des coutures et l'impression intérieure manquent de netteté.",
+  "La texture du tissu intérieur diffère des gammes Stride authentiques."
+ ],
+ "code_style_lu": "HV4544-437",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
