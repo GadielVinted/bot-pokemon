@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition intérieure avec le code style n'est pas visible sur les photos.",
+ "points": [
+  "Absence de photo claire de l'étiquette intérieure affichant le code style Nike.",
+  "L'étiquette thermique imprimée à l'intérieur montre les détails du modèle Nike Stride mais le code style à 9 caractères est absent.",
+  "Les finitions et éléments réfléchissants correspondent au design Nike Running mais ne suffisent pas à garantir l'authentification sans l'étiquette produit.",
+  "Impossible de vérifier la correspondance exacte du code style selon la règle stricte d'authentification."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
