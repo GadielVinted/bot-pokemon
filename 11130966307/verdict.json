@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette de taille et de composition thermocollée est présente mais l'étiquette blanche comportant le code style n'est visible sur aucune photo.",
+  "Absence de visibilité du code style au format standard Nike (ex: FB7499-010).",
+  "Application stricte de la règle : au moindre doute ou code style invisible, le produit ne peut être authentifié.",
+  "Les finitions et logos semblent corrects, mais le contrôle complet nécessite l'étiquette manquante."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
