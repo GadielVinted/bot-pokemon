@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure indispensable avec le code style n'est visible sur aucune photo.",
+ "points": [
+  "Absence totale de photo montrant l'étiquette intérieure de composition et de taille.",
+  "Impossibilité de vérifier le code style exact (format standard Nike) sur le vêtement.",
+  "Présence d'une étiquette cartonnée extérieure mais pas de preuve formelle du modèle exact via l'étiquette interne.",
+  "Le respect strict de la règle d'authentification impose le refus en l'absence de l'étiquette intérieure."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
