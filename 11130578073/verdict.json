@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition est visible mais le code style n'est pas lisible sur les photos fournies.",
+ "points": [
+  "Présence de l'étiquette intérieure mais le code style exact n'est pas identifiable sur les clichés.",
+  "Les motifs graphiques réfléchissants et les finitions de la gamme Nike Division sont globalement respectés.",
+  "La ceinture élastique avec la mention Nike Running Division correspond aux caractéristiques du modèle.",
+  "Absence de photo macro nette permettant de vérifier les codes de fabrication sur l'étiquette blanche."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
