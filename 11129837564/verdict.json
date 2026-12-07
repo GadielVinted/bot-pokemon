@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure comportant le code style n'est visible sur aucune des photos fournies, ce qui empêche toute vérification selon la règle stricte.",
+ "points": [
+  "Étiquette intérieure de composition et de taille non photographiée",
+  "Code style impossible à lire sur les différentes vues",
+  "Absence de gros plan sur le marquage interne",
+  "Application stricte de la règle de non-authenticité en cas d'absence de code style"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
