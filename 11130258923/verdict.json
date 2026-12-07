@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette blanche de composition et de code style est absente des photos.",
+  "Présence du marquage Dri-FIT ADV sur l'étiquette imprimée au col, mais le code style requis est introuvable.",
+  "Les cordons tressés et le logo Nike Trail correspondent au design de la gamme.",
+  "Les boutons-pression et les détails techniques au bas des jambes sont bien présents."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
