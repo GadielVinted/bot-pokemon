@@ -1,0 +1,10 @@
+{
+  "authentique": false,
+  "raison": "Code DQ4740-010 authentique (Phenom Knit noir) mais l'étiquette indique taille L, pas M comme annoncé.",
+  "points": [
+    "code DQ4740-010 + UPC 196148117080 = Phenom Dri-FIT Knit noir : cohérent",
+    "étiquette de taille : L, alors que l'annonce dit M : incohérent pour ce bot",
+    "étiquette carton neuve présente, ceinture jacquard « Nike Running » propre",
+    "zips de cheville avec passepoil réfléchissant fin, bien cousus : conformes"
+  ]
+}
