@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "raison": "Code style illisible sur l'étiquette et taille L (pas M) ; doute sur le modèle annoncé.",
+ "points": [
+  "Étiquette blanche photographiée mais floue : code style non lisible",
+  "Étiquette imprimée Dri-FIT indique taille L, alors que le bot cherche du M",
+  "Étiquette carton Nike Dri-FIT présente, coloris gris clair/gris foncé plausible pour une Phenom",
+  "Cordon noir siglé et bande réfléchissante en bas de jambe corrects en apparence",
+  "Photo 5 sans rapport (bateau)"
+ ]
+}
