@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Le vêtement présente un logo C7 Running au lieu de la marque Nike et le code style est absent.",
+ "points": [
+  "Présence d'un logo 'C7 RUNNING' non-conforme à Nike",
+  "Étiquette de composition blanche visible mais code style non lisible",
+  "Cordons de serrage marqués 'C7 RUNNING' au lieu des détails Nike habituels",
+  "Absence totale de branding Nike sur l'ensemble des photos"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
