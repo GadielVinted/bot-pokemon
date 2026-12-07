@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas lisible sur les photos fournies.",
+ "points": [
+  "L'étiquette intérieure blanche de composition/taille n'est montrée que partiellement et son texte est illisible.",
+  "Le code style sur l'étiquette cartonnée est trop flou pour être déchiffré avec certitude.",
+  "Les éléments de finition (cordons imprimés Nike Running, zips et bandes réfléchissantes aux chevilles) paraissent cohérents avec un modèle Phenom Elite.",
+  "Application stricte de la règle : absence de code style clairement lisible entraînant le refus d'authentification."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
