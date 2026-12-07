@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "raison": "Code style illisible (étiquette trop petite) ; logo manquant et trous déclarés ; prix incohérent.",
+ "points": [
+  "Étiquette intérieure visible seulement de loin, code illisible",
+  "Une photo entièrement noire",
+  "Vendeur signale logo manquant et 2 trous",
+  "Prix 137,20 € pour un article abîmé vs 48 € habituel",
+  "Motifs réfléchissants Running Division visuellement cohérents"
+ ]
+}
