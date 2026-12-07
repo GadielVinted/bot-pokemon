@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Le code style indiqué sur l'étiquette ne correspond pas au format standard Nike (2 lettres + 4 chiffres + tiret + 3 chiffres).",
+ "points": [
+  "L'étiquette de composition intérieure est visible mais présente un code style au format incorrect (code-barres/UPC au lieu d'un style code Nike standard).",
+  "Les photos montrent un design globalement similaire à la gamme Aerosoft mais manquent de netteté sur les marquages internes.",
+  "L'absence de code style valide selon les normes Nike applique la règle stricte d'inauthentification.",
+  "Les finitions et coutures semblent correctes mais ne compensent pas l'anomalie de l'étiquette."
+ ],
+ "code_style_lu": "196607418543",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
