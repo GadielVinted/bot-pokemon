@@ -68,3 +68,10 @@
   (trop épais = faux). verdict.json authentique true → envoyé ; sinon jamais envoyé. Étiquette non visible = pas envoyé.
 - 06/12 à 11 h 42 : si le secret GEMINI_API_KEY existe, le bot 4 vérifie les photos TOUT DE SUITE avec Gemini (mêmes points, règle stricte :
   étiquette visible + code style cohérent + confiance ≥ 0,7) et envoie aussitôt. Sinon, Claude vérifie toutes les heures à :40.
+
+## Bots 1 et 2 — améliorations du 07/12 (21 h 19)
+- Clé Gemini active : chaque carte est vérifiée sur TOUTES les photos de l'annonce (recto + verso) avant envoi :
+  bonne carte, numéro, langue, logo de réédition, état, holo / reverse, faux probable. Les slabs (bot 2) aussi :
+  boîtier visible, société (PSA / CCC), note (PSA 10 seulement), langue lue sur l'étiquette, faux probable, n° de certificat.
+- Bouton « 👎 Mauvaise alerte » sous chaque alerte : enregistré dans feedback.json. La surveillance horaire corrige la règle
+  concernée puis note l'item_id dans feedback_traite.json (ne jamais modifier feedback.json à la main).

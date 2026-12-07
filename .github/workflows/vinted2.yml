@@ -45,11 +45,11 @@ jobs:
         run: |
           git config user.name "vinted-bot"
           git config user.email "vinted-bot@users.noreply.github.com"
-          mkdir -p /tmp/etat && cp -f seen.json cache_prix.json /tmp/etat/ 2>/dev/null || true
+          mkdir -p /tmp/etat && cp -f seen.json cache_prix.json feedback.json /tmp/etat/ 2>/dev/null || true
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             python fusion.py /tmp/etat
-            for f in seen.json cache_prix.json; do [ -f "$f" ] && git add "$f"; done
+            for f in seen.json cache_prix.json feedback.json; do [ -f "$f" ] && git add "$f"; done
             git diff --cached --quiet && break
             git commit -q -m "Mise à jour automatique"
             git push -q origin HEAD:main && break

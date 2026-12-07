@@ -818,18 +818,32 @@ Réponds UNIQUEMENT en JSON avec ces clés :
 "etat": "NM", "EX", "GD", "LP", "PL" ou "PO" (plis, coins blancs, rayures, bords abîmés visibles),
 "version": "normale" (rien ne brille), "holo" (seule l'illustration brille), "reverse" (le cadre/fond hors illustration brille) ou "?",
 "tampon": true/false (tampon ou logo spécial imprimé : promo, prerelease, staff, Pokémon Together...),
-"faux_probable": true/false (couleurs délavées, police incorrecte, carte dorée/métal, texte flou, dos suspect),
+"faux_probable": true/false (couleurs délavées, police incorrecte, symbole d'énergie ou d'extension faux, carte dorée/métal,
+  texte flou, bords trop blancs ou trop brillants, dos aux couleurs bizarres ou mal centré : regarde aussi le DOS s'il est en photo),
 "confiance": nombre entre 0 et 1,
 "remarque": une phrase courte en français."""
 
 
-def telecharger_photos(item, maxi=3):
-    urls = []
+def urls_photos_annonce(vinted, base, item_id, maxi=4):
+    """Toutes les photos de l'annonce (la recherche Vinted n'en donne qu'une)."""
+    try:
+        import verif_photos
+        return verif_photos.photos_annonce(vinted, base, item_id)[:maxi]
+    except Exception:
+        return []
+
+
+def telecharger_photos(item, maxi=3, vinted=None, base=None):
+    urls = urls_photos_annonce(vinted, base, item.get("id"), maxi) if vinted and base else []
     for ph in (item.get("photos") or []):
         if isinstance(ph, dict):
             u = ph.get("full_size_url") or ph.get("url")
             if u:
                 urls.append(u)
+    if not urls:
+        for ph in (item.get("photos") or []):
+            if isinstance(ph, dict) and (ph.get("full_size_url") or ph.get("url")):
+                urls.append(ph.get("full_size_url") or ph.get("url"))
     if not urls and (item.get("photo") or {}).get("url"):
         urls.append(item["photo"]["url"])
     images = []
@@ -845,14 +859,14 @@ def telecharger_photos(item, maxi=3):
     return images
 
 
-def verifier_ia(item, est, cfg):
+def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
     cle = os.environ.get("GEMINI_API_KEY")
     if not cle or not cfg.get("verification_ia", True):
         return None
-    images = telecharger_photos(item)
+    images = telecharger_photos(item, 4, vinted, base)
     if not images:
         return {"erreur": "pas de photo"}
-    prompt = IA_PROMPT.format(titre=item.get("title", ""), nom=est["name"], numero=est["numero"])
+    prompt = prompt or IA_PROMPT.format(titre=item.get("title", ""), nom=est["name"], numero=est["numero"])
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": m, "data": d}} for m, d in images]
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
@@ -861,7 +875,7 @@ def verifier_ia(item, est, cfg):
         for essai in range(2):
             try:
                 r = requests.post(url, json=body, headers={"x-goog-api-key": cle}, timeout=60)
-                if r.status_code == 429:
+                if r.status_code in (429, 503):
                     time.sleep(8)
                     continue
                 if not r.ok:
@@ -1455,6 +1469,25 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
         return None
     return finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, "PSA", [note])
 
+SLAB_PROMPT = """Tu es expert en cartes Pokémon gradées. Regarde les photos de cette annonce Vinted : « {titre} ».
+Société de gradation attendue : {societe}. {note_txt}
+Réponds UNIQUEMENT en JSON :
+"slab_visible": true/false (un boîtier de gradation avec son étiquette est visible),
+"societe_lue": "PSA", "CCC", "PCA", "CGC", "BGS", "autre" ou "?",
+"note_lue": la note imprimée sur l'étiquette (ex 10, 9.5) ou null,
+"certificat": le numéro de certificat lisible sur l'étiquette ou "",
+"carte": le nom de la carte écrit sur l'étiquette ou "",
+"langue": "fr", "ja", "en", "autre" ou "?" (langue de la CARTE dans le boîtier ; l'étiquette PSA écrit JAPANESE / FRENCH pour ces langues),
+"faux_probable": true/false (étiquette à la mauvaise police, hologramme absent, boîtier mal moulé, numéro incohérent),
+"confiance": 0 à 1,
+"remarque": une phrase courte en français."""
+
+
+def verifier_slab_ia(item, societe, cfg, vinted, base):
+    note_txt = "Seule la note 10 est acceptée." if societe == "PSA" else "Toutes les notes sont acceptées."
+    return verifier_ia(item, {"name": "", "numero": ""}, cfg, vinted, base,
+                       prompt=SLAB_PROMPT.format(titre=item.get("title", ""), societe=societe, note_txt=note_txt))
+
 
 def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, notes):
     """Langue + vendeur, communs aux slabs PSA et CCC."""
@@ -1486,13 +1519,51 @@ def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, no
             anglais = re.search(r"[a-zA-Z][’']s(?![a-zA-Z])", item.get("title") or "")
             if (mots & connus) and not (mots & etr_noms) and not anglais:
                 lang, lang_src = "fr", "supposée (nom français, vendeur en pays francophone)"
-    if lang not in (sc.get("langues") or ["fr", "ja"]):
+    ia_dispo = bool(os.environ.get("GEMINI_API_KEY")) and cfg.get("verification_ia", True)
+    # langue inconnue : avec l'IA on regarde l'étiquette avant de refuser (« JAPANESE » sur une PSA)
+    if lang not in (sc.get("langues") or ["fr", "ja"]) and (lang is not None or not ia_dispo):
         stats["slab : langue non voulue ou inconnue"] += 1
         return None
     raisons = []
-    if lang_src != "annonce":
+    ia = verifier_slab_ia(item, societe, cfg, vinted, base) if ia_dispo else None
+    cert = ""
+    if ia and not ia.get("erreur"):
+        stats["slab : vérifiée par l'IA"] += 1
+        if ia.get("slab_visible") is False:
+            stats["slab IA : pas de boîtier visible"] += 1
+            return None
+        if ia.get("faux_probable"):
+            stats["slab IA : faux probable"] += 1
+            print(f"  ❌ slab faux probable : {item.get('title')} -> {ia.get('remarque')}")
+            return None
+        lue = str(ia.get("societe_lue") or "?").upper()
+        if lue not in ("?", societe):
+            stats["slab IA : autre société sur l'étiquette"] += 1
+            return None
+        try:
+            note_ia = float(ia.get("note_lue")) if ia.get("note_lue") not in (None, "") else None
+        except (TypeError, ValueError):
+            note_ia = None
+        if societe == "PSA" and note_ia is not None and note_ia < float(sc.get("note_min", 10)):
+            stats["slab IA : note lue trop basse"] += 1
+            return None
+        if note_ia is not None:
+            notes = [note_ia]
+        langue_ia = ia.get("langue")
+        if langue_ia in ("en", "autre") or (langue_ia not in ("?", None, "") and langue_ia not in (sc.get("langues") or ["fr", "ja"])):
+            stats["slab IA : langue non voulue"] += 1
+            return None
+        if langue_ia in ("fr", "ja"):
+            lang, lang_src = langue_ia, "lue sur l'étiquette / la carte (IA)"
+        cert = str(ia.get("certificat") or "").strip()
+        raisons.append("photos vérifiées par l'IA : " + (ia.get("remarque") or "rien de suspect"))
+    if lang not in (sc.get("langues") or ["fr", "ja"]):
+        stats["slab : langue non voulue ou inconnue"] += 1
+        return None
+    if lang_src != "annonce" and "IA" not in lang_src:
         raisons.append("langue non écrite dans l'annonce, à vérifier sur les photos")
-    raisons.append("vérifie le numéro de certificat sur " + ("psacard.com" if societe == "PSA" else "cccgrading.com") + " avant d'acheter")
+    raisons.append(("certificat " + cert + " : vérifie-le" if cert else "vérifie le numéro de certificat")
+                   + " sur " + ("psacard.com/cert" if societe == "PSA" else "cccgrading.com") + " avant d'acheter")
     est = {"name": "SLAB " + societe, "numero": str(item.get("id")), "lang": lang, "prix": prix, "ratio": 0}
     return {"type": "slab", "societe": societe, "item": item, "est": est, "seller": seller, "nb": 1, "notes": notes,
             "prix_total": prix, "lang_src": lang_src, "raisons": raisons, "niveau": 1}
@@ -1611,7 +1682,7 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
                 stats["strict : vendeur hors pays francophone"] += 1
                 return None
 
-    ia = verifier_ia(item, est, cfg)
+    ia = verifier_ia(item, est, cfg, vinted, base)
     if ia and not ia.get("erreur"):
         stats["vérifiées par l'IA"] += 1
         if not ia.get("carte_visible", True) or ia.get("meme_carte") is False:
@@ -1752,12 +1823,17 @@ def _post_telegram(url, data):
             time.sleep(3 * (essai + 1))
 
 
-def send_telegram(token, chat_id, text, photo):
+def send_telegram(token, chat_id, text, photo, item_id=None):
     api = f"https://api.telegram.org/bot{token}"
+    clavier = None
+    if item_id:
+        # bouton « Mauvaise alerte » : enregistré dans feedback.json et corrigé par la surveillance horaire
+        clavier = json.dumps({"inline_keyboard": [[{"text": "👎 Mauvaise alerte", "callback_data": f"bad|{item_id}"}]]})
+    extra = {"reply_markup": clavier} if clavier else {}
     if photo and len(text) <= 1024:
         r = _post_telegram(
             f"{api}/sendPhoto",
-            {"chat_id": chat_id, "photo": photo, "caption": text, "parse_mode": "HTML"},
+            dict({"chat_id": chat_id, "photo": photo, "caption": text, "parse_mode": "HTML"}, **extra),
         )
         if r.ok:
             return
@@ -1765,8 +1841,47 @@ def send_telegram(token, chat_id, text, photo):
         _post_telegram(f"{api}/sendPhoto", {"chat_id": chat_id, "photo": photo})
     _post_telegram(
         f"{api}/sendMessage",
-        {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"},
+        dict({"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}, **extra),
     ).raise_for_status()
+
+
+FEEDBACK_FILE = "feedback.json"
+
+
+def lire_boutons(token, etat):
+    """Récupère les appuis sur « Mauvaise alerte » et les range dans feedback.json (une fois chacun)."""
+    if not token:
+        return 0
+    api = f"https://api.telegram.org/bot{token}"
+    cle_offset = "offset_" + token.split(":")[0]
+    try:
+        r = requests.get(f"{api}/getUpdates", params={"offset": etat.get(cle_offset, 0), "timeout": 0,
+                                                       "allowed_updates": json.dumps(["callback_query"])}, timeout=20)
+        maj = r.json().get("result", []) if r.ok else []
+    except Exception:
+        return 0
+    fb = load_json(FEEDBACK_FILE, [])
+    n = 0
+    for u in maj:
+        etat[cle_offset] = u["update_id"] + 1
+        cq = u.get("callback_query") or {}
+        data = cq.get("data") or ""
+        if not data.startswith("bad|"):
+            continue
+        msg = cq.get("message") or {}
+        texte = msg.get("caption") or msg.get("text") or ""
+        fb.append({"item_id": data.split("|", 1)[1], "bot": token.split(":")[0], "date": time.strftime("%Y-%m-%d %H:%M"),
+                   "alerte": texte[:900], "traite": False})
+        n += 1
+        try:
+            requests.post(f"{api}/answerCallbackQuery", data={"callback_query_id": cq.get("id"),
+                          "text": "Noté 👍 La règle sera corrigée à la prochaine vérification."}, timeout=10)
+        except Exception:
+            pass
+    if n:
+        with open(FEEDBACK_FILE, "w", encoding="utf-8") as f:
+            json.dump(fb[-500:], f, ensure_ascii=False, indent=1)
+    return n
 
 
 def load_json(path, default):
@@ -1842,6 +1957,13 @@ def main():
     cfg = load_config()
     seen = load_json(SEEN_FILE, {})
     cache = load_json(CACHE_FILE, {})
+    # boutons « Mauvaise alerte » : chaque bot lit les siens (bot 1 : TELEGRAM_TOKEN, bot 2 : TELEGRAM_TOKEN_2)
+    try:
+        lus = lire_boutons(token2 if os.environ.get("BOT_FILTRE") == "bot2" else token, cache.setdefault("telegram", {}))
+        if lus:
+            print(f"👎 {lus} « mauvaise alerte » enregistrée(s) dans {FEEDBACK_FILE}")
+    except Exception as ex:
+        print("Boutons Telegram :", ex)
 
     http = requests.Session()
     http.headers["User-Agent"] = "vinted-pokemon-deals-bot"
@@ -1966,7 +2088,7 @@ def main():
                 stats[f"alertes envoyées (bot {canal})"] += 1
                 print(f"  🔥 [bot {canal}] {item.get('title')} -> {round(e['ratio'] * 100)} % de la cote")
                 try:
-                    send_telegram(tok, chat_id, msg, photo)
+                    send_telegram(tok, chat_id, msg, photo, item.get("id"))
                 except Exception as ex:
                     print(f"  erreur Telegram (bot {canal}) : {ex}")
                 # mémorise l'envoi tout de suite : si le bot est arrêté en plein passage, il ne renverra pas cette annonce

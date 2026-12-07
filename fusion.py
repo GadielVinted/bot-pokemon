@@ -21,7 +21,7 @@ def fus(a, b):  # a = nous, b = dépôt
     return a
 
 src = sys.argv[1]
-for f in ("seen.json", "cache_prix.json"):
+for f in ("seen.json", "cache_prix.json", "feedback.json"):
     p = os.path.join(src, f)
     if not os.path.exists(p):
         continue
