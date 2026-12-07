@@ -1,0 +1,12 @@
+{
+ "authentique": true,
+ "raison": "Le pantalon présente toutes les caractéristiques officielles des Nike Phenom avec des étiquettes et codes valides.",
+ "points": [
+  "Étiquette intérieure et étiquettes volantes parfaitement lisibles avec le code style DQ4740-010.",
+  "Présence des zips de cheville réfléchissants conformes au design du modèle Nike Phenom.",
+  "Logo Swoosh et typographie Dri-Fit nets et bien proportionnés.",
+  "Cordons de serrage et ceinture siglée 'Nike Running' conformes aux standards de la marque."
+ ],
+ "code_style_lu": "DQ4740-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
