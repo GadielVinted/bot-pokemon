@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition intérieure avec le code style n'est visible sur aucune photo et la taille affichée sur l'impression intérieure (L) contredit la taille annoncée (M).",
+ "points": [
+  "Absence totale de l'étiquette intérieure blanche comportant le code style obligatoire.",
+  "Contradiction de taille : l'étiquette thermique intérieure indique 'L' alors que l'annonce mentionne 'M'.",
+  "Le logo Nike Trail imprimé présente des proportions correctes mais ne suffit pas à authentifier l'article sans le code style.",
+  "Les cordons et les finitions semblent cohérents avec la gamme Trail, mais les manquements administratifs bloquent la validation."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
