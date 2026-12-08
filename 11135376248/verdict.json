@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas lisible sur les photos fournies, ce qui ne permet pas de garantir l'authenticité selon les règles strictes.",
+ "points": [
+  "Présence d'une étiquette retail extérieure mais absence de photo lisible de l'étiquette de composition intérieure.",
+  "Impossible de vérifier le code style exact requis pour valider le modèle Phenom Elite V3.",
+  "Les cordons de serrage comportent bien la mention 'NIKE RUNNING' mais cela ne suffit pas à authentifier le produit sans le code style.",
+  "Le design général et les empiècements correspondent au modèle annoncé mais la règle stricte exige la visibilité du code style."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
