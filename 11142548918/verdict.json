@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Une seule photo, étiquette cartonnée illisible et aucune étiquette intérieure.",
+ "points": [
+  "Une seule photo (vue de face)",
+  "Étiquette intérieure avec code style visible sur aucune photo",
+  "Étiquette cartonnée présente mais code illisible à cette distance",
+  "Logo Nike Trail d'aspect correct, insuffisant pour conclure"
+ ]
+}
