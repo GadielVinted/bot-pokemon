@@ -180,7 +180,10 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # « Playstation Ps Vita Demon Gaze 2 » (jeu seul) envoyé le 03/12
             "demon gaze", "sword art online", "atelier", "soul sacrifice", "freedom wars", "toukiden", "god eater",
             "zero escape", "steins gate", "project diva", "hatsune miku", "borderlands", "mortal kombat", "dragon s crown",
-            "muramasa", "odin sphere", "valkyria", "senran kagura", "hyperdimension", "neptunia", "oddworld"]
+            "muramasa", "odin sphere", "valkyria", "senran kagura", "hyperdimension", "neptunia", "oddworld",
+            # « Lumo ps vita » (jeu seul, édition physique Limited Run) envoyé le 08/12
+            "lumo", "limited run", "rogue legacy", "shovel knight", "child of light", "undertale", "hotline miami",
+            "spelunky", "axiom verge", "salt and sanctuary", "thimbleweed park", "darkest dungeon"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 
