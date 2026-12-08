@@ -876,6 +876,8 @@ def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
             try:
                 r = requests.post(url, json=body, headers={"x-goog-api-key": cle}, timeout=60)
                 if r.status_code in (429, 503):
+                    if essai == 1:
+                        print(f"  IA {modele} : code {r.status_code} (surcharge / quota) {r.text[:120]}")
                     time.sleep(8)
                     continue
                 if not r.ok:
