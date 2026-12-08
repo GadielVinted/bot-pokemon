@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Étiquette carton Dri-FIT sans code lisible et aucune étiquette intérieure ; modèle ambigu (Phenom ou Phenom Elite).",
+ "points": [
+  "1 seule photo, étiquette carton Dri-FIT visible mais code non lisible",
+  "Swoosh réfléchissant et tissu texturé compatibles Phenom",
+  "titre « phénom élite » vs modèle « Phenom » : incohérence non levée",
+  "étiquette intérieure et bas des jambes non photographiés : refus"
+ ]
+}
