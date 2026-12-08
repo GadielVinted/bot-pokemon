@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Pas de code style visible et l'impression intérieure indique taille L alors que l'annonce dit M.",
+ "points": [
+  "Impression intérieure 'DRI-FIT / L G G / Made in Cambodia' : taille L, incohérente avec la taille M annoncée",
+  "Aucune étiquette blanche avec code style (format XX0000-000) lisible",
+  "Photo 5 sans rapport (chaussures sur pavés), aucune vue détaillée des zips de cheville",
+  "Coupe noire, zip de cheville réfléchissant et Swoosh réfléchissant cohérents Phenom Elite en apparence"
+ ]
+}
