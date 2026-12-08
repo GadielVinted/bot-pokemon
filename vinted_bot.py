@@ -1526,6 +1526,10 @@ def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, no
         return None
     raisons = []
     ia = verifier_slab_ia(item, societe, cfg, vinted, base) if ia_dispo else None
+    if ia and ia.get("erreur"):
+        # REGLES.md (07/12) : vérification sur photos obligatoire avant envoi. Photos bloquées (429) ou IA
+        # indisponible -> on n'envoie pas sans vérification, l'annonce est réessayée au passage suivant
+        raise RuntimeError("vérification IA impossible (" + ia["erreur"] + ")")
     cert = ""
     if ia and not ia.get("erreur"):
         stats["slab : vérifiée par l'IA"] += 1
@@ -1683,6 +1687,9 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
                 return None
 
     ia = verifier_ia(item, est, cfg, vinted, base)
+    if ia and ia.get("erreur"):
+        # REGLES.md (07/12) : jamais d'envoi sans vérification des photos ; réessayée au passage suivant
+        raise RuntimeError("vérification IA impossible (" + ia["erreur"] + ")")
     if ia and not ia.get("erreur"):
         stats["vérifiées par l'IA"] += 1
         if not ia.get("carte_visible", True) or ia.get("meme_carte") is False:
