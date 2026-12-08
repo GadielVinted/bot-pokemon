@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Incohérence majeure de taille entre l'annonce (M) et le marquage intérieur visible sur la photo 4 (XL).",
+ "points": [
+  "L'étiquette de composition intérieure avec le code style n'est pas clairement visible.",
+  "La taille imprimée à l'intérieur de la ceinture indique 'XL' alors que l'annonce mentionne une taille 'M'.",
+  "Faute de frappe flagrante sur le marquage arrière de la poche (photo 5) : on peut lire 'NIKE RUINING DIVISION' au lieu de 'RUNNING'.",
+  "Absence de photo claire permettant de vérifier un code style valide et conforme."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
