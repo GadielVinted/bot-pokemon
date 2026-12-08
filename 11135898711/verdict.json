@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Incohérence majeure entre la taille annoncée dans l'annonce et celle indiquée sur l'étiquette.",
+ "points": [
+  "L'annonce mentionne une taille M tandis que l'étiquette indique la taille XL.",
+  "L'étiquette de composition intérieure présente une impression floue du code style qui empêche toute vérification.",
+  "La typographie et l'agencement de l'étiquette Dri-FIT manquent de netteté par rapport aux standards Nike récents.",
+  "Incohérence globale entre les caractéristiques du modèle Nike Trail et les informations textuelles des étiquettes."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
