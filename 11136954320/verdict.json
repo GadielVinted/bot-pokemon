@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Le code style n'est pas lisible sur les étiquettes intérieures malgré la présence des étiquettes en carton.",
+ "points": [
+  "L'étiquette intérieure blanche avec le code style n'est pas clairement visible en gros plan.",
+  "Présence d'étiquettes cartonnées 'Dri-Fit' attachées.",
+  "Les cordons de serrage plats comportent bien l'inscription 'NIKE RUNNING'.",
+  "Les zips et finitions semblent propres mais l'absence de vérification du code style applique la règle stricte de non-authenticité."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
