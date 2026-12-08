@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est visible sur aucune des photos fournies.",
+ "points": [
+  "L'étiquette intérieure de composition et de taille est absente des photos.",
+  "Le code style ne peut pas être lu.",
+  "Présence d'une image sans rapport (paysage de dunes), ce qui nuit à la fiabilité de l'annonce.",
+  "Application stricte de la règle : absence de code style visible équivaut à un refus."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
