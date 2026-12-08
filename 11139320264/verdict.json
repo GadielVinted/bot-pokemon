@@ -1,0 +1,10 @@
+{
+  "authentique": false,
+  "raison": "Aucun code style visible et une photo sans rapport (casque audio) : annonce suspecte.",
+  "points": [
+    "Seule l'étiquette imprimée DRI-FIT ADV est visible, sans code style",
+    "Étiquette carton trop petite pour lire un code",
+    "Photo 4 = casque audio sans rapport avec l'article",
+    "Logo Nike Trail et chevilles à pressions cohérents visuellement mais non vérifiables"
+  ]
+}
