@@ -1,0 +1,12 @@
+{
+ "authentique": true,
+ "raison": "Le produit présente toutes les caractéristiques conformes, avec des étiquettes et un code style valides pour un bas Nike Trail.",
+ "points": [
+  "Étiquette de composition blanche clairement visible et bien imprimée.",
+  "Code style HJ3576-010 parfaitement cohérent avec un pantalon Nike Trail.",
+  "Présence du logo Nike Trail spécifique sur la cuisse.",
+  "Typographie et détails de fabrication conformes aux standards de la marque."
+ ],
+ "code_style_lu": "HJ3576-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
