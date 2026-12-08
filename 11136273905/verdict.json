@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Impossible de verifier l'authenticite sans photo des etiquettes interieures et du code style.",
+ "points": [
+  "Etiquette interieure non visible sur la photo",
+  "Code style introuvable",
+  "Impossible de verifier la typographie des etiquettes",
+  "Absence de details sur les finitions des zips et des coutures"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
