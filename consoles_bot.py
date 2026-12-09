@@ -185,7 +185,9 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             "muramasa", "odin sphere", "valkyria", "senran kagura", "hyperdimension", "neptunia", "oddworld",
             # « Lumo ps vita » (jeu seul, édition physique Limited Run) envoyé le 08/12
             "lumo", "limited run", "rogue legacy", "shovel knight", "child of light", "undertale", "hotline miami",
-            "spelunky", "axiom verge", "salt and sanctuary", "thimbleweed park", "darkest dungeon"]
+            "spelunky", "axiom verge", "salt and sanctuary", "thimbleweed park", "darkest dungeon",
+            # allemand / néerlandais / italien / espagnol (« 17 Nintendo 3DS XL Spiele(6 davon ohne Hülle) » = lot de jeux, 09/12)
+            "spiel", "spiele", "spielen", "spellen", "giochi", "gioco", "juegos", "juego", "jogos", "jogo"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 
@@ -212,7 +214,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # espagnol (« Funda original Pokémon Groudon Game Boy Advance SP » = housse seule, envoyée le 05/12)
                  "funda", "fundas", "carcasa", "estuche",
                  # italien (« Cover Nintendo 3ds XL legno originale », 09/12)
-                 "legno"]
+                 "legno",
+                 # allemand (« 17 Nintendo 3DS XL Spiele(6 davon ohne Hülle) », 09/12)
+                 "spiele", "spiel", "davon", "ohne", "huelle", "hulle", "mit", "und", "gebraucht", "neuwertig", "ladekabel"]
 
 
 def etranger(titre):
