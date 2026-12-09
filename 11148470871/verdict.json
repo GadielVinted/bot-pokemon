@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies, ce qui ne permet pas de garantir l'authenticité.",
+ "points": [
+  "Absence de photo de l'étiquette intérieure et du code style.",
+  "Présence des cordons caractéristiques et du logo Swoosh sur la cuisse.",
+  "Coupe générale cohérente avec le modèle Nike Phenom Elite.",
+  "Impossibilité de vérifier les zips de chevilles en détail."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
