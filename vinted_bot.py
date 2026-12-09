@@ -859,10 +859,16 @@ def telecharger_photos(item, maxi=3, vinted=None, base=None):
     return images
 
 
+IA_QUOTA_KO = {}
+
+
 def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
     cle = os.environ.get("GEMINI_API_KEY")
     if not cle or not cfg.get("verification_ia", True):
         return None
+    modeles = [cfg.get("modele_ia") or "gemini-flash-latest", "gemini-flash-lite-latest"]
+    if all(time.time() < IA_QUOTA_KO.get(m, 0) for m in modeles):
+        return {"erreur": "IA indisponible (quota Gemini épuisé)"}
     images = telecharger_photos(item, 4, vinted, base)
     if not images:
         return {"erreur": "pas de photo"}
@@ -871,10 +877,19 @@ def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
     for modele in dict.fromkeys([cfg.get("modele_ia") or "gemini-flash-latest", "gemini-flash-lite-latest"]):
+        # quota Gemini épuisé : on ne réessaie pas ce modèle pendant 15 min (sinon le bot 2 passe
+        # tout son run en 429 et dépasse le délai du workflow ; les annonces sont réessayées plus tard)
+        if time.time() < IA_QUOTA_KO.get(modele, 0):
+            continue
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent"
         for essai in range(2):
             try:
                 r = requests.post(url, json=body, headers={"x-goog-api-key": cle}, timeout=60)
+                if r.status_code == 429 and "exceeded your current quota" in r.text:
+                    if modele not in IA_QUOTA_KO or time.time() >= IA_QUOTA_KO[modele]:
+                        print(f"  IA {modele} : quota Gemini épuisé, modèle mis en pause 15 min")
+                    IA_QUOTA_KO[modele] = time.time() + 900
+                    break
                 if r.status_code in (429, 503):
                     if essai == 1:
                         print(f"  IA {modele} : code {r.status_code} (surcharge / quota) {r.text[:120]}")
