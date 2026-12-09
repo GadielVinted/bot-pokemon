@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est visible sur aucune des photos fournies.",
+ "points": [
+  "Absence totale de visibilité de l'étiquette intérieure de composition et de taille.",
+  "Impossibilité de vérifier le code style requis (format 2 lettres + 4 chiffres + tiret + 3 chiffres).",
+  "Présence d'une photo hors sujet sans rapport avec le produit Nike.",
+  "Application stricte de la règle : au moindre doute ou sans code style lisible, l'authentification est refusée."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
