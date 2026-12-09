@@ -72,6 +72,8 @@ INTERDITS = [
     "riparazione", "riparare", "ricambi", "ricambio", "per pezzi", "non funziona", "guasto", "guasta", "rotto", "rotta",
     "scocca", "carcaca", "carcasa", "carcassa", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
     "reparation", "pour reparation", "a restaurer",
+    # accessoire / livre seul (« Cover Nintendo 3ds XL legno originale » et « L'artbook d'Akiba's Beat sur PlayStation Vita », 09/12)
+    "cover", "artbook", "art book", "artbooks",
     # panne sans « ne » (« 3ds xl (ecran tactile marche pas) », 06/12)
     "marche pas", "marche plus", "fonctionne pas", "fonctionne plus", "tactile hs", "repond pas", "repond plus",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
@@ -116,7 +118,7 @@ PAS_LE_PRODUIT = [
     "seulement la photo", "ceci est une", "arnaque", "brique", "plastique", "faux", "demo", "display", "presentoir",
 ]
 # une console vendue avec sa manette ou ses jeux reste une console : ces mots n'excluent pas quand « console » est écrit
-MOTS_TOLERES_SI_CONSOLE = {"nvme", "2230", "m 2", "ssd interne", "manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
+MOTS_TOLERES_SI_CONSOLE = {"cover", "nvme", "2230", "m 2", "ssd interne", "manette", "chargeur", "cable", "alimentation", "support", "station", "notice", "etui",
                            "housse", "protection", "film", "verre trempe", "coque", "joycon", "joy con", "adaptateur", "adapter",
                            # console moddée (écran IPS installé) = vraie console
                            "ecran ips", "kit ips", "mod ips", "ecran lcd", "kit", "backlight", "retroeclairage",
@@ -208,7 +210,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  "branca", "branco", "preta", "preto", "nova", "novo", "usada", "usado",
                  "cargador", "juegos", "juego", "mando", "mandos", "funciona",
                  # espagnol (« Funda original Pokémon Groudon Game Boy Advance SP » = housse seule, envoyée le 05/12)
-                 "funda", "fundas", "carcasa", "estuche"]
+                 "funda", "fundas", "carcasa", "estuche",
+                 # italien (« Cover Nintendo 3ds XL legno originale », 09/12)
+                 "legno"]
 
 
 def etranger(titre):
