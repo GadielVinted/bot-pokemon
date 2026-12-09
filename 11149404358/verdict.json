@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Aucun code style lisible : l'étiquette blanche n'apparaît que floue et coupée, en arrière-plan.",
+ "points": [
+  "Étiquette de composition visible seulement en coin, floue : code illisible",
+  "Cordons 'NIKE RUNNING' et zips de cheville d'aspect correct",
+  "Vendeur : 'taille M mais comme du S', donc taille douteuse",
+  "Règle stricte : étiquette avec code non vérifiable = refus"
+ ]
+}
