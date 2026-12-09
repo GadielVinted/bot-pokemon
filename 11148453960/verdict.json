@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible et la présence du sachet plastique est caractéristique des contrefaçons.",
+ "points": [
+  "L'étiquette blanche intérieure de taille et de composition n'est pas montrée, rendant impossible la vérification du code style.",
+  "Présence d'un sachet plastique individuel à logo Nike noir, emballage typique des articles de contrefaçon.",
+  "Une seule photo d'ensemble ne permettant pas de contrôler la qualité des zips de chevilles ni la précision des coutures.",
+  "Application de la règle stricte : impossibilité de confirmer l'authenticité sans le code style lisible."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
