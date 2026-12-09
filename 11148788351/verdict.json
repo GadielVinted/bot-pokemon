@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "Étiquette intérieure de composition non visible",
+  "Code style impossible à vérifier",
+  "Présence d'une étiquette cartonnée Move to Zero mais pas de l'étiquette produit",
+  "Manque de photos détaillées des zips et des finitions"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
