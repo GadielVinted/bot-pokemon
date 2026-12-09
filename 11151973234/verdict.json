@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Code style seulement sur l'étiquette cartonnée, flou, et vendeur proposant plusieurs tailles neuves.",
+ "points": [
+  "Étiquette intérieure imprimée 'Nike Stride' sans code style lisible",
+  "Code de l'étiquette cartonnée flou (HV4545-010 ?), non vérifiable",
+  "Description 'taille S et M dispo neuf' : profil de revendeur de stock",
+  "Première photo portée par deux personnes, seulement 2 photos"
+ ]
+}
