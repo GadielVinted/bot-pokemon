@@ -187,7 +187,9 @@ Contrôle, photo par photo :
 4. Bas des jambes : zips de cheville et bandes / ourlets. Bandes trop épaisses ou zips génériques = faux.
 5. Coupe et coutures cohérentes ; photos de catalogue seules = refus.
 RÈGLE STRICTE : au moindre doute, ou si le code style n'est lisible sur aucune photo, authentique = false.
-Réponds UNIQUEMENT en JSON : {{"authentique": true/false, "etiquette_visible": true/false, "code_style_lu": "" ,
+En plus, "faux_signes" = true UNIQUEMENT si tu vois un VRAI signe de contrefaçon (typo fausse, swoosh déformé,
+bandes trop épaisses, code d'un autre modèle, coutures grossières…). Une étiquette simplement absente des photos n'est PAS un signe de faux.
+Réponds UNIQUEMENT en JSON : {{"authentique": true/false, "faux_signes": true/false, "etiquette_visible": true/false, "code_style_lu": "" ,
 "code_coherent": true/false, "confiance": 0 à 1, "raison": "une phrase courte en français",
 "points": ["3 à 5 constats précis en français"]}}"""
 
@@ -225,7 +227,8 @@ def verifier_gemini(dossier, annonce):
                 v = json.loads(txt)
                 ok = (v.get("authentique") is True and v.get("etiquette_visible") is True
                       and v.get("code_coherent") is True and float(v.get("confiance") or 0) >= 0.7)
-                verdict = {"authentique": ok, "raison": v.get("raison") or "", "points": v.get("points") or [],
+                statut = "authentique" if ok else ("faux" if v.get("faux_signes") is not False else "probable")
+                verdict = {"authentique": ok, "statut": statut, "raison": v.get("raison") or "", "points": v.get("points") or [],
                            "code_style_lu": v.get("code_style_lu") or "", "par": f"Gemini ({modele})"}
                 if v.get("authentique") is True and not ok:
                     verdict["raison"] = "Doute : " + (verdict["raison"] or "étiquette ou code style non confirmé")

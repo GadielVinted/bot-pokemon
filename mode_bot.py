@@ -173,7 +173,10 @@ def message_verifie(a, v):
         f"🏃 <b>{e(a.get('modele', ''))}</b> à <b>{vb.euros(a.get('prix') or 0)}</b>\n"
         + (f"📏 Taille : {e(a.get('taille') or '')}\n" if a.get("taille") else "")
         + f"📝 {e(a.get('titre') or '')}\n"
-        f"🔎 <b>Vérifié sur les photos</b> : {e(v.get('raison') or 'aucun signe de contrefaçon')}\n{points}"
+        + (f"🔎 <b>Vérifié sur les photos</b> : {e(v.get('raison') or 'aucun signe de contrefaçon')}\n{points}"
+           if v.get("authentique") is True else
+           f"⚠️ <b>Aucun signe de faux, mais étiquette non visible</b> : demande une photo de l'étiquette intérieure (code style) avant d'acheter.\n{points}")
+        +
         f"👤 Vendeur {c.get('avis', '?')} évaluations{note}\n"
         f"<a href=\"{e(a.get('url') or '')}\">👉 Voir l'annonce</a>"
     )
@@ -190,9 +193,12 @@ def envoyer_verdicts(token, chat_id, stats):
             vp.marquer_envoye(d)
             a_pousser = True
             continue
-        if verdict.get("authentique") is True and token and chat_id:
+        probable = verdict.get("authentique") is not True and verdict.get("statut") == "probable"
+        if (verdict.get("authentique") is True or probable) and token and chat_id:
             try:
                 vb.send_telegram(token, chat_id, message_verifie(annonce, verdict), annonce.get("photo"))
+                if probable:
+                    stats["alertes envoyées (aucun signe de faux, étiquette à demander)"] += 1
                 stats["alertes envoyées (authentiques sur photos)"] += 1
                 print(f"  🔥 [bot 4] authentique : {annonce.get('titre')} ({vb.euros(annonce.get('prix') or 0)})")
             except Exception as ex:
@@ -216,12 +222,12 @@ def main():
     vinted = vb.Vinted()
     stats = __import__("collections").Counter()
     vp.preparer()
-    # annonces déjà en file sans verdict : Gemini les vérifie tout de suite (10 par passage au plus)
+    # annonces déjà en file sans verdict : Gemini les vérifie tout de suite (30 par passage au plus)
     if os.environ.get("GEMINI_API_KEY") and os.path.isdir(vp.DOSSIER):
         faits = 0
         for iid in sorted(os.listdir(vp.DOSSIER)):
             d = os.path.join(vp.DOSSIER, iid)
-            if faits >= 10 or not os.path.isfile(os.path.join(d, "annonce.json")) or os.path.exists(os.path.join(d, "verdict.json")):
+            if faits >= 30 or not os.path.isfile(os.path.join(d, "annonce.json")) or os.path.exists(os.path.join(d, "verdict.json")):
                 continue
             if vp.verifier_gemini(d, json.load(open(os.path.join(d, "annonce.json")))) is not None:
                 faits += 1
