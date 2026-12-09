@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est visible sur aucune photo, ce qui ne permet pas d'authentifier le produit selon les règles strictes.",
+ "points": [
+  "L'étiquette blanche de composition et de taille avec le code style n'est pas montrée.",
+  "Présence d'une image parasite sans rapport avec le produit (personnage d'anime).",
+  "Impossible de vérifier la correspondance du code style avec le modèle Nike Running Division.",
+  "Absence de vue rapprochée des étiquettes intérieures exigées pour une authentification fiable."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
