@@ -1,12 +1,10 @@
 {
  "authentique": false,
- "statut": "probable",
- "raison": "Aucun signe de faux sur les photos",
+ "raison": "Aucune photo de l'étiquette intérieure avec le code style : authenticité non vérifiable (règle stricte).",
  "points": [
-  "Coupe, empiècements et zips de cheville conformes au Phenom Elite",
-  "Swoosh et cordons cohérents avec le modèle",
-  "Code style non lisible sur les photos"
- ],
- "code_style_lu": "",
- "par": "Claude"
+  "Une seule photo (vue d'ensemble) : étiquette intérieure, code style et finitions non vérifiables.",
+  "Coupe très ajustée, ceinture élastique fine atypique pour un Phenom Elite",
+  "Cordons 'Nike Running' à texte épais, à vérifier",
+  "Aucun code style lisible"
+ ]
 }

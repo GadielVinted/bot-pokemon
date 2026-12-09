@@ -1,12 +1,10 @@
 {
  "authentique": false,
- "statut": "probable",
- "raison": "Aucun signe de faux sur les photos",
+ "raison": "Aucune photo de l'étiquette intérieure avec le code style : authenticité non vérifiable (règle stricte).",
  "points": [
-  "Coupe, empiècements et zips de cheville conformes au Phenom Elite",
-  "Swoosh et cordons cohérents avec le modèle",
-  "Code style non lisible sur les photos"
- ],
- "code_style_lu": "",
- "par": "Claude"
+  "Bleu marine à poches bouclier, Swoosh réfléchissant net",
+  "Zips de cheville avec bande réfléchissante corrects",
+  "Cordons 'Nike Running' sans embouts visibles",
+  "Aucun code style lisible"
+ ]
 }

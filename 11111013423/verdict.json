@@ -1,12 +1,10 @@
 {
  "authentique": false,
- "statut": "probable",
- "raison": "Aucun signe de faux sur les photos",
+ "raison": "L'étiquette indique la taille XL alors que l'annonce dit M, et le code (DQ8537-010 ?) n'a pas pu être confirmé.",
  "points": [
-  "Coupe, empiècements et zips de cheville conformes au Phenom Elite",
-  "Swoosh et cordons cohérents avec le modèle",
-  "Code style non lisible sur les photos"
- ],
- "code_style_lu": "",
- "par": "Claude"
+  "Étiquette intérieure imprimée 'XL' alors que l'annonce est en M",
+  "Code lu DQ8537-010 (lecture incertaine), introuvable en recherche web",
+  "Swoosh vert 'Tokyo' et zips de cheville réfléchissants propres",
+  "Étiquette carton Dri-FIT présente"
+ ]
 }

@@ -1,8 +1,10 @@
 {
  "authentique": false,
- "statut": "faux",
- "raison": "Étiquette « Dri » d'un ancien modèle : ce n'est pas un Phenom Elite.",
- "points": [],
- "code_style_lu": "",
- "par": "Claude"
+ "raison": "Photo de type catalogue/mise en scène avec étiquette 'DRY' d'un ancien modèle, sans étiquette intérieure : refus.",
+ "points": [
+  "Une seule photo (vue d'ensemble) : étiquette intérieure, code style et finitions non vérifiables.",
+  "Étiquette carton noire 'DRY' (ancienne gamme Dri-FIT) incohérente avec un Phenom Elite actuel",
+  "Annoncé 'Phenom Elite' mais classé Phenom simple",
+  "Aucun code style lisible"
+ ]
 }

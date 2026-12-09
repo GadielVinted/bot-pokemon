@@ -1,12 +1,10 @@
 {
  "authentique": false,
- "statut": "probable",
- "raison": "Aucun signe de faux sur les photos",
+ "raison": "Le code style est illisible (photo floue), et la coupe tissée ressemble à un Phenom classique plutôt qu'à un Phenom Elite.",
  "points": [
-  "Coupe, empiècements et zips de cheville conformes au Phenom Elite",
-  "Swoosh et cordons cohérents avec le modèle",
-  "Code style non lisible sur les photos"
- ],
- "code_style_lu": "",
- "par": "Claude"
+  "Étiquette code présente mais floue (DH????-010 ?), illisible",
+  "Coupe tissée à panneau diagonal : type Phenom classique, pas Elite",
+  "Étiquette Dri-FIT imprimée taille M",
+  "Cordons 'Nike Running' propres"
+ ]
 }

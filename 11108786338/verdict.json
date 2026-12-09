@@ -1,12 +1,10 @@
 {
  "authentique": false,
- "statut": "probable",
- "raison": "Aucun signe de faux sur les photos",
+ "raison": "Photos de revendeur sur fond blanc, aucune étiquette intérieure, et mêmes photos réutilisées dans une autre annonce.",
  "points": [
-  "Coupe, empiècements et zips de cheville conformes au Phenom Elite",
-  "Swoosh et cordons cohérents avec le modèle",
-  "Code style non lisible sur les photos"
- ],
- "code_style_lu": "",
- "par": "Claude"
+  "Mêmes 5 photos que l'annonce 11109592976 du même vendeur",
+  "Description contradictoire 'taille M taille XL'",
+  "Étiquette carton Dri-FIT mais aucune étiquette intérieure",
+  "Aucun code style lisible"
+ ]
 }
