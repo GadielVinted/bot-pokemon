@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "Le code style n'est visible sur aucune des photos fournies, ce qui empêche la validation selon la règle stricte.",
+ "points": [
+  "L'étiquette de composition est visible mais la petite étiquette contenant le code style (ex. DD4885-...) n'est pas photographiée.",
+  "Le cordon de serrage plat avec la répétition 'NIKE RUNNING' et les coutures semblent conformes aux standards de la gamme.",
+  "Le marquage intérieur de taille 'M MADE IN CAMBODIA' et le Swoosh sont nets et bien proportionnés.",
+  "L'absence du code style lisible impose un statut non authentifié conformément aux consignes."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
