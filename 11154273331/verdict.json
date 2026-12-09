@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure et le code style ne sont visibles sur aucune photo.",
+ "points": [
+  "Absence totale de photo montrant l'étiquette intérieure avec le code style.",
+  "Présence d'une photo hors sujet (paysage de plage) ne concernant pas l'annonce.",
+  "Impossibilité de vérifier la conformité des matériaux et des étiquettes par manque de détails.",
+  "Application stricte de la règle d'authentification en l'absence de code style."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
