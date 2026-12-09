@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette intérieure de composition et de taille n'est pas montrée.",
+  "Le code style Nike est introuvable sur les images.",
+  "Impossible de vérifier la typographie des étiquettes internes sans photo dédiée."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
