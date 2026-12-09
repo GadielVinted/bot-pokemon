@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette de composition est visible mais le code style indispensable à l'authentification est totalement absent sur les photos fournies.",
+ "points": [
+  "L'étiquette intérieure blanche de composition est bien en photo mais ne montre pas le code style Nike.",
+  "Les photos de l'article à plat ne permettent pas de vérifier les détails des zips de cheville et des finitions exactes.",
+  "Absence de visibilité du numéro de modèle au format standard (ex: DD6121-010).",
+  "Application stricte de la règle : code style non lisible implique un refus par défaut."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
