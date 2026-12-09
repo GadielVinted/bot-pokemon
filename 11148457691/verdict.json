@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "raison": "L'étiquette intérieure n'est pas visible et le code style ne peut pas être vérifié.",
+ "points": [
+  "Étiquette de composition et de taille absente des photos fournies.",
+  "Code style impossible à lire pour confirmer la référence Nike Phenom Elite.",
+  "Absence de photo détaillée des zips de cheville et des finitions."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
