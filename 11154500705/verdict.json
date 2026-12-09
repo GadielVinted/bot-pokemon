@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Code style illisible sur la petite étiquette et taille indiquée L alors que l'annonce dit M.",
+ "points": [
+  "Petite étiquette blanche avec code visible mais illisible (format non vérifiable)",
+  "Étiquette de col indique L, pas M",
+  "Design Phenom Elite hybride (poches tissées encadrées de noir) cohérent",
+  "Zips de cheville avec bande réfléchissante propres"
+ ]
+}
