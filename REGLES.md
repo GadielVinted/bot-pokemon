@@ -75,3 +75,7 @@
   boîtier visible, société (PSA / CCC), note (PSA 10 seulement), langue lue sur l'étiquette, faux probable, n° de certificat.
 - Bouton « 👎 Mauvaise alerte » sous chaque alerte : enregistré dans feedback.json. La surveillance horaire corrige la règle
   concernée puis note l'item_id dans feedback_traite.json (ne jamais modifier feedback.json à la main).
+
+## Bot 4 — RÈGLE ACTUELLE (09/12 à 20 h 56, URGENT) : remplace les précédentes pour le bot 4
+- UNIQUEMENT les Nike PHENOM ELITE (pantalon / jogging), TAILLE M, AUTHENTIQUES (vérification photos Gemini), prix ≤ 90 € frais compris.
+- Toutes les annonces conformes, y compris celles déjà en ligne. Le bot doit en envoyer le plus possible.

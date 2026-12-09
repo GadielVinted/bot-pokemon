@@ -99,17 +99,15 @@ PAS_BAS = ["veste", "jacket", "sweat", "hoodie", "haut", "gilet", "coupe vent", 
            "collant", "collants", "legging", "leggings", "tights", "brassiere", "manches", "zip", "half zip", "t shirt",
            "debardeur", "casquette", "bonnet", "chaussettes", "sac", "ensemble"]
 TAILLE = "M"
+# 09/12 20 h 56 (URGENT) : UNIQUEMENT les Phenom Elite, taille M, authentiques, 90 € maximum
+PRIX_MAX = 90.0
 PRODUITS = [
     ("Nike Phenom Elite (bas)", "nike phenom elite", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 20),
-    ("Nike Phenom (bas)", "nike phenom pantalon", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 15),
-    ("Nike Division (bas)", "nike division pantalon", NIKE, ["division"], CHAUSSURES + PAS_BAS, 15),
-    ("Nike Trail (bas)", "nike trail pantalon", NIKE, ["trail"], CHAUSSURES + PAS_BAS + ["pegasus", "wildhorse", "terra", "juniper", "zegama", "ultrafly"], 15),
-    ("Nike Dri-FIT ADV (bas)", "nike dri fit adv pantalon", NIKE, ["adv"], CHAUSSURES + PAS_BAS, 12),
-    ("Nike Storm-FIT running (bas)", "nike storm fit pantalon running", NIKE, ["storm fit", "stormfit"], CHAUSSURES + PAS_BAS, 12),
-    ("Nike Repel running (bas)", "nike repel pantalon running", NIKE, ["repel"], CHAUSSURES + PAS_BAS, 12),
-    ("Nike running (pantalons / joggings)", "nike running pantalon jogging", NIKE, ["running"], CHAUSSURES + PAS_BAS, 12),
+    ("Nike Phenom Elite (pantalon)", "phenom elite pantalon", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 20),
+    ("Nike Phenom Elite (jogging)", "jogging nike phenom elite", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 20),
+    ("Nike Phenom Elite (M)", "phenom elite m", NIKE, ["phenom"], CHAUSSURES + PAS_BAS, 20),
 ]
-FAMILLES_SANS_MOT_BAS = {"Nike Phenom Elite (bas)", "Nike Phenom (bas)"}  # le Phenom Elite est un pantalon : « Nike Phenom Elite noir » suffit
+FAMILLES_SANS_MOT_BAS = {"Nike Phenom Elite (bas)", "Nike Phenom Elite (pantalon)", "Nike Phenom Elite (jogging)", "Nike Phenom Elite (M)"}  # le Phenom Elite est un pantalon : « Nike Phenom Elite noir » suffit
 
 
 def taille_m(item, tn):
@@ -185,6 +183,13 @@ def envoyer_verdicts(token, chat_id, stats):
     """Envoie les annonces que Claude a jugées authentiques sur photos (une seule fois chacune)."""
     a_pousser = False
     for iid, d, verdict, annonce in vp.verdicts_a_envoyer():
+        # règle du 09/12 : seulement les Phenom Elite à 90 € max (les anciennes annonces de la file sont écartées)
+        titre_n = vb.norm(annonce.get("titre") or "")
+        if float(annonce.get("prix") or 0) > PRIX_MAX or not vb.find_words(titre_n, ["elite"]) or "phenom" not in titre_n:
+            stats["file : hors règle Phenom Elite ≤ 90 €"] += 1
+            vp.marquer_envoye(d)
+            a_pousser = True
+            continue
         if verdict.get("authentique") is True and token and chat_id:
             try:
                 vb.send_telegram(token, chat_id, message_verifie(annonce, verdict), annonce.get("photo"))
@@ -229,7 +234,7 @@ def main():
         known = set(seen.get(nom, []))
         premiere_fois = not known
         try:
-            items = vinted.search(base, params, known, max_pages=4 if premiere_fois else 1)
+            items = vinted.search(base, params, known, max_pages=10 if premiere_fois else 2)
         except Exception as ex:
             print(f"  {nom} : erreur recherche {ex}")
             continue
@@ -283,6 +288,12 @@ def main():
             # --- contrôles d'authenticité (le prix lui-même n'est pas un critère, sauf s'il trahit un faux) ---
             if vb.norm(marque) != "nike":
                 stats["authenticité : marque Vinted pas « Nike »"] += 1
+                continue
+            if prix > PRIX_MAX:
+                stats["plus de 90 €"] += 1
+                continue
+            if not vb.find_words(tn, ["elite"]):
+                stats["pas un Phenom ELITE"] += 1
                 continue
             if prix < plancher or (ratio is not None and ratio < RATIO_MIN):
                 stats["authenticité : prix trop bas pour un vrai"] += 1

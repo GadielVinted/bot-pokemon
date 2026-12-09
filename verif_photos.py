@@ -18,8 +18,8 @@ import vinted_bot as vb
 BRANCHE = "verif-bot4"
 DOSSIER = "/tmp/verif-bot4"
 MAX_PHOTOS = 5
-MAX_EN_ATTENTE = 60      # annonces sans verdict au plus dans la file
-MAX_PAR_PASSAGE = 15
+MAX_EN_ATTENTE = 120     # annonces sans verdict au plus dans la file
+MAX_PAR_PASSAGE = 30
 REPO = os.environ.get("GITHUB_REPOSITORY", "GadielVinted/bot-pokemon")
 
 
