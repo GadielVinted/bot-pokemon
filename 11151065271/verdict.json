@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Code de l'étiquette cartonnée (FB7491-010) différent du code de l'étiquette intérieure (DQ4740-010) : incohérence.",
+ "points": [
+  "étiquette intérieure : DQ4740-010 = Nike Phenom Dri-FIT Knit (pas Phenom Elite), noir",
+  "étiquette cartonnée : FB7491-010, ne correspond pas au code intérieur",
+  "titre/description annoncent un Phenom Elite et du bourrage de mots-clés",
+  "zips de cheville et bandes réfléchissantes propres, mais l'incohérence d'étiquettes suffit à refuser"
+ ]
+}

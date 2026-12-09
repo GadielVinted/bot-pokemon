@@ -1,0 +1,10 @@
+{
+ "authentique": false,
+ "raison": "Code étiquette (CU5514-01x) suffixe noir incohérent avec le coloris bordeaux, et code non confirmé.",
+ "points": [
+  "code lu sur l'étiquette : CU5514-01x, partiellement lisible",
+  "suffixe 01x = noir, alors que le pantalon est bordeaux : incohérent",
+  "code non retrouvé chez Nike en recherche web",
+  "prix 105,60 € très supérieur au prix habituel 43 €"
+ ]
+}
