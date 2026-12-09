@@ -194,12 +194,15 @@ Réponds UNIQUEMENT en JSON : {{"authentique": true/false, "faux_signes": true/f
 "points": ["3 à 5 constats précis en français"]}}"""
 
 
+_quota = {"epuise_jusqua": 0}
+
+
 def verifier_gemini(dossier, annonce):
     """Vérifie les photos d'un dossier de la file avec Gemini et écrit verdict.json. Renvoie le verdict ou None."""
     import base64
     import requests
     cle = os.environ.get("GEMINI_API_KEY")
-    if not cle:
+    if not cle or time.time() < _quota["epuise_jusqua"]:
         return None
     photos = sorted(f for f in os.listdir(dossier) if f.startswith("photo") and f.endswith(".jpg"))
     if not photos:
@@ -215,6 +218,10 @@ def verifier_gemini(dossier, annonce):
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
                                   json=body, headers={"x-goog-api-key": cle}, timeout=90)
+                if r.status_code == 429 and "quota" in r.text.lower():
+                    _quota["epuise_jusqua"] = time.time() + 3600  # quota du jour épuisé : on n'insiste pas pendant 1 h
+                    print(f"  Gemini {modele} : quota épuisé, Claude prendra le relais")
+                    break
                 if r.status_code in (429, 503):
                     time.sleep(10)
                     continue
