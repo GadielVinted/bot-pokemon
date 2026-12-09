@@ -1,0 +1,12 @@
+{
+ "authentique": true,
+ "raison": "Le code style correspond parfaitement au modèle Nike Stride Running et tous les détails concordent avec un produit officiel.",
+ "points": [
+  "Étiquette intérieure blanche bien visible avec le code style HV4546-010 valide pour un pantalon de running Nike",
+  "Présence du marquage thermique intérieur 'Nike Stride' et 'DRI-FIT' net et bien proportionné",
+  "Bande élastique de taille avec inscription 'NIKE RUNNING' propre et typographie officielle",
+  "Présence de la poche arrière zippée et des détails réfléchissants caractéristiques de la gamme running"
+ ],
+ "code_style_lu": "HV4546-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
