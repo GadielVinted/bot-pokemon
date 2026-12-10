@@ -1061,7 +1061,9 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
                r"|possibilite de (?:faire )?(?:un |des )?lots?|(?:je )?(?:fais|faire|peux faire) (?:un |des )?lots?", " ", t)
     tt = norm(title)
     if (re.search(r"(?<![a-z0-9])[a-z]{0,3}\d{1,3}\s*/\s*[a-z]{0,3}\d{1,3}(?![0-9])", title.lower())
-            and not find_words(tt, ["lot", "lots", "gradees", "slabs", "cartes"]) and not re.search(r"(?<![a-z0-9])x\s?\d", tt)):
+            and not find_words(tt, ["lot", "lots", "gradees", "slabs", "cartes"])
+            # « Rayquaza C Niv X 146/147 - PCA 9 » : « Niv X 146/147 » n'est pas « x146 cartes » (carte seule envoyée au bot 1 le 09/12)
+            and not re.search(r"(?<!niv )(?<!niv\. )(?<!niveau )(?<![a-z0-9])x\s?\d{1,3}(?![\d/]|\s+/)", title.lower())):
         stats["gradées : carte seule (titre)"] += 1
         return None
     nb = 0
