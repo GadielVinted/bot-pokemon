@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est visible sur aucune photo.",
+ "points": [
+  "L'étiquette de composition et le code style sont totalement absents des photos fournies.",
+  "Le design général et les cordons de serrage correspondent au modèle Phenom Elite.",
+  "Aucun signe flagrant de contrefaçon n'est visible sur les finitions extérieures.",
+  "Application stricte de la règle : absence de code style vérifiable égale non authentique."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
