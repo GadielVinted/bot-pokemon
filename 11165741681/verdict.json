@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente toutes les caractéristiques officielles du modèle Nike Phenom Elite avec un code style valide et des étiquettes conformes.",
+ "points": [
+  "Présence du code style FB8016-010 sur l'étiquette parfaitement cohérent avec le jogging Nike Phenom Elite noir.",
+  "Logo Dri-FIT thermocollé à l'intérieur de la taille propre et typographie conforme aux standards Nike.",
+  "Cordons de serrage réfléchissants et zips de chevilles caractéristiques du modèle de running.",
+  "Présence des étiquettes cartonnées et de composition d'origine."
+ ],
+ "code_style_lu": "FB8016-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
