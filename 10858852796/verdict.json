@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Aucun signe de faux mais le code style n'est pas lisible : demande une photo de l'étiquette.",
+ "points": [
+  "Étiquette photographiée mais code illisible (trop flou)",
+  "Swoosh réfléchissant net, cordons imprimés « NIKE RUNNING » propres",
+  "Zips de cheville et bandes réfléchissantes fines",
+  "Empiècements ripstop et coupe du Phenom Elite tissé"
+ ],
+ "par": "Claude"
+}
