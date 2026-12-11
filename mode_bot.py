@@ -193,7 +193,9 @@ def envoyer_verdicts(token, chat_id, stats):
             vp.marquer_envoye(d)
             a_pousser = True
             continue
-        probable = verdict.get("authentique") is not True and verdict.get("statut") == "probable"
+        # REGLES (06/12 et 09/12) : seulement les annonces JUGÉES authentiques sur photos ;
+        # étiquette non visible / « probable » = jamais envoyé
+        probable = False
         if (verdict.get("authentique") is True or probable) and token and chat_id:
             try:
                 vb.send_telegram(token, chat_id, message_verifie(annonce, verdict), annonce.get("photo"))
