@@ -189,7 +189,9 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # allemand / néerlandais / italien / espagnol (« 17 Nintendo 3DS XL Spiele(6 davon ohne Hülle) » = lot de jeux, 09/12)
             "spiel", "spiele", "spielen", "spellen", "giochi", "gioco", "juegos", "juego", "jogos", "jogo",
             # « Corpse party blood drive PlayStation vita sigillato » (jeu seul, en italien) envoyé le 11/12
-            "corpse party", "blood drive", "sigillato", "sigillata", "sigillati"]
+            "corpse party", "blood drive", "sigillato", "sigillata", "sigillati",
+            # « Bard's gold sur ps vita » (jeu seul) envoyé le 11/12
+            "bard s gold", "bards gold", "bard gold"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 
@@ -220,7 +222,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # italien (« Corpse party blood drive PlayStation vita sigillato », 11/12)
                  "sigillato", "sigillata", "sigillati", "nuova",
                  # allemand (« 17 Nintendo 3DS XL Spiele(6 davon ohne Hülle) », 09/12)
-                 "spiele", "spiel", "davon", "ohne", "huelle", "hulle", "mit", "und", "gebraucht", "neuwertig", "ladekabel"]
+                 "spiele", "spiel", "davon", "ohne", "huelle", "hulle", "mit", "und", "gebraucht", "neuwertig", "ladekabel",
+                 # allemand (« Nintendo 3 ds Gameboy advance sp lesen », 11/12)
+                 "lesen", "bitte", "beschreibung", "funktioniert", "verkaufe"]
 
 
 def etranger(titre):
