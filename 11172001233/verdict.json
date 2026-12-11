@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure comportant le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette de composition avec le code style n'est montrée sur aucune photo.",
+  "Les détails visibles du design et des cordons correspondent au style Nike Running.",
+  "La présence d'étiquettes cartonnées ne suffit pas à garantir l'authenticité sans le code style.",
+  "Application stricte de la règle : absence de code style lisible implique un refus."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
