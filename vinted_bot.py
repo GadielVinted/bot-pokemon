@@ -873,6 +873,9 @@ def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
     if not images:
         return {"erreur": "pas de photo"}
     prompt = prompt or IA_PROMPT.format(titre=item.get("title", ""), nom=est["name"], numero=est["numero"])
+    # Gemini croit être en 2024 : il jugeait « anachroniques » (donc fausses) des PSA/cartes datées 2025-2026 (11/12)
+    prompt += ("\nIMPORTANT : nous sommes le " + time.strftime("%d/%m/%Y") + ". Une année 2025 ou "
+               + time.strftime("%Y") + " sur la carte ou l'étiquette est NORMALE et n'est PAS un signe de faux.")
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": m, "data": d}} for m, d in images]
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
