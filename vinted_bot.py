@@ -1063,10 +1063,15 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
     t = re.sub(r"(?:possibilite de |je fais |peux faire |faire |fais )?(?:un |des |en )?lots? (?:possibles?|possible|bienvenus?|acceptes?)"
                r"|possibilite de (?:faire )?(?:un |des )?lots?|(?:je )?(?:fais|faire|peux faire) (?:un |des )?lots?", " ", t)
     tt = norm(title)
+    # numéros de carte du titre (« 110/080 » -> 110) : « Mega Charizard X 110 PSA 10 110/080 » = carte n° 110, pas 110 slabs
+    # (carte seule envoyée au bot 1 le 11/12)
+    nums_carte = {int(n) for n in re.findall(r"(?<![a-z0-9])[a-z]{0,3}(\d{1,3})\s*/\s*[a-z]{0,3}\d{1,3}(?![0-9])", title.lower())}
+    x_qte = [m for m in re.finditer(r"(?<!niv )(?<!niv\. )(?<!niveau )(?<![a-z0-9])x\s?(\d{1,3})(?![\d/]|\s+/)", title.lower())
+             if int(m.group(1)) not in nums_carte]
     if (re.search(r"(?<![a-z0-9])[a-z]{0,3}\d{1,3}\s*/\s*[a-z]{0,3}\d{1,3}(?![0-9])", title.lower())
             and not find_words(tt, ["lot", "lots", "gradees", "slabs", "cartes"])
             # « Rayquaza C Niv X 146/147 - PCA 9 » : « Niv X 146/147 » n'est pas « x146 cartes » (carte seule envoyée au bot 1 le 09/12)
-            and not re.search(r"(?<!niv )(?<!niv\. )(?<!niveau )(?<![a-z0-9])x\s?\d{1,3}(?![\d/]|\s+/)", title.lower())):
+            and not x_qte):
         stats["gradées : carte seule (titre)"] += 1
         return None
     nb = 0
@@ -1087,6 +1092,9 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
                 continue
             # « Ectoplasma Vmax 271 PSA 10 » : 271 est le numéro de la carte, pas un nombre de cartes
             if i == 0 and not explicite and not find_words(t, ["lot", "lots"]):
+                continue
+            # le nombre est le numéro de la carte (« X 110 … 110/080 ») : pas un nombre de cartes
+            if v in nums_carte and not explicite:
                 continue
             nb = max(nb, v)
     notes_desc = [m for m in GRADE_RE.finditer(norm(description))]
