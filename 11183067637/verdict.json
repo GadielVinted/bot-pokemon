@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Impossible de vérifier l'authentification avec certitude car l'étiquette intérieure et le code style ne sont pas visibles sur les photos.",
+ "points": [
+  "L'étiquette de composition intérieure n'est pas visible sur la photo fournie.",
+  "Le code style est introuvable, ce qui empêche toute vérification formelle.",
+  "Le design général semble cohérent avec la gamme Phenom Elite Wild Run mais nécessite des preuves supplémentaires.",
+  "Aucun signe flagrant de contrefaçon n'est visible sur cette unique vue."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
