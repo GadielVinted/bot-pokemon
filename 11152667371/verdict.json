@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure contenant le code style n'est visible sur aucune des photos.",
+ "points": [
+  "Aucune photo de l'étiquette blanche intérieure permettant de vérifier le code style à 9 caractères.",
+  "L'étiquette cartonnée de vente est visible mais son texte et ses codes ne sont pas lisibles.",
+  "L'aspect général, les cordons réfléchissants et les zips de cheville semblent visuellement cohérents avec un Phenom Elite, mais restent invérifiables.",
+  "Conformément à la règle stricte, l'absence de vérification du code style empêche de confirmer l'authenticité."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
