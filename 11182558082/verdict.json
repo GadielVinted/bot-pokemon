@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure comportant le code de style n'est visible sur aucune photo.",
+ "points": [
+  "Aucune photo de l'étiquette intérieure blanche mentionnant le code de style Nike (format XXXXXX-XXX).",
+  "L'étiquette cartonnée est visible de face, mais son verso avec la référence et le code-barres n'est pas présenté.",
+  "Les finitions extérieures (zips chevilles, bandes réfléchissantes, cordon logoté) paraissent propres et cohérentes avec la gamme Phenom Elite.",
+  "L'absence de vérification du code de référence impose un refus selon la règle stricte."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
