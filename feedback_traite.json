@@ -1,0 +1,17 @@
+[
+  {
+    "item_id": "11161606248",
+    "date": "2026-12-12 15:40",
+    "correction": "Noctali GX 80/149 : une photo sans rapport (plage) = annonce suspecte. L'IA renvoie maintenant « photo_sans_rapport » et une remarque « sans rapport / photo de plage… » écarte l'annonce (vinted_bot.py)."
+  },
+  {
+    "item_id": "11171863740",
+    "date": "2026-12-12 15:40",
+    "correction": "Pikachu 14/30 à 13 % de la cote : prix trop bas = carte mal identifiée ou faux. Sous 20 % de la cote l'annonce est désormais écartée (avant : seulement sous 10 %)."
+  },
+  {
+    "item_id": "11182217956",
+    "date": "2026-12-12 15:40",
+    "correction": "Rafflesia GX 211/236 (version alternative) à 18 % de la cote : même correction, sous 20 % de la cote l'annonce est écartée comme faux / mal identifiée."
+  }
+]

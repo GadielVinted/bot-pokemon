@@ -820,8 +820,12 @@ Réponds UNIQUEMENT en JSON avec ces clés :
 "tampon": true/false (tampon ou logo spécial imprimé : promo, prerelease, staff, Pokémon Together...),
 "faux_probable": true/false (couleurs délavées, police incorrecte, symbole d'énergie ou d'extension faux, carte dorée/métal,
   texte flou, bords trop blancs ou trop brillants, dos aux couleurs bizarres ou mal centré : regarde aussi le DOS s'il est en photo),
+"photo_sans_rapport": true/false (une des photos ne montre pas la carte ni son dos : paysage, plage, personne, animal, autre objet...),
 "confiance": nombre entre 0 et 1,
 "remarque": une phrase courte en français."""
+
+# « Mauvaise alerte » du 12/12 (Noctali GX 80/149 avec une photo de plage) : annonce suspecte
+SANS_RAPPORT_MOTS = ["sans rapport", "aucun rapport", "pas de rapport", "rien a voir", "hors sujet", "photo de plage"]
 
 
 def urls_photos_annonce(vinted, base, item_id, maxi=4):
@@ -971,9 +975,11 @@ def authenticity(text_norm, est, item, seller):
     if mots:
         faible.append("mots à surveiller : " + ", ".join(mots))
     pct = round(est["ratio"] * 100)
-    if est["ratio"] < 0.10:
+    # « Mauvaise alerte » du 12/12 : Pikachu 14/30 à 13 % et Rafflesia GX 211/236 à 18 % de la cote
+    # (vendeurs expérimentés) = carte mal identifiée ou faux : sous 20 % de la cote, on n'envoie plus.
+    if est["ratio"] < 0.20:
         fort.append(f"prix à {pct} % de la cote : trop bas pour être vrai (faux, arnaque ou carte mal identifiée)")
-    elif est["ratio"] < 0.20:
+    elif est["ratio"] < 0.25:
         faible.append(f"prix très bas ({pct} % de la cote)")
     if seller:
         fc = seller.get("feedback_count")
@@ -1728,6 +1734,10 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         if ia.get("faux_probable"):
             stats["IA : faux probable"] += 1
             print(f"  ❌ IA faux probable : {title} -> {ia.get('remarque')}")
+            return None
+        if ia.get("photo_sans_rapport") is True or find_words(norm(str(ia.get("remarque") or "")), SANS_RAPPORT_MOTS):
+            stats["IA : photo sans rapport avec la carte (annonce suspecte)"] += 1
+            print(f"  ❌ IA photo sans rapport : {title} -> {ia.get('remarque')}")
             return None
         lu = find_numbers(str(ia.get("numero_lu") or ""))
         if lu and lu[0] not in numbers:
