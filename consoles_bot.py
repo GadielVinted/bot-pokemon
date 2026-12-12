@@ -108,6 +108,9 @@ INTERDITS = [
     "headphone", "headphones", "earphones", "ags 004",
     # cartouche de triche vendue seule (« Action replay 3ds xl,3ds,dsi,ds lite et ds », 04/12)
     "action replay", "actionreplay", "game shark", "gameshark", "codebreaker", "code breaker", "powersaves", "power saves",
+    # chargeur vendu seul, en langue étrangère (« Caricabatterie Originale Nintendo 3DS XL/3DS/DSi/DSi XL », 12/12)
+    "caricabatterie", "caricabatteria", "caricatore", "alimentatore", "cavo", "charger", "charging", "ladegerat", "ladegeraet",
+    "netzteil", "oplader", "lader", "carregador",
 ]
 # annonces qui vendent une image / photo / objet décoratif au lieu de la vraie console ou du vrai jeu
 PAS_LE_PRODUIT = [
@@ -224,7 +227,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # allemand (« 17 Nintendo 3DS XL Spiele(6 davon ohne Hülle) », 09/12)
                  "spiele", "spiel", "davon", "ohne", "huelle", "hulle", "mit", "und", "gebraucht", "neuwertig", "ladekabel",
                  # allemand (« Nintendo 3 ds Gameboy advance sp lesen », 11/12)
-                 "lesen", "bitte", "beschreibung", "funktioniert", "verkaufe"]
+                 "lesen", "bitte", "beschreibung", "funktioniert", "verkaufe",
+                 # italien (« Caricabatterie Originale Nintendo 3DS XL… », 12/12)
+                 "caricabatterie", "caricabatteria", "caricatore", "alimentatore"]
 
 
 def etranger(titre):
