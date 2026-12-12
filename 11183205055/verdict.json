@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Le code style n'est lisible sur aucune étiquette en raison de la distance de prise de vue.",
+ "points": [
+  "Une seule photo globale est fournie, sans plan rapproché des détails techniques.",
+  "L'étiquette cartonnée et l'étiquette de composition sont visibles de loin mais les textes et codes restent illisibles.",
+  "Le logo Swoosh et la coupe générale paraissent cohérents, mais l'absence de vue nette empêche la vérification de la typographie.",
+  "Les zips de cheville et les ourlets caractéristiques du pantalon Phenom Elite ne sont pas visibles."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
