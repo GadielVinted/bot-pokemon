@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code de style est absente de l'unique photo fournie.",
+ "points": [
+  "Une seule photo d'ensemble de face est disponible, sans gros plan sur les détails techniques.",
+  "L'étiquette blanche intérieure de taille et de composition n'est pas montrée, rendant la lecture du code style impossible.",
+  "Les zips de cheville, les détails des cordons et les coutures intérieures ne peuvent pas être inspectés.",
+  "Conformément à la règle stricte, l'absence de vérification du code style empêche de valider l'authenticité."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
