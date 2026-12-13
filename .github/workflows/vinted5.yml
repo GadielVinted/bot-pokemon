@@ -1,0 +1,56 @@
+name: Bot 5 (clients potentiels pour les box)
+
+on:
+  schedule:
+    - cron: "9,24,39,54 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vinted-bot5
+  cancel-in-progress: false
+
+jobs:
+  surveiller:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Partir du dernier état
+        run: git pull --ff-only origin main || true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Lancer le bot
+        run: python -u clients_bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_TOKEN_5: ${{ secrets.TELEGRAM_TOKEN_5 }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BOUCLE_MINUTES: "50"
+          PAUSE_SECONDES: "60"
+
+      - name: Sauvegarder
+        if: always()
+        run: |
+          git config user.name "vinted-bot"
+          git config user.email "vinted-bot@users.noreply.github.com"
+          mkdir -p /tmp/etat5 && cp -f clients_seen.json feedback.json /tmp/etat5/ 2>/dev/null || true
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp -f /tmp/etat5/clients_seen.json . 2>/dev/null || true
+            python fusion.py /tmp/etat5
+            for f in clients_seen.json feedback.json; do [ -f "$f" ] && git add "$f"; done
+            git diff --cached --quiet && break
+            git commit -q -m "Bot 5 : mise à jour automatique"
+            git push -q origin HEAD:main && break
+            sleep 5
+          done

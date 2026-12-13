@@ -1,0 +1,28 @@
+{
+  "_aide": "Bot 5 (clients potentiels pour les box). Modifie librement les messages ci-dessous : c'est le texte proposé dans chaque alerte, à copier dans Vinted. Mets le lien de ton dressing Vinted dans ma_boutique pour qu'il soit ajouté à la fin des messages. niveau_min : 3 = seulement cadeaux / box, 2 = + cartes en général, 1 = + cartes précises et échanges.",
+  "ma_boutique": "",
+  "mon_login": "",
+  "niveau_min": 2,
+  "anciennete_max_jours": 45,
+  "pays": ["FR", "BE", "LU", "MC", "CH"],
+  "max_alertes_par_passage": 8,
+  "recontacter_apres_jours": 30,
+  "recherches": [
+    {"texte": "recherche carte pokemon", "site": "fr"},
+    {"texte": "recherche cartes pokemon", "site": "fr"},
+    {"texte": "recherche pokemon", "site": "fr"},
+    {"texte": "cherche carte pokemon", "site": "fr"},
+    {"texte": "cherche pokemon", "site": "fr"},
+    {"texte": "recherche box pokemon", "site": "fr"},
+    {"texte": "recherche booster pokemon", "site": "fr"},
+    {"texte": "recherche lot pokemon", "site": "fr"},
+    {"texte": "recherche cadeau pokemon", "site": "fr"},
+    {"texte": "recherche carte pokemon", "site": "be"},
+    {"texte": "cherche pokemon", "site": "be"}
+  ],
+  "messages": {
+    "cadeau": "Bonjour 😊 J'ai vu que vous cherchiez des cartes Pokémon à offrir. Je prépare des box Pokémon (cartes, holos, rares…) qui font toujours plaisir, et je peux en faire une selon votre budget. Ça vous intéresse ?",
+    "box": "Bonjour 😊 Vous cherchez une box Pokémon ? J'en vends justement (cartes, holos, rares…) et je peux vous faire un bon prix. Vous voulez que je vous montre ?",
+    "cartes": "Bonjour 😊 J'ai vu votre recherche de cartes Pokémon. Je vends des box avec plein de cartes (holos, reverses, ex…), c'est souvent plus avantageux que de les acheter une par une. Ça vous intéresse ?"
+  }
+}
