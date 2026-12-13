@@ -116,7 +116,9 @@ INTERDITS = [
 PAS_LE_PRODUIT = [
     "image", "images", "photo", "photos de", "photographie", "imprime", "imprimee", "impression", "poster", "affiche",
     "tableau", "cadre", "dessin", "illustration", "papier", "pdf", "fichier", "telechargement", "telecharger",
-    "maquette", "miniature", "porte cle", "porte cles", "jouet", "factice", "replique", "lego", "deco", "decoration",
+    "maquette", "miniature",
+    # « Urna Game Boy Color » (urne / vitrine d'exposition, pas la console) envoyé le 13/12
+    "urna", "urne", "vitrine", "display case", "porte cle", "porte cles", "jouet", "factice", "replique", "lego", "deco", "decoration",
     "carte cadeau", "code", "compte", "abonnement", "ce n est pas", "pas la console", "pas le jeu", "uniquement la photo",
     "seulement la photo", "ceci est une", "arnaque", "brique", "plastique", "faux", "demo", "display", "presentoir",
 ]
@@ -194,7 +196,9 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # « Corpse party blood drive PlayStation vita sigillato » (jeu seul, en italien) envoyé le 11/12
             "corpse party", "blood drive", "sigillato", "sigillata", "sigillati",
             # « Bard's gold sur ps vita » (jeu seul) envoyé le 11/12
-            "bard s gold", "bards gold", "bard gold"]
+            "bard s gold", "bards gold", "bard gold",
+            # « Zelda DX Nintendo Gameboy Color » (jeu seul) envoyé le 13/12
+            "zelda", "link s awakening dx", "links awakening dx"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 
