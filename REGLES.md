@@ -79,3 +79,17 @@
 ## Bot 4 — RÈGLE ACTUELLE (09/12 à 20 h 56, URGENT) : remplace les précédentes pour le bot 4
 - UNIQUEMENT les Nike PHENOM ELITE (pantalon / jogging), TAILLE M, AUTHENTIQUES (vérification photos Gemini), prix ≤ 90 € frais compris.
 - Toutes les annonces conformes, y compris celles déjà en ligne. Le bot doit en envoyer le plus possible.
+
+## Bot 5 : clients potentiels pour les box Pokémon (ajouté le 13/12)
+- But : trouver des ACHETEURS pour les box Pokémon. Le bot repère sur Vinted (FR + BE) les annonces « je recherche… »
+  de personnes qui veulent acheter des cartes, une box ou un cadeau Pokémon, et les envoie sur Telegram
+  avec un message tout prêt à copier (modifiable dans clients_config.json).
+- Le bot n'écrit JAMAIS lui-même aux membres Vinted : c'est le propriétaire qui contacte, à la main.
+- Niveaux : 🔥 3 = cadeau (enfant, Noël, anniversaire…) ou box ; ⭐ 2 = cartes en général (lot, boosters…) ;
+  🔎 1 = carte précise ou échange (pas envoyé par défaut, niveau_min = 2).
+- Jamais : annonces de VENTE (« carte très recherchée », « vous recherchez ? », box d'un concurrent),
+  acheteurs professionnels (rachat de collections, paiement cash…), autres jeux (One Piece…),
+  annonces de plus de 45 jours, membres hors FR / BE / LU / MC / CH, deux fois la même annonce,
+  la même personne plus d'une fois en 30 jours.
+- Au plus 8 alertes par passage (le reste part aux passages suivants).
+- Workflow vinted5.yml, token TELEGRAM_TOKEN_5 (sans ce secret, les pistes arrivent sur le bot 1 avec l'étiquette « [Bot 5 · clients box] »).
