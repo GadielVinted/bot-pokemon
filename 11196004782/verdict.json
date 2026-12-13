@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon est authentique, avec un code style HF7454-053 parfaitement cohérent et des finitions impeccables.",
+ "points": [
+  "Code style HF7454-053 parfaitement lisible sur l'étiquette intérieure de production, correspondant précisément au pantalon de running Nike Phenom Elite.",
+  "Cordons plats d'origine avec marquage 'NIKE RUNNING' propre et net.",
+  "Étiquettes de taille thermocollée et d'entretien avec typographie, logos et mentions conformes aux productions Nike récentes (FA24).",
+  "Coupe, empiècements en maille technique quadrillée et coutures d'assemblage d'excellente facture."
+ ],
+ "code_style_lu": "HF7454-053",
+ "par": "Gemini (gemini-flash-latest)"
+}
