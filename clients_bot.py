@@ -52,6 +52,19 @@ VENDEUR_RES = [
     re.compile(rf"(?<![a-z])(?:{VERBE})\s+(?:par\s+les|des|chez\s+les)\s+(?:collectionneurs|fans|joueurs|dresseurs)(?![a-z])"),
     re.compile(r"(?<![a-z])(?:cherchez|recherchez|cherches|recherches)\s+(?:vous|tu)(?![a-z])"),
 ]
+# cartes Dresseur dont le NOM contient « recherche » (« Recherche d'Énergie Pro », « Recherches Professorales »,
+# « La recherche du Prof. Chen », « La recherche d'Amelle ») : vues comme des acheteurs au 1er essai (13/12)
+CARTES_RECHERCHE_RE = re.compile(
+    r"(?<![a-z])(?:la\s+)?recherches?\s+(?:d\s*energie(?:\s+pro)?|professorales?|du\s+(?:prof|professeur|dr|docteur)(?:\s+[a-z]+)?|"
+    r"d\s*amelle|de\s+(?:terrain|fossiles?))(?![a-z])")
+# pas une carte : livres « Cherche et trouve Pokémon » / « À la recherche des Pokémon légendaires de Galar » (13/12),
+# figurines, peluches, jeux vidéo… ce ne sont pas des clients pour une box de cartes
+PAS_DES_CARTES_MOTS = ["cherche et trouve", "livre", "livres", "legendaires de galar", "stickers", "autocollants", "album",
+                       "panini", "bd", "manga", "mangas", "puzzle", "figurine", "figurines", "peluche", "peluches",
+                       "doudou", "jeu video", "jeux video", "switch", "3ds", "game boy", "gameboy", "nintendo",
+                       "costume", "deguisement", "pyjama", "t shirt", "sweat", "casquette", "lego", "playmobil"]
+# « Recherche box Harry Potter, échange contre du Pokémon » (13/12) : la personne PROPOSE du Pokémon, elle ne l'achète pas
+CONTRE_POKEMON_RE = re.compile(r"(?<![a-z])contre\s+(?:du|des|de|d|mes|ma|mon|ses)?\s*(?:cartes?\s+)?pokemons?(?![a-z])")
 # acheteurs professionnels (« J'achète vos collections, paiement cash ») : ce ne sont pas des clients pour une box
 PRO_MOTS = ["rachat", "rachete", "rachetons", "j achete", "achete vos", "achete toutes", "achete tout", "achat de collection",
             "achat collection", "achat collections", "achete collection", "achete collections", "je reprends", "reprise",
@@ -79,9 +92,19 @@ BOX_MOTS = ["box", "boxs", "boxes", "boite", "boites", "mystere", "mystery", "su
             "coffrets", "colis", "paquet surprise", "lot surprise"]
 CARTES_MOTS = ["carte", "cartes", "lot", "lots", "booster", "boosters", "vrac", "collection", "commencer", "debuter",
                "debutant", "holo", "holos", "rare", "rares", "beaucoup de cartes", "plein de cartes", "classeur"]
-PRECISE_MOTS = ["psa", "pca", "cgc", "ccc", "bgs", "gradee", "gradees", "alt art", "illustration rare", "sar", "sir",
-                "full art", "gold", "secrete", "set complet", "promo", "japonaise precise", "edition 1", "1ere edition",
-                "premiere edition", "set de base", "wizards"]
+# la personne veut une carte ou une série PRÉCISE (lu dans la description) : pas une cliente pour une box mystère
+PRECISE_DESC_MOTS = ["ar", "sar", "sir", "ir", "chr", "csr", "sfa", "alt art", "alternative", "psa", "pca", "cgc", "ccc",
+                     "bgs", "gradee", "gradees", "cardmarket", "reprint", "reprints", "masterball", "master ball",
+                     "set complet", "1ere edition", "premiere edition", "edition 1", "set de base", "wizards"]
+# mots d'un titre de recherche « générale » (« Cherche carte pokémon 2€ max ») ; tout autre mot (« règne delta »,
+# « 30 jap », « SFA fable nébuleuse », « Dracaufeu ») veut dire que la personne cherche quelque chose de précis (13/12)
+GENERIQUES = set("""recherche recherches cherche cherches recherchons cherchons je j moi nous on bonjour hello salut cc
+de des du d la le les l un une carte cartes pokemon pokemons pkmn lot lots booster boosters svp s il vous plait urgent
+max maximum mini minimum euros euro eur e prix petit petite petits petites pas cher chere chers neuf neuve neufs neuves
+bon bonne etat ou et en pour a au aux avec sans sur dans ce cet cette ces mon ma mes ton ta tes son sa ses tout toute
+toutes tous type quelques plusieurs beaucoup plein vrac collection collectionneur collectionneuse fr francaise francaises
+francais holo holos reverse reverses rare rares brillante brillantes speciale speciales ex gx vmax vstar mega c est ca
+qui que quoi y ok achat acheter achete acheterai cherchant via possible possibles divers diverses toute any""".split())
 ECHANGE_MOTS = ["echange", "echanges", "echanger", "troc", "trade"]
 
 NIVEAUX = {3: "🔥 <b>CLIENT TRÈS INTÉRESSANT</b>", 2: "⭐ <b>CLIENT POTENTIEL</b>", 1: "🔎 <b>Piste</b>"}
@@ -92,7 +115,8 @@ RAISONS = {"cadeau": "cherche un <b>cadeau</b> Pokémon", "box": "cherche une <b
 
 def a_l_intention_d_acheter(tn):
     """Vrai si le titre (normalisé) est celui d'une personne qui CHERCHE à acheter, faux si c'est un vendeur."""
-    if any(rx.search(tn) for rx in VENDEUR_RES):
+    tn = CARTES_RECHERCHE_RE.sub(" ", tn)
+    if vb.find_words(tn, ["cherche et trouve"]) or any(rx.search(tn) for rx in VENDEUR_RES):
         return False
     return any(rx.search(tn) for rx in INTENTION_RES)
 
@@ -100,29 +124,51 @@ def a_l_intention_d_acheter(tn):
 def classer(titre, texte_n):
     """(niveau, type) : 3 = cadeau / box, 2 = cartes en général, 1 = carte précise / échange."""
     titre_n = vb.norm(titre)
-    cadeau = vb.find_words(texte_n, CADEAU_MOTS) or AGE_RE.search(texte_n)
-    box = vb.find_words(texte_n, BOX_MOTS)
-    if cadeau:
-        return 3, "cadeau"
-    if box:
-        return 3, "box"
-    precise = vb.find_numbers(titre) or vb.find_words(titre_n, PRECISE_MOTS)
-    if precise and not vb.find_words(titre_n, ["lot", "lots", "vrac", "plein", "beaucoup", "collection"]):
-        return 1, "precise"
+    if vb.find_words(texte_n, CADEAU_MOTS) or AGE_RE.search(texte_n):
+        return 3, "cadeau"  # un cadeau, même pour une carte précise : une box peut faire l'affaire
     if vb.find_words(titre_n, ECHANGE_MOTS) and not vb.find_words(titre_n, ["achat", "acheter", "achete"]):
         return 1, "echange"
+    titre_sans_carte = CARTES_RECHERCHE_RE.sub(" ", titre_n)
+    precis = [w for w in titre_sans_carte.split() if w not in GENERIQUES and w not in BOX_MOTS
+              and not w.isdigit() and len(w) > 1]
+    description = texte_n[len(titre_n):]
+    # « Recherche ce coffret Kit de Ligue Play » : produit précis, pas une box mystère (13/12)
+    if precis or vb.find_numbers(titre) or vb.find_words(description, PRECISE_DESC_MOTS):
+        return 1, "precise"
+    if vb.find_words(texte_n, BOX_MOTS):
+        return 3, "box"
     return 2, "cartes"
+
+
+IDS_PAR_JOUR = 13.0e6  # ~13 millions de nouvelles annonces Vinted par jour (relevés des box, 29/11 → 12/12)
+_PHOTO_MONTREE = []
 
 
 def horodatage(raw):
     """Date de mise en ligne de l'annonce (heure de la 1re photo), ou None."""
     ph = raw.get("photo") if isinstance(raw.get("photo"), dict) else {}
+    if DEBUG and not _PHOTO_MONTREE:
+        _PHOTO_MONTREE.append(1)
+        print("  Champ photo d'une annonce :", json.dumps(ph, ensure_ascii=False)[:600])
     ts = (ph.get("high_resolution") or {}).get("timestamp")
     try:
         ts = float(ts)
         return ts if 1.4e9 < ts < time.time() + JOUR else None
     except (TypeError, ValueError):
         return None
+
+
+def vitesse_ids(etat, id_max):
+    """Nombre de nouvelles annonces Vinted par jour, recalculé avec les plus grands numéros vus au fil des jours."""
+    reperes = [r for r in etat.get("reperes", []) if time.time() - r[0] < 60 * JOUR]
+    if not reperes or time.time() - reperes[-1][0] > 6 * 3600:
+        reperes.append([time.time(), id_max])
+    etat["reperes"] = reperes[-300:]
+    t0, i0 = reperes[0]
+    jours = (time.time() - t0) / JOUR
+    if jours >= 1 and id_max > i0:
+        return min(50e6, max(3e6, (id_max - i0) / jours))
+    return IDS_PAR_JOUR
 
 
 def drapeau(iso):
@@ -140,7 +186,9 @@ def depuis(ts):
         return f"il y a {max(1, int(s // 60))} min"
     if s < 2 * JOUR:
         return f"il y a {int(s // 3600)} h"
-    return f"il y a {int(s // JOUR)} jours"
+    if s < 60 * JOUR:
+        return f"il y a {int(s // JOUR)} jours"
+    return f"il y a {int(s // (30 * JOUR))} mois"
 
 
 def texte_a_envoyer(cfg, type_):
@@ -166,7 +214,7 @@ def construire_message(piste, cfg):
         qui.append(f"{piste['evaluations']} évaluation(s)")
     lignes.append(" · ".join(qui))
     if depuis(piste.get("ts")):
-        lignes.append(f"🕒 annonce publiée {depuis(piste['ts'])}")
+        lignes.append(f"🕒 annonce publiée {'environ ' if piste.get('ts_estime') else ''}{depuis(piste['ts'])}")
     if piste.get("prix") and piste["prix"] >= 2:
         lignes.append(f"💶 prix affiché (souvent son budget) : {vb.euros(piste['prix'])}")
     lignes.append("✉️ Message prêt, appuie dessus pour le copier :")
@@ -187,6 +235,12 @@ def analyser(it, base, cfg, vinted, stats):
         return None
     if (vb.find_words(tn, vb.AUTRES_TCG_MOTS) or vb.AUTRES_TCG_RE.search(tn)) and not vb.find_words(tn, POKEMON_MOTS):
         stats["autre jeu que Pokémon"] += 1
+        return None
+    if CONTRE_POKEMON_RE.search(tn):
+        stats["propose du Pokémon en échange"] += 1
+        return None
+    if vb.find_words(tn, PAS_DES_CARTES_MOTS):
+        stats["livre / figurine / jeu vidéo, pas des cartes"] += 1
         return None
     ts = it.get("_ts")
     if ts and time.time() - ts > float(cfg["anciennete_max_jours"]) * JOUR:
@@ -224,7 +278,7 @@ def analyser(it, base, cfg, vinted, stats):
         "item_id": str(it["id"]), "user_id": uid, "login": profil.get("login") or login, "pays": pays,
         "ville": profil.get("city"), "evaluations": profil.get("feedback_count"),
         "titre": titre, "description": desc, "url": it.get("url") or f"{base}/items/{it['id']}",
-        "prix": prix, "ts": ts, "niveau": niveau, "type": type_, "trouve": time.time(),
+        "prix": prix, "ts": ts, "ts_estime": bool(it.get("_ts_estime")), "niveau": niveau, "type": type_, "trouve": time.time(),
     }
 
 
@@ -277,13 +331,27 @@ def main():
             print("  boutons Telegram non lus :", ex)
 
     en_attente = {p["item_id"] for p in attente}
+    resultats = []
     for r in cfg["recherches"]:
         base = SITES.get(r.get("site", "fr"), SITES["fr"])
         try:
-            items = chercher(vinted, base, r["texte"], 1 if deja_lance else 3)
+            resultats.append((r, base, chercher(vinted, base, r["texte"], 1 if deja_lance else 3)))
         except Exception as ex:
             print(f"  « {r['texte']} » ({r.get('site', 'fr')}) : erreur recherche {ex}")
-            continue
+        time.sleep(2)
+    # âge d'une annonce sans date : les numéros Vinted croissent d'environ 13 millions par jour,
+    # et le plus grand numéro vu dans les annonces les plus récentes correspond à « maintenant »
+    ids = [int(it["id"]) for _r, _b, items in resultats for it in items if str(it["id"]).isdigit()]
+    if ids:
+        id_max = max(ids)
+        vitesse = vitesse_ids(etat, id_max)
+        for _r, _b, items in resultats:
+            for it in items:
+                if not it.get("_ts") and str(it["id"]).isdigit():
+                    it["_ts"] = time.time() - max(0, id_max - int(it["id"])) / vitesse * JOUR
+                    it["_ts_estime"] = True
+
+    for r, base, items in resultats:
         nouveaux = 0
         for it in items:
             iid = str(it["id"])
@@ -303,7 +371,6 @@ def main():
                 en_attente.add(iid)
                 stats["pistes trouvées"] += 1
         print(f"  « {r['texte']} » ({r.get('site', 'fr')}) : {len(items)} annonces, {nouveaux} nouvelles")
-        time.sleep(2)
 
     # envoi : les meilleures pistes et les plus récentes d'abord, sans inonder Telegram
     attente.sort(key=lambda p: (p["niveau"], p.get("ts") or p["trouve"]), reverse=True)
