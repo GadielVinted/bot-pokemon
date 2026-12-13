@@ -97,11 +97,12 @@ PRECISE_DESC_MOTS = ["ar", "sar", "sir", "ir", "chr", "csr", "sfa", "alt art", "
                      "bgs", "gradee", "gradees", "cardmarket", "reprint", "reprints", "masterball", "master ball",
                      "set complet", "1ere edition", "premiere edition", "edition 1", "set de base", "wizards"]
 # mots d'un titre de recherche « générale » (« Cherche carte pokémon 2€ max ») ; tout autre mot (« règne delta »,
-# « 30 jap », « SFA fable nébuleuse », « Dracaufeu ») veut dire que la personne cherche quelque chose de précis (13/12)
+# « 30 jap », « SFA fable nébuleuse », « Dracaufeu », « ces 3 cartes » montrées en photo) veut dire que la personne
+# cherche quelque chose de précis (13/12)
 GENERIQUES = set("""recherche recherches cherche cherches recherchons cherchons je j moi nous on bonjour hello salut cc
 de des du d la le les l un une carte cartes pokemon pokemons pkmn lot lots booster boosters svp s il vous plait urgent
 max maximum mini minimum euros euro eur e prix petit petite petits petites pas cher chere chers neuf neuve neufs neuves
-bon bonne etat ou et en pour a au aux avec sans sur dans ce cet cette ces mon ma mes ton ta tes son sa ses tout toute
+bon bonne etat ou et en pour a au aux avec sans sur dans mon ma mes ton ta tes son sa ses tout toute
 toutes tous type quelques plusieurs beaucoup plein vrac collection collectionneur collectionneuse fr francaise francaises
 francais holo holos reverse reverses rare rares brillante brillantes speciale speciales ex gx vmax vstar mega c est ca
 qui que quoi y ok achat acheter achete acheterai cherchant via possible possibles divers diverses toute any""".split())
@@ -141,15 +142,11 @@ def classer(titre, texte_n):
 
 
 IDS_PAR_JOUR = 13.0e6  # ~13 millions de nouvelles annonces Vinted par jour (relevés des box, 29/11 → 12/12)
-_PHOTO_MONTREE = []
 
 
 def horodatage(raw):
-    """Date de mise en ligne de l'annonce (heure de la 1re photo), ou None."""
+    """Date de mise en ligne de l'annonce si Vinted la donne (au 13/12 elle n'y est pas : âge estimé par le numéro)."""
     ph = raw.get("photo") if isinstance(raw.get("photo"), dict) else {}
-    if DEBUG and not _PHOTO_MONTREE:
-        _PHOTO_MONTREE.append(1)
-        print("  Champ photo d'une annonce :", json.dumps(ph, ensure_ascii=False)[:600])
     ts = (ph.get("high_resolution") or {}).get("timestamp")
     try:
         ts = float(ts)
@@ -411,7 +408,8 @@ def main():
     etat["vus"] = dict(sorted(((k, t) for k, t in vus.items() if maintenant - t < 120 * JOUR),
                               key=lambda kv: kv[1])[-30000:])
     etat["contacts"] = {k: t for k, t in contacts.items() if maintenant - t < 180 * JOUR}
-    etat["premier_passage_fait"] = True
+    if any(items for _r, _b, items in resultats):
+        etat["premier_passage_fait"] = True  # sinon (Vinted bloqué) on refera le parcours en profondeur
     vb.ecrire_json(ETAT_FILE, etat)
     print("Bilan :", dict(stats) or "rien de nouveau")
 
