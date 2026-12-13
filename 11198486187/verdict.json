@@ -1,0 +1,14 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "L'article présente toutes les caractéristiques conformes et officielles du modèle Nike Phenom Elite.",
+ "points": [
+  "L'étiquette intérieure est parfaitement visible et affiche le code style FB8016-063 correspondant au modèle",
+  "Le marquage réfléchissant et le logo Swoosh sont propres et bien proportionnés",
+  "Les cordons de serrage portent l'inscription 'NIKE RUNNING' avec une typographie nette",
+  "Les zips de cheville et les finitions des bas de jambes sont conformes au design original",
+  "La texture du tissu texturé et les empiècements des poches correspondent exactement au modèle Phenom Elite"
+ ],
+ "code_style_lu": "FB8016-063",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
