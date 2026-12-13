@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style correspond à un autre produit Nike et l'annonce contient une image promotionnelle générique.",
+ "points": [
+  "L'étiquette intérieure affiche le code style FB8016-063 qui ne correspond pas au modèle Phenom Elite annoncé.",
+  "La taille sur l'étiquette indique 'L' alors que l'annonce mentionne la taille 'M'.",
+  "La dernière photo est une image publicitaire générique sans rapport avec le produit.",
+  "Incohérences multiples entre l'annonce et les éléments visuels fournis."
+ ],
+ "code_style_lu": "FB8016-063",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
