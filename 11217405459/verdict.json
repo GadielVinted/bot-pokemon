@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Aucun signe de faux mais code style non visible et étiquette indiquant XL",
+ "points": [
+  "Cordons imprimés « NIKE RUNNING » nets",
+  "Swoosh réfléchissant et tissu Phenom cohérents",
+  "Étiquette col Dri-FIT taille XL/TG/EG (annonce dit M) : vérifier la taille",
+  "Code style non visible"
+ ],
+ "par": "Claude"
+}
