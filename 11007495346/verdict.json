@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente toutes les caractéristiques authentiques du modèle Nike Phenom Elite avec un code style valide.",
+ "points": [
+  "Étiquette intérieure avec code style CU5901-010 parfaitement cohérent avec le modèle Nike Phenom Elite",
+  "Présence des zips de cheville et bandes réfléchissantes conformes au design d'origine",
+  "Swoosh et typographie imprimés proprement sur les photos",
+  "Détails des poches et empiècements techniques fidèles au modèle Wild Run"
+ ],
+ "code_style_lu": "CU5901-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
