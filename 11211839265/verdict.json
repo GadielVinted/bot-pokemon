@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure comportant le code de style est absente des photos, ce qui ne permet pas de confirmer l'authenticité selon la règle stricte.",
+ "points": [
+  "Aucune étiquette intérieure blanche (taille, composition, code de style) n'est visible sur les photos fournies.",
+  "Le Swoosh et les bandes réfléchissantes aux chevilles sont nets, bien proportionnés et correctement placés.",
+  "Les cordons de serrage avec lettrage Nike Running et les zips de poches et de chevilles semblent conformes aux standards de la gamme Phenom Elite."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
