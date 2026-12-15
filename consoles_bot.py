@@ -198,7 +198,13 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # « Bard's gold sur ps vita » (jeu seul) envoyé le 11/12
             "bard s gold", "bards gold", "bard gold",
             # « Zelda DX Nintendo Gameboy Color » (jeu seul) envoyé le 13/12
-            "zelda", "link s awakening dx", "links awakening dx"]
+            "zelda", "link s awakening dx", "links awakening dx",
+            # « Shiren the Wanderer: The Tower of Fortune and the Dice of Fate PlayStation Vita » (jeu seul) envoyé le 15/12
+            "shiren", "wanderer", "mystery dungeon", "donjon mystere"]
+# plateformes / vocabulaire console : un titre « Nom du jeu: sous-titre » qui ne commence par aucun de ces mots est un jeu
+MOTS_PLATEFORME = ["ps vita", "psvita", "vita", "psp", "playstation", "ps4", "ps5", "xbox", "switch", "nintendo", "3ds",
+                   "2ds", "ds", "ds lite", "game boy", "gameboy", "gba", "gbc", "gamecube", "game cube", "steam deck",
+                   "console", "consoles", "sony", "pokemon"]
 SAUF_JEU = ["game boy", "gameboy", "gamecube", "game cube"]
 
 
@@ -207,6 +213,17 @@ def est_un_jeu(tn):
     for m in SAUF_JEU:
         t = t.replace(m, " ")
     return bool(vb.find_words(t, MOTS_JEU)) and not vb.find_words(tn, ["console", "consoles"])
+
+
+def titre_de_jeu(titre):
+    """« Shiren the Wanderer: The Tower of Fortune… PlayStation Vita » : nom de jeu suivi d'un sous-titre."""
+    titre = titre or ""
+    if ":" not in titre:
+        return False
+    avant = vb.norm(titre.split(":", 1)[0])
+    if not avant.strip() or vb.find_words(avant, MOTS_PLATEFORME):
+        return False
+    return not vb.find_words(vb.norm(titre), ["console", "consoles"])
 
 
 # jeu en version étrangère (« Pokemon Cristal Versión ») : accents espagnols vérifiés sur le titre brut
@@ -297,7 +314,7 @@ def main():
             prix = vb.amount(item.get("total_item_price")) or vb.amount(item.get("price"))
             if not prix:
                 continue
-            if type_console and est_un_jeu(tn):
+            if type_console and (est_un_jeu(tn) or titre_de_jeu(item.get("title"))):
                 stats["jeu, pas la console"] += 1
                 continue
             if etranger(item.get("title")):
