@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style présent sur l'étiquette ne correspond pas au modèle Nike Phenom Elite.",
+ "points": [
+  "L'étiquette intérieure est visible mais le code style indiqué (448599-132) est incorrect pour ce modèle.",
+  "Les cordons de serrage comportent l'inscription 'NIKE RUNNING' propre aux modèles authentiques de la gamme.",
+  "Le logo Swoosh et les impressions thermocollées présentent une typographie nette.",
+  "Les zips de cheville et les bandes réfléchissantes sont conformes aux spécifications du pantalon de running."
+ ],
+ "code_style_lu": "448599-132",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
