@@ -1514,7 +1514,8 @@ Réponds UNIQUEMENT en JSON :
 "certificat": le numéro de certificat lisible sur l'étiquette ou "",
 "carte": le nom de la carte écrit sur l'étiquette ou "",
 "langue": "fr", "ja", "en", "autre" ou "?" (langue de la CARTE dans le boîtier ; l'étiquette PSA écrit JAPANESE / FRENCH pour ces langues),
-"faux_probable": true/false (étiquette à la mauvaise police, hologramme absent, boîtier mal moulé, numéro incohérent),
+"faux_probable": true/false (étiquette à la mauvaise police, hologramme absent, boîtier mal moulé, numéro incohérent ;
+NB : les certificats PSA récents ont 9 chiffres, c'est normal et ce n'est PAS à lui seul un signe de faux),
 "confiance": 0 à 1,
 "remarque": une phrase courte en français."""
 
