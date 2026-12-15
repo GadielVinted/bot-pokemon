@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente toutes les caractéristiques conformes du Nike Phenom Elite avec une étiquette et un code style valides.",
+ "points": [
+  "Étiquette de composition intérieure bien visible avec un code style cohérent (DD0834-010)",
+  "Présence des marquages Nike Running sur les cordons de serrage plats",
+  "Poches zippées et empiècements techniques typiques du modèle Phenom Elite",
+  "Swoosh réfléchissant et finitions des zips de cheville conformes"
+ ],
+ "code_style_lu": "DD0834-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
