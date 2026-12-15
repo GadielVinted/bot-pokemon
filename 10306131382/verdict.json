@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure comportant le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "Présence de photos de l'article sous plusieurs angles (avant, arrière, bas des jambes).",
+  "Marquage thermique Dri-Fit ADV visible à l'intérieur mais absence de l'étiquette avec le code style.",
+  "Impossibilité de vérifier le code style requis selon la règle stricte d'authentification."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}

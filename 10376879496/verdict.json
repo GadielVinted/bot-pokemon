@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure n'étant pas visible, l'authentification est impossible selon les règles strictes.",
+ "points": [
+  "Étiquette de composition et code style introuvables sur les photos",
+  "Swoosh et finitions visuellement propres sans défaut évident de contrefaçon",
+  "Présence d'une étiquette cartonnée extérieure mais code non lisible",
+  "Impossibilité de confirmer le modèle exact sans lecture du code style"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
