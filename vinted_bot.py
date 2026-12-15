@@ -1473,6 +1473,12 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     if titre_hors_pokemon_ou_anglais(title):
         stats["slab : langue non voulue ou inconnue"] += 1
         return None
+    # Possessif italien (« Reshiram di N (sv9 109) PSA 10 », envoyée au bot 2 le 15/12) = carte italienne
+    # (en français : « Reshiram de N »). Une carte japonaise annoncée en italien reste acceptée si « jap » est écrit.
+    if find_words(tn, ["di", "della", "delle", "dello", "dei"]) and not (
+            find_words(tn, LANG_MOTS["ja"]) or JP_RE.search(tn) or re.search(r"[぀-ヿ一-鿿]", title)):
+        stats["slab : langue non voulue ou inconnue"] += 1
+        return None
     # « Mew ex 152/128 – FR – Potentiel PSA 10 » : carte brute, pas un slab (envoyée au bot 2 le 29/11)
     if POTENTIEL_RE.search(tn):
         stats["slab : pas une vraie PSA"] += 1
