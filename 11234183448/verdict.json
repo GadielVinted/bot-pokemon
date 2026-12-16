@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Étiquette CU5504-010 (coloris noir) sur un pantalon gris à empiècements tissés noirs : code incohérent avec l'article.",
+ "points": [
+  "Code lu : CU5504-010, qui correspond au coloris noir du Phenom Elite, pas à ce gris",
+  "Panneaux avant tissés noirs non conformes au Phenom Elite CU5504",
+  "Étiquette datée 2409 alors que la référence CU5504 date de 2020",
+  "Zips de cheville et cordons imprimés corrects en apparence",
+  "Swoosh et marquages imprimés nets"
+ ],
+ "par": "Claude"
+}
