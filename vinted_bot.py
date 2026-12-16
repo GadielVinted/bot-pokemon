@@ -351,6 +351,11 @@ class Catalogue:
 
     def species_names(self, dex_id):
         especes = self.cache.setdefault("especes2", {})
+        # TCGdex donne parfois un n° décimal (384.1 = variante « Delta ») : PokéAPI répond 403
+        try:
+            dex_id = int(float(dex_id))
+        except (TypeError, ValueError):
+            return []
         if str(dex_id) in especes:
             return especes[str(dex_id)]
         data = self.get_json(f"{POKEAPI}/{dex_id}") or {}
