@@ -200,7 +200,9 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # « Zelda DX Nintendo Gameboy Color » (jeu seul) envoyé le 13/12
             "zelda", "link s awakening dx", "links awakening dx",
             # « Shiren the Wanderer: The Tower of Fortune and the Dice of Fate PlayStation Vita » (jeu seul) envoyé le 15/12
-            "shiren", "wanderer", "mystery dungeon", "donjon mystere"]
+            "shiren", "wanderer", "mystery dungeon", "donjon mystere",
+            # « Ninja Gaiden Sigma Plus - PS Vita » (jeu seul) envoyé le 16/12
+            "ninja gaiden", "dead or alive", "dynasty warriors", "one piece", "attack on titan", "monster hunter"]
 # plateformes / vocabulaire console : un titre « Nom du jeu: sous-titre » qui ne commence par aucun de ces mots est un jeu
 MOTS_PLATEFORME = ["ps vita", "psvita", "vita", "psp", "playstation", "ps4", "ps5", "xbox", "switch", "nintendo", "3ds",
                    "2ds", "ds", "ds lite", "game boy", "gameboy", "gba", "gbc", "gamecube", "game cube", "steam deck",
@@ -215,9 +217,31 @@ def est_un_jeu(tn):
     return bool(vb.find_words(t, MOTS_JEU)) and not vb.find_words(tn, ["console", "consoles"])
 
 
+MOTS_DESCRIPTIFS = ["neuf", "neuve", "tres bon etat", "bon etat", "comme neuf", "occasion", "complet", "complete", "bundle",
+                    "pack", "lot", "edition", "limitee", "noir", "noire", "blanc", "blanche", "bleu", "rouge", "rose",
+                    "gris", "argent", "violet", "vert", "jaune", "orange", "oled", "lite", "slim", "pro", "xl", "sp",
+                    "digital", "digitale", "lecteur", "go", "to"]
+
+
+def titre_jeu_tiret(titre):
+    """« Ninja Gaiden Sigma Plus - PS Vita » (16/12) : nom de jeu puis « - plateforme » seule."""
+    morceaux = [m for m in (titre or "").replace("–", "-").split(" - ")]
+    if len(morceaux) != 2:
+        return False
+    avant, apres = vb.norm(morceaux[0]), vb.norm(morceaux[1])
+    if len(avant.split()) < 2 or vb.find_words(avant, MOTS_PLATEFORME + MOTS_DESCRIPTIFS):
+        return False
+    reste = " " + apres + " "
+    for m in sorted(MOTS_PLATEFORME, key=len, reverse=True):
+        reste = reste.replace(" " + m + " ", " ")
+    return bool(apres.strip()) and not reste.strip()
+
+
 def titre_de_jeu(titre):
     """« Shiren the Wanderer: The Tower of Fortune… PlayStation Vita » : nom de jeu suivi d'un sous-titre."""
     titre = titre or ""
+    if titre_jeu_tiret(titre):
+        return True
     if ":" not in titre:
         return False
     avant = vb.norm(titre.split(":", 1)[0])
