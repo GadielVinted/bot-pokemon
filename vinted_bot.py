@@ -1532,8 +1532,18 @@ def verifier_slab_ia(item, societe, cfg, vinted, base):
                        prompt=SLAB_PROMPT.format(titre=item.get("title", ""), societe=societe, note_txt=note_txt))
 
 
+# Vendeurs dont un slab a été jugé « faux probable » par l'IA pendant ce run : leurs autres slabs sont refusés.
+# (16/12 : 5 « Vmax 0xx/203 PSA 10 » d'un même vendeur jugées fausses par gemini-flash, puis 7 autres du même lot
+# envoyées au bot 2 quand le quota a basculé sur gemini-flash-lite, moins sévère)
+VENDEURS_SLABS_FAUX = set()
+
+
 def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, notes):
     """Langue + vendeur, communs aux slabs PSA et CCC."""
+    vendeur_id = (item.get("user") or {}).get("id")
+    if vendeur_id and vendeur_id in VENDEURS_SLABS_FAUX:
+        stats["slab : vendeur de faux slabs"] += 1
+        return None
     lang_titre, _ = detect_language(tn)
     if lang_titre and lang_titre not in (sc.get("langues") or ["fr", "ja"]):
         stats["slab : langue non voulue ou inconnue"] += 1
@@ -1581,6 +1591,8 @@ def finir_slab(item, base, cfg, vinted, stats, cat, sc, tn, t, prix, societe, no
             return None
         if ia.get("faux_probable"):
             stats["slab IA : faux probable"] += 1
+            if vendeur_id:
+                VENDEURS_SLABS_FAUX.add(vendeur_id)
             print(f"  ❌ slab faux probable : {item.get('title')} -> {ia.get('remarque')}")
             return None
         lue = str(ia.get("societe_lue") or "?").upper()
