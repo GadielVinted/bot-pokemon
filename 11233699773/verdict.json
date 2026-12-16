@@ -1,0 +1,14 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette de composition intérieure est visible mais le code style n'y figure pas.",
+ "points": [
+  "Étiquette intérieure thermocollée visible avec logo Dri-FIT mais sans code style lisible",
+  "Cordons de serrage plats avec inscriptions Nike Running cohérentes",
+  "Présence des zips de cheville et des empiècements texturés caractéristiques",
+  "Swoosh réfléchissant bien positionné sur la cuisse",
+  "Application stricte de la règle : absence de code style lisible équivaut à un refus (authentique = false)"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
