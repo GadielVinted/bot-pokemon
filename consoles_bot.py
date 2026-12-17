@@ -74,6 +74,8 @@ INTERDITS = [
     "reparation", "pour reparation", "a restaurer",
     # accessoire / livre seul (« Cover Nintendo 3ds XL legno originale » et « L'artbook d'Akiba's Beat sur PlayStation Vita », 09/12)
     "cover", "artbook", "art book", "artbooks",
+    # pièce détachée seule (« Game Boy Advance SP motherboard - USB-C modded, fully working », 16/12)
+    "motherboard", "mainboard", "carte mere", "pcb", "modded", "moddee", "mod usb", "usb c mod",
     # panne sans « ne » (« 3ds xl (ecran tactile marche pas) », 06/12)
     "marche pas", "marche plus", "fonctionne pas", "fonctionne plus", "tactile hs", "repond pas", "repond plus",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
@@ -273,6 +275,8 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  "spiele", "spiel", "davon", "ohne", "huelle", "hulle", "mit", "und", "gebraucht", "neuwertig", "ladekabel",
                  # allemand (« Nintendo 3 ds Gameboy advance sp lesen », 11/12)
                  "lesen", "bitte", "beschreibung", "funktioniert", "verkaufe",
+                 # anglais (« … motherboard - USB-C modded, fully working », 16/12)
+                 "fully working", "working", "modded",
                  # italien (« Caricabatterie Originale Nintendo 3DS XL… », 12/12)
                  "caricabatterie", "caricabatteria", "caricatore", "alimentatore"]
 
