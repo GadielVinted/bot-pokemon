@@ -65,7 +65,7 @@ INTERDITS = [
     "recherche", "cherche", "echange", "location", "louer", "repro", "reproduction", "copie", "replica",
     "flash", "flashe", "flashee", "puce", "pucee", "hackee", "hack", "custom", "faux", "fausse",
     "precommande", "pre commande", "jeux seuls", "lot de jeux", "manette", "coque arriere", "shell", "cartouche",
-    "en 1", "multi jeux", "multijeux",
+    "en 1", "multi jeux", "multijeux", "caja", "cajas", "caja vacia", "solo caja", "box only", "empty box",
     # panne en néerlandais / anglais (« bovenscherm zwak » = écran du haut faible, 01/12)
     "zwak", "kapot", "defect", "werkt niet", "broken", "faulty", "for parts", "ecran faible",
     # panne / pièces en italien / espagnol / français (« DS Lite Gold (Scocca Nuova) Per Riparazione o Ricambi », 01/12)
@@ -278,7 +278,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # anglais (« … motherboard - USB-C modded, fully working », 16/12)
                  "fully working", "working", "modded",
                  # italien (« Caricabatterie Originale Nintendo 3DS XL… », 12/12)
-                 "caricabatterie", "caricabatteria", "caricatore", "alimentatore"]
+                 "caricabatterie", "caricabatteria", "caricatore", "alimentatore",
+                 # espagnol (« Caja Gameboy Advance SP » = boîte seule, envoyée le 17/12)
+                 "caja", "cajas", "vacia", "vacio", "solo"]
 
 
 def etranger(titre):
