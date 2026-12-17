@@ -1451,6 +1451,10 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
         plusieurs = True
     # 4 noms d'espèces ou plus dans le titre = plusieurs slabs
     # (« 30ans Pokémon carte grade ccc Noctali Pikachu Dracaufeu lugia » envoyée au bot 2 le 06/12)
+    # « Pokemon cards + psa 10 slab » (envoyée au bot 2 le 17/12) : cartes au pluriel + slab = lot
+    if re.search(r"(?<![a-z])(cartes|cards|karten|cartas|carte pokemons|slabs)(?![a-z])", tn) and (
+            "+" in title or "&" in title or find_words(tn, ["avec", "with", "plus", "et", "and"])):
+        plusieurs = True
     if cat:
         fr_noms, _ = cat.noms_especes_fr_etrangers()
         if len(set(tn.split()) & (fr_noms - {"pokemon", "carte", "mega", "holo", "promo", "grade", "gradee"})) >= 4:
