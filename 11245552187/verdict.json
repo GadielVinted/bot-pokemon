@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "Présence d'étiquettes extérieures cartonnées et de type retail",
+  "Design général et zips de chevilles cohérents avec le modèle Nike Phenom Elite",
+  "Étiquette intérieure de composition et code style non photographiés",
+  "Impossible de vérifier le code style exact en l'absence de gros plan sur l'étiquette blanche"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
