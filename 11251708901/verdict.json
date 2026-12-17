@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Étiquette CU5504-010 (ancien modèle 2020, coloris noir) incohérente avec ce pantalon bleu de la génération 2024.",
+ "points": [
+  "Code lu : CU5504-010 → coloris 010 = noir alors que le pantalon est bleu",
+  "CU5504 est une référence 2020, mais l'étiquette indique une production 2409 (sept. 2024) : incohérent",
+  "Le design (poches tissées à liseré noir) correspond à la génération HF7454, pas au CU5504",
+  "Ce couple d'étiquette recyclée sur un autre modèle est un signe classique de réplique",
+  "Prix proche du plafond pour un article « jamais porté » avec étiquettes"
+ ],
+ "par": "Claude"
+}
