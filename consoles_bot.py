@@ -280,7 +280,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # italien (« Caricabatterie Originale Nintendo 3DS XL… », 12/12)
                  "caricabatterie", "caricabatteria", "caricatore", "alimentatore",
                  # espagnol (« Caja Gameboy Advance SP » = boîte seule, envoyée le 17/12)
-                 "caja", "cajas", "vacia", "vacio", "solo"]
+                 "caja", "cajas", "vacia", "vacio", "solo",
+                 # italien (« Sony PS Vita nera – Console portatile PlayStation », envoyée le 17/12)
+                 "nera", "bianca", "grigia", "portatile", "funzionante", "usata", "usato"]
 
 
 def etranger(titre):
