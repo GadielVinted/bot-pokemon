@@ -72,6 +72,8 @@ INTERDITS = [
     "riparazione", "riparare", "ricambi", "ricambio", "per pezzi", "non funziona", "guasto", "guasta", "rotto", "rotta",
     "scocca", "carcaca", "carcasa", "carcassa", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
     "reparation", "pour reparation", "a restaurer",
+    # défaut d'écran en italien (« New Nintendo 3DS XL con macchia su schermo superiore », 17/12)
+    "macchia", "macchie", "difetto", "difetti", "difettoso", "difettosa",
     # lot de cartouches (« Lote de 7 cartuchos originales Game Boy Advance (GBA, SP, Micro y DS Lite) », 17/12)
     "lote", "lotes", "cartucho", "cartuchos", "cartuccia", "cartucce", "cartridge", "cartridges", "cartouches",
     # accessoire / livre seul (« Cover Nintendo 3ds XL legno originale » et « L'artbook d'Akiba's Beat sur PlayStation Vita », 09/12)
@@ -286,7 +288,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # italien (« Sony PS Vita nera – Console portatile PlayStation », envoyée le 17/12)
                  "nera", "bianca", "grigia", "portatile", "funzionante", "usata", "usato",
                  # espagnol (« Lote de 7 cartuchos originales Game Boy Advance », envoyée le 17/12)
-                 "lote", "lotes", "cartucho", "cartuchos", "originales", "cartuccia", "cartucce"]
+                 "lote", "lotes", "cartucho", "cartuchos", "originales", "cartuccia", "cartucce",
+                 # italien (« New Nintendo 3DS XL con macchia su schermo superiore » = tache sur l'écran, envoyée le 17/12)
+                 "con", "macchia", "macchie", "schermo", "superiore", "inferiore", "graffi", "graffio", "difetto", "difetti"]
 
 
 def etranger(titre):
