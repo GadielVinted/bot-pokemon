@@ -72,6 +72,8 @@ INTERDITS = [
     "riparazione", "riparare", "ricambi", "ricambio", "per pezzi", "non funziona", "guasto", "guasta", "rotto", "rotta",
     "scocca", "carcaca", "carcasa", "carcassa", "reparar", "reparacion", "piezas", "no funciona", "averiado", "averiada", "roto", "rota",
     "reparation", "pour reparation", "a restaurer",
+    # lot de cartouches (« Lote de 7 cartuchos originales Game Boy Advance (GBA, SP, Micro y DS Lite) », 17/12)
+    "lote", "lotes", "cartucho", "cartuchos", "cartuccia", "cartucce", "cartridge", "cartridges", "cartouches",
     # accessoire / livre seul (« Cover Nintendo 3ds XL legno originale » et « L'artbook d'Akiba's Beat sur PlayStation Vita », 09/12)
     "cover", "artbook", "art book", "artbooks",
     # pièce détachée seule (« Game Boy Advance SP motherboard - USB-C modded, fully working », 16/12)
@@ -282,7 +284,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # espagnol (« Caja Gameboy Advance SP » = boîte seule, envoyée le 17/12)
                  "caja", "cajas", "vacia", "vacio", "solo",
                  # italien (« Sony PS Vita nera – Console portatile PlayStation », envoyée le 17/12)
-                 "nera", "bianca", "grigia", "portatile", "funzionante", "usata", "usato"]
+                 "nera", "bianca", "grigia", "portatile", "funzionante", "usata", "usato",
+                 # espagnol (« Lote de 7 cartuchos originales Game Boy Advance », envoyée le 17/12)
+                 "lote", "lotes", "cartucho", "cartuchos", "originales", "cartuccia", "cartucce"]
 
 
 def etranger(titre):
