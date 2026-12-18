@@ -208,7 +208,9 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # « Shiren the Wanderer: The Tower of Fortune and the Dice of Fate PlayStation Vita » (jeu seul) envoyé le 15/12
             "shiren", "wanderer", "mystery dungeon", "donjon mystere",
             # « Ninja Gaiden Sigma Plus - PS Vita » (jeu seul) envoyé le 16/12
-            "ninja gaiden", "dead or alive", "dynasty warriors", "one piece", "attack on titan", "monster hunter"]
+            "ninja gaiden", "dead or alive", "dynasty warriors", "one piece", "attack on titan", "monster hunter",
+            # « The Legend of Heroes Trails of Cold Steel II – PS Vita – Édition limitée » (jeu seul) envoyé le 18/12
+            "legend of heroes", "trails of", "cold steel", "trails in the sky", "ys", "persona 4"]
 # plateformes / vocabulaire console : un titre « Nom du jeu: sous-titre » qui ne commence par aucun de ces mots est un jeu
 MOTS_PLATEFORME = ["ps vita", "psvita", "vita", "psp", "playstation", "ps4", "ps5", "xbox", "switch", "nintendo", "3ds",
                    "2ds", "ds", "ds lite", "game boy", "gameboy", "gba", "gbc", "gamecube", "game cube", "steam deck",
@@ -232,7 +234,8 @@ MOTS_DESCRIPTIFS = ["neuf", "neuve", "tres bon etat", "bon etat", "comme neuf", 
 def titre_jeu_tiret(titre):
     """« Ninja Gaiden Sigma Plus - PS Vita » (16/12) : nom de jeu puis « - plateforme » seule."""
     morceaux = [m for m in (titre or "").replace("–", "-").split(" - ")]
-    if len(morceaux) != 2:
+    # « Trails of Cold Steel II – PS Vita – Édition limitée neuve sous blister » (jeu seul, 18/12) : 3 morceaux
+    if len(morceaux) < 2:
         return False
     avant, apres = vb.norm(morceaux[0]), vb.norm(morceaux[1])
     if len(avant.split()) < 2 or vb.find_words(avant, MOTS_PLATEFORME + MOTS_DESCRIPTIFS):
