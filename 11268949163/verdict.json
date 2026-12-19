@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code sur l'étiquette ne correspond pas au format de style Nike standard et les détails de fabrication sont incorrects.",
+ "points": [
+  "L'étiquette intérieure affiche un numéro d'article au format incorrect (1320922 au lieu du format habituel type DD5846-010).",
+  "La typographie et la mise en page des étiquettes intérieures manquent de netteté par rapport aux standards Nike.",
+  "Les finitions des zips aux chevilles et la texture des empiècements diffèrent de la version officielle Phenom Elite.",
+  "La composition du tissu affichée (mélange coton/polyester inadapté pour ce modèle technique de running) est incohérente."
+ ],
+ "code_style_lu": "1320922",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
