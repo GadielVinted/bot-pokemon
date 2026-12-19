@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente toutes les caractéristiques officielles du modèle Nike Phenom Elite avec un code style parfaitement cohérent.",
+ "points": [
+  "Étiquette intérieure bien visible affichant le code style DQ4740-010, qui correspond exactement au modèle Nike Phenom Elite Knit noir.",
+  "Présence de la ceinture élastique marquée 'NIKE RUNNING' et de la poche arrière zippée caractéristique.",
+  "Fermetures éclair aux chevilles avec bandes réfléchissantes conformes aux spécifications d'origine.",
+  "Logo Swoosh et marquages intérieurs imprimés proprement sans défaut de typographie."
+ ],
+ "code_style_lu": "DQ4740-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
