@@ -80,6 +80,8 @@ INTERDITS = [
     "cover", "artbook", "art book", "artbooks",
     # pièce détachée seule (« Game Boy Advance SP motherboard - USB-C modded, fully working », 16/12)
     "motherboard", "mainboard", "carte mere", "pcb", "modded", "moddee", "mod usb", "usb c mod",
+    # carte mère en néerlandais / italien / espagnol / allemand (« Nintendo 3ds xl moederbord », envoyée le 19/12)
+    "moederbord", "moederbordje", "printplaat", "scheda madre", "placa base", "placa madre", "hauptplatine", "platine",
     # panne sans « ne » (« 3ds xl (ecran tactile marche pas) », 06/12)
     "marche pas", "marche plus", "fonctionne pas", "fonctionne plus", "tactile hs", "repond pas", "repond plus",
     # manuel / notice vendu seul (« Manual de instrucciones original de Pokémon Cristal »)
@@ -293,7 +295,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # espagnol (« Lote de 7 cartuchos originales Game Boy Advance », envoyée le 17/12)
                  "lote", "lotes", "cartucho", "cartuchos", "originales", "cartuccia", "cartucce",
                  # italien (« New Nintendo 3DS XL con macchia su schermo superiore » = tache sur l'écran, envoyée le 17/12)
-                 "con", "macchia", "macchie", "schermo", "superiore", "inferiore", "graffi", "graffio", "difetto", "difetti"]
+                 "con", "macchia", "macchie", "schermo", "superiore", "inferiore", "graffi", "graffio", "difetto", "difetti",
+                 # néerlandais (« Nintendo 3ds xl moederbord » = carte mère seule, envoyée le 19/12)
+                 "moederbord", "moederbordje", "printplaat"]
 
 
 def etranger(titre):
