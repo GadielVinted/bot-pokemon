@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "Étiquette intérieure absente des photos",
+  "Code style non vérifiable",
+  "Design général cohérent avec le modèle Phenom Elite mais insuffisant pour authentifier sans les étiquettes"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
