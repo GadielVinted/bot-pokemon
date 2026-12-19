@@ -1088,7 +1088,9 @@ def analyse_gradees(item, base, cfg, vinted, budget, stats):
     # « Ectoplasma ex Pokémon 30 ans – CCC 9,5 Neuf+ » (slab seule envoyée au bot 1 le 18/12) : une seule note dans le
     # titre et aucun mot de lot / quantité -> carte gradée seule, même si la description cite plusieurs notes
     # (sous-notes CCC centrage / coins / bords / surface) ou « lot »
-    tt_q = re.sub(r"(?<![a-z0-9])(psa|ccc|pca|cgc|bgs|sgc|note|grade|gradee)\s*(?:de\s*)?\d{1,2}(?:[.,]5)?(?![0-9])", " ", re.sub(r"(\d) 5(?![0-9])", r"\1.5", tt))
+    # « Mewtwo mega dream ace 9 graded card » (slab ACE seule envoyée au bot 1 le 18/12) : toutes les sociétés de GRADE_RE
+    tt_q = re.sub(r"(?<![a-z0-9])(psa|ccc|pca|cgc|bgs|beckett|sgc|ace|collect aura|collectaura|ca|tag|gem mint|note|grade|gradee)"
+                  r"\s*(?:de\s*)?\d{1,2}(?:[.,]5)?(?![0-9])", " ", re.sub(r"(\d) 5(?![0-9])", r"\1.5", tt))
     tt_q = re.sub(r"(?<![a-z0-9])\d{1,3}\s*ans(?![a-z])", " ", tt_q)
     if (len(GRADE_RE.findall(re.sub(r"(\d) 5(?![0-9])", r"\1.5", tt))) <= 1
             and not find_words(tt, ["lot", "lots", "gradees", "slabs", "cartes", "collection", "vrac", "ensemble", "graded cards"])
