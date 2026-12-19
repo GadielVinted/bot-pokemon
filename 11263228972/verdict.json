@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente toutes les caractéristiques conformes du Nike Phenom Elite, y compris un code style valide et des étiquettes parfaitement authentiques.",
+ "points": [
+  "Étiquette de composition et code style (CU5504-437) clairement visibles et parfaitement cohérents avec le modèle Nike Phenom Elite.",
+  "Présence de la sérigraphie Dri-FIT et du Swoosh à l'intérieur de la taille avec une typographie nette et soignée.",
+  "Zips de cheville et bandes réfléchissantes conformes aux spécifications techniques d'origine du modèle.",
+  "Cordons de serrage texturés et finitions de coutures impeccables sur l'ensemble du vêtement."
+ ],
+ "code_style_lu": "CU5504-437",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
