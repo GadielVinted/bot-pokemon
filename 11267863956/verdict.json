@@ -1,0 +1,13 @@
+{
+  "authentique": false,
+  "statut": "probable",
+  "raison": "Aucun signe de faux mais pas de code style ; l'étiquette indique taille L alors que l'annonce dit M.",
+  "points": [
+    "Étiquette intérieure Dri-FIT ADV, Made in Cambodia, typographie nette",
+    "Étiquette marquée « L G » : taille L, pas M comme annoncé",
+    "Coupe tissée, zone perforée et zips de cheville cohérents avec le Phenom Elite",
+    "Bandes réfléchissantes fines, Swoosh réfléchissant net",
+    "Code style non visible"
+  ],
+  "par": "Claude"
+}
