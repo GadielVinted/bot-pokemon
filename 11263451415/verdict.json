@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon est authentique avec un code style DQ4740-010 parfaitement conforme au modèle Nike Phenom Elite et des étiquettes irréprochables.",
+ "points": [
+  "Le code style DQ4740-010 visible sur la petite étiquette intérieure et le carton correspond précisément au pantalon Nike Phenom Elite.",
+  "Le numéro CUP/EAN (196148117073) concorde parfaitement entre l'étiquette cartonnée et l'étiquette cousue.",
+  "Les marquages intérieurs thermo-collés (Dri-FIT, taille M, logo Move to Zero) et la typographie de la ceinture 'NIKE RUNNING' sont nets et parfaitement conformes.",
+  "Les bandes réfléchissantes, les fermetures éclair et les coutures respectent les standards de fabrication Nike."
+ ],
+ "code_style_lu": "DQ4740-010",
+ "par": "Gemini (gemini-flash-latest)"
+}
