@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "L'étiquette de composition intérieure est présente mais le code style indispensable à l'authentification est totalement absent des photos.",
+ "points": [
+  "Étiquette intérieure de composition visible mais code style manquant sur les photos fournies",
+  "Présence de cordons de serrage marqués 'NIKE RUNNING' cohérents avec le modèle",
+  "Swoosh réfléchissant bien positionné et propre sur la cuisse",
+  "Zips de cheville et bandes réfléchissantes conformes aux finitions du Phenom Elite"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
