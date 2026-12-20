@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Code CU5504-010 (coloris noir) sur un pantalon gris : incohérence code/coloris.",
+ "points": [
+  "Étiquette intérieure : CU5504-010, taille M",
+  "Le suffixe 010 correspond au coloris noir, or le pantalon est gris",
+  "Cordons imprimés « Nike Running » corrects",
+  "Zips de cheville et bandes réfléchissantes fines"
+ ],
+ "par": "Claude"
+}
