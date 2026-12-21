@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code sur l'étiquette intérieure ne correspond pas au format style standard Nike.",
+ "points": [
+  "L'étiquette intérieure est visible mais présente un code atypique ne respectant pas le format standard à 6 caractères.",
+  "Les cordons de serrage affichent l'inscription 'NIKE RUNNING' de manière cohérente.",
+  "Les zips de cheville et les bandes réfléchissantes sont bien positionnés.",
+  "Le logo Swoosh sur la cuisse est propre et bien proportionné."
+ ],
+ "code_style_lu": "1009915-1057771",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
