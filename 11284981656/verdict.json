@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style indiqué sur l'étiquette ne correspond pas au format standard des codes produit Nike (2 lettres + 4 chiffres + tiret + 3 chiffres).",
+ "points": [
+  "Format du code style incorrect (présence de 'SAFB' et absence du tiret réglementaire).",
+  "Étiquette intérieure avec des polices d'écriture et un espacement non conformes aux standards Nike.",
+  "Présence d'éléments graphiques suspects sur les photos de l'annonce (logo Vinted stylisé).",
+  "Absence de balise de référence style standard type 'DD6212' ou équivalent sur les étiquettes visibles."
+ ],
+ "code_style_lu": "SAFB132922",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
