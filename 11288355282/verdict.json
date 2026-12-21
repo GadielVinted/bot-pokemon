@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente toutes les caractéristiques officielles du Nike Phenom Elite avec un code style valide et des finitions conformes.",
+ "points": [
+  "Étiquette intérieure présente affichant le code style FB4016-063 correspondant au modèle.",
+  "Présence du marquage DRI-FIT et du logo Swoosh avec une typographie nette.",
+  "Cordons de serrage plats siglés \"RUNNING\" conformes aux spécifications du Phenom Elite.",
+  "Zips de cheville et empiècements en mesh respirant correctement positionnés et finis."
+ ],
+ "code_style_lu": "FB4016-063",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
