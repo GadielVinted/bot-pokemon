@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Ce n'est pas un pantalon : c'est un haut à capuche (pull) Nike, hors critères.",
+ "points": [
+  "Haut demi-zip à capuche, pas un pantalon/jogging",
+  "Le titre indique « Pull »",
+  "Ne correspond pas au Phenom Elite (bas) recherché"
+ ],
+ "par": "Claude"
+}
