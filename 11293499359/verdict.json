@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure comportant le code style n'est pas montrée, ce qui empêche de certifier l'authenticité.",
+ "points": [
+  "Une seule photo globale est fournie : aucune étiquette intérieure de taille ou de composition n'est visible.",
+  "Le code style Nike ne peut pas être lu ni vérifié.",
+  "Le visuel général, le Swoosh vert d'eau spécifique aux collections Tokyo et les cordons marqués semblent cohérents avec un modèle Phenom Elite.",
+  "Les détails clés comme les finitions des zips aux chevilles et les étiquettes internes manquent pour confirmer l'authenticité."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
