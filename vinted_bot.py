@@ -1432,8 +1432,16 @@ AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball",
                    # « FB09-044 R* grade 10 CCC » (Dragon Ball Super Fusion World) envoyée le 05/12
                    "fusion world",
                    # « CR Madara Uchiwa - NR-CR-021 CCC 9.5 » (Naruto Kayou) envoyée au bot 2 le 06/12
-                   "madara", "uchiwa", "uchiha", "itachi", "kakashi", "sasuke", "kayou"]
-AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])((op|eb|st|prb|fb|bt)\s?\d{2}\s?\d{3}|nr\s?[a-z]{1,3}\s?\d{3}|(op|prb)\s?\d{2}\s?(jp|en|fr|jap|japanese))(?![a-z0-9])")
+                   "madara", "uchiwa", "uchiha", "itachi", "kakashi", "sasuke", "kayou",
+                   # Yu-Gi-Oh! en CCC envoyées au bot 2 le 22/12 (« Dragon Noir Aux Yeux Rouges Quarter Century … LC01 FR CCC 8.5 »,
+                   # « Pot De La Prosperite Ed 1 Boite Des Dieux MP22 FR CCC 9.5 », « Neo Dragon Photon … GAOV FR041 CCC »)
+                   "yu gi oh!", "konami", "quarter century", "aux yeux rouges", "aux yeux bleus", "aux yeux galactiques",
+                   "blue eyes", "red eyes", "exodia", "magicien sombre", "dark magician", "boite des dieux",
+                   "pot de la prosperite", "pot of prosperity", "devineresse du heraut", "starlight rare", "ghost rare",
+                   "ultimate rare", "collector rare", "dragon photon"]
+AUTRES_TCG_RE = re.compile(r"(?<![a-z0-9])((op|eb|st|prb|fb|bt)\s?\d{2}\s?\d{3}|nr\s?[a-z]{1,3}\s?\d{3}|(op|prb)\s?\d{2}\s?(jp|en|fr|jap|japanese)"
+                           # codes de set Yu-Gi-Oh! : « GAOV-FR041 », « LC01-FR001 », « MP22 FR » (boîte des dieux)
+                           r"|[a-z]{2,4}\d{0,2}\s(fr|en|de|it|sp|pt)\d{3}|(lc|mp)\d{2}\s(fr|en|de|it))(?![a-z0-9])")
 # « ... alt art EN psa 10 » : « EN » écrit en majuscules dans un titre qui n'est pas tout en majuscules = carte anglaise
 EN_MAJ_RE = re.compile(r"(?<![A-Za-z])EN(?![A-Za-z])(?!\s*(?:FR|FRAN|fran))")
 # « Potentiel PSA 10 », « parfait pour grader » : carte NON gradée, pas un slab
