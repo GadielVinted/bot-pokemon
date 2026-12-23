@@ -1,0 +1,14 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le code style correspond parfaitement au modèle Nike Phenom Elite et tous les détails concordent.",
+ "points": [
+  "Étiquette intérieure bien visible avec le code style HF7454-422 valide pour ce modèle.",
+  "Cordons de serrage plats avec l'inscription Nike Running propre et régulière.",
+  "Présence des poches zippées latérales contrastées caractéristiques du modèle Phenom Elite.",
+  "Zips de cheville avec bandes réfléchissantes bien proportionnés et conformes.",
+  "Logo Swoosh et impressions intérieures nets et bien positionnés."
+ ],
+ "code_style_lu": "HF7454-422",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
