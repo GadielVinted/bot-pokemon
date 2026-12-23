@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Aucun signe de faux mais code style peu lisible et l'étiquette imprimée semble indiquer L : demande une photo nette de l'étiquette.",
+ "points": [
+  "Code sur l'étiquette partiellement lisible (CU5504-010 ?)",
+  "Étiquette imprimée semble indiquer L/G alors que l'annonce dit M",
+  "Swoosh et cordons imprimés nets, zips YKK propres",
+  "Empiècements gris réfléchissants, finitions soignées",
+  "Neuf avec étiquette carton"
+ ],
+ "par": "Claude"
+}
