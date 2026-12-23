@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure et le code style ne sont pas visibles sur les photos fournies.",
+ "points": [
+  "L'étiquette intérieure de composition avec le code style n'est visible sur aucune photo.",
+  "Les cordons de serrage portent l'inscription RUNNING caractéristique du modèle Phenom Elite.",
+  "Le logo Swoosh réfléchissant semble bien proportionné et positionné.",
+  "Absence de photo claire montrant le code style exact pour confirmer l'authentification."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
