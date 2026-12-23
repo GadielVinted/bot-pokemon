@@ -299,7 +299,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  # italien (« New Nintendo 3DS XL con macchia su schermo superiore » = tache sur l'écran, envoyée le 17/12)
                  "con", "macchia", "macchie", "schermo", "superiore", "inferiore", "graffi", "graffio", "difetto", "difetti",
                  # néerlandais (« Nintendo 3ds xl moederbord » = carte mère seule, envoyée le 19/12)
-                 "moederbord", "moederbordje", "printplaat"]
+                 "moederbord", "moederbordje", "printplaat",
+                 # allemand (« Nintendo Game Boy Advance SP Silber Tribal Edition », envoyée le 23/12)
+                 "silber", "silbern", "grau", "blau", "rot", "gruen", "grun", "konsole"]
 
 
 def etranger(titre):
