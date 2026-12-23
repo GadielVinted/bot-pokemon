@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "Présence d'un pantalon de running noir avec étiquette cartonnée attachée",
+  "Étiquette intérieure de composition et code style non visible",
+  "Impossible de vérifier le code style exact exigé par la règle stricte",
+  "Absence de photos détaillées des zips de chevilles et des coutures"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
