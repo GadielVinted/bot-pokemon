@@ -1512,6 +1512,12 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     if POTENTIEL_RE.search(tn):
         stats["slab : pas une vraie PSA"] += 1
         return None
+    # « Pokemon PSA 10 Haunter 022/021 (mbg) JAP - Pre Order » (7 slabs « Pre Order » d'un même vendeur envoyées au
+    # bot 2 le 24/12, dont une jugée fausse / custom) : slab pas encore en main = photos non vérifiables, pas envoyée
+    if find_words(t, ["pre order", "preorder", "pre commande", "precommande", "pre vente", "prevente", "vorbestellung",
+                      "pre sale", "presale"]):
+        stats["slab : précommande"] += 1
+        return None
     if find_words(t, ["non gradee", "pas gradee", "ungraded", "raw", "a grader", "pour grader", "a faire grader",
                       "custom", "fake", "faux", "fan made", "proxy", "replica"]):
         stats["slab : pas une vraie PSA"] += 1

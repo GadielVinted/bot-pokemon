@@ -97,7 +97,9 @@ BAS = ["pantalon", "pantalons", "jogging", "joggings", "jogger", "joggers", "bas
        "pant", "pants"]
 PAS_BAS = ["veste", "jacket", "sweat", "hoodie", "haut", "gilet", "coupe vent", "doudoune", "polaire", "short", "shorts",
            "collant", "collants", "legging", "leggings", "tights", "brassiere", "manches", "zip", "half zip", "t shirt",
-           "debardeur", "casquette", "bonnet", "chaussettes", "sac", "ensemble"]
+           "debardeur", "casquette", "bonnet", "chaussettes", "sac", "ensemble",
+           # « Pull à capuche Nike Phénom Élite bleu ciel » envoyée au bot 4 le 24/12 : un haut, pas un bas
+           "pull", "pullover", "capuche", "sweatshirt", "crewneck", "maillot", "tee shirt", "tshirt", "anorak"]
 TAILLE = "M"
 # 09/12 20 h 56 (URGENT) : UNIQUEMENT les Phenom Elite, taille M, authentiques, 90 € maximum
 PRIX_MAX = 90.0
