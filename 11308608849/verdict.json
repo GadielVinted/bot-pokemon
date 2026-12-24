@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Impossible de vérifier l'étiquette intérieure et le code style à partir de la photo unique fournie.",
+ "points": [
+  "L'étiquette de composition et le code style ne sont pas visibles sur l'unique photo.",
+  "La photo présente montre un jogging noir avec un Swoosh réfléchissant cohérent en apparence.",
+  "L'absence d'étiquettes visibles ne permet pas de confirmer l'authenticité selon les règles strictes.",
+  "Il manque des photos des détails clés comme les zips de cheville et les cordons de serrage."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
