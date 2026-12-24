@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style affiché est incorrect (SAF#133 au lieu du format Nike standard) et la composition en coton est aberrante pour un pantalon de running technique Dri-FIT Phenom Elite.",
+ "points": [
+  "Présence d'une étiquette intérieure avec une composition invraisemblable pour du running technique (53% coton).",
+  "Le code style indiqué sur l'étiquette (SAF#133) ne correspond pas au format standard Nike (ex: FB7499-010).",
+  "Les détails de finition et la typographie interne diffèrent des standards de fabrication authentiques Nike Phenom.",
+  "La matière texturée semble incorrecte par rapport au tissu technique gaufré authentique de ce modèle."
+ ],
+ "code_style_lu": "SAF#133",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
