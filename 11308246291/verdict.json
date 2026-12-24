@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "L'article présente toutes les caractéristiques conformes d'un vêtement Nike authentique avec un code style valide.",
+ "points": [
+  "Étiquette intérieure blanche bien visible avec le code style HF7452-422.",
+  "Typographie et logo Nike nettes et bien proportionnées sur l'encolure.",
+  "Bandes de propreté 'NIKE RUNNING' régulières à l'intérieur du col.",
+  "Coutures et assemblage des empiècements propres et cohérents."
+ ],
+ "code_style_lu": "HF7452-422",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
