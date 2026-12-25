@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette de composition avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "La taille affichée sur l'étiquette intérieure (XL) ne correspond pas à la taille M annoncée dans l'annonce.",
+  "L'étiquette blanche intérieure avec le code style au format standard n'est pas présente en photo.",
+  "L'une des photos est totalement noire et inexploitable pour le contrôle.",
+  "Impossibilité de vérifier le code style exact du produit."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
