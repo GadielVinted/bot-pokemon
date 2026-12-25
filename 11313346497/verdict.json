@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Impossible de vérifier l'étiquette intérieure et le code style sur la photo fournie.",
+ "points": [
+  "L'étiquette de composition intérieure n'est pas visible sur l'unique photo.",
+  "Le code style ne peut pas être lu pour confirmer l'authenticité.",
+  "La photo montre l'avant du pantalon sans gros plan sur les détails d'authentification.",
+  "Absence de signalement de faux manifeste, mais manque crucial de preuves d'authenticité."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
