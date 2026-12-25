@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies, ce qui ne permet pas de garantir l'authenticité.",
+ "points": [
+  "Présence d'une étiquette cartonnée extérieure mais absence de photo de l'étiquette intérieure de composition.",
+  "Code style non lisible sur les différentes vues du vêtement.",
+  "Détails de conception (fermetures éclair, Swoosh, coutures) conformes visuellement mais insuffisants sans vérification du code.",
+  "Application de la règle stricte exigeant la visibilité du code style pour valider l'authenticité."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
