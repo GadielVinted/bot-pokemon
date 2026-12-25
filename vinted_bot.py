@@ -1426,7 +1426,9 @@ def alerte_propre(v):
 AUTRES_TCG_MOTS = ["one piece", "onepiece", "yu gi oh", "yugioh", "dragon ball", "lorcana", "digimon", "magic the gathering",
                    "mtg", "naruto", "union arena", "flesh and blood", "star wars unlimited",
                    # personnages One Piece / Dragon Ball sans le nom du jeu (« P-075 Monkey D. Luffy … CCC 9.5 » envoyée le 02/12)
-                   "luffy", "monkey d", "roronoa", "zoro", "sanji", "shanks", "saikyo jump", "goku", "vegeta",
+                   "luffy", "monkey d", "roronoa", "zoro", "sanji", "shanks",
+                   # « Tony chopper PSA 10 promo jp » (One Piece) envoyée au bot 2 le 25/12
+                   "chopper", "tony tony", "portgas", "boa hancock", "nico robin", "yamato", "kaido", "big mom", "law trafalgar", "trafalgar", "saikyo jump", "goku", "vegeta",
                    # « Krieg Alternate Art - OP15 JP 001 » et « Don!! Card Alternate Art Gold - OP15 JP » envoyées le 03/12
                    "krieg", "don card", "don cards", "don gold",
                    # « FB09-044 R* grade 10 CCC » (Dragon Ball Super Fusion World) envoyée le 05/12
@@ -1447,6 +1449,14 @@ EN_MAJ_RE = re.compile(r"(?<![A-Za-z])EN(?![A-Za-z])(?!\s*(?:FR|FRAN|fran))")
 # « Potentiel PSA 10 », « parfait pour grader » : carte NON gradée, pas un slab
 POTENTIEL_RE = re.compile(r"(?<![a-z])(potentiel|potentielle|potential|candidat|candidate|digne|ideal|parfait|parfaite|pret|prete|ready)"
                           r"\s*(?:pour\s*|for\s*|d\s*|a\s*)?(?:une?\s*|la\s*|le\s*)?(psa|pca|cgc|ccc|bgs|10|grade|grader|gradation|grading|slab)(?![a-z])")
+
+
+# Accessoire vendu SANS la carte : titre qui commence par l'accessoire, ou « boîtier / étui … pour carte »
+ACCESSOIRE_TITRE_RE = re.compile(
+    r"^(boitiers?|etuis?|protections?|protege\s*cartes?|sleeves?|toploaders?|top\s*loaders?|supports?|presentoirs?|vitrines?"
+    r"|display|cases?|coques?|magnetic|one\s*touch|card\s*saver|slab\s*vide)(?![a-z])"
+    r"|(?<![a-z])(boitiers?|etuis?|protections?|supports?|presentoirs?|vitrines?|cadres?|display|cases?)"
+    r"(\s+(de\s+protection|acryliques?|magnetiques?|personnalises?|3d))?\s+pour\s+(une\s+|la\s+|ta\s+|votre\s+|vos\s+)?cartes?(?![a-z])")
 
 
 def titre_hors_pokemon_ou_anglais(title):
@@ -1682,6 +1692,13 @@ def analyse(item, base, cfg, cat, vinted, budget, stats):
         return analyse_lots(item, base, cfg, vinted, budget, stats)
     if find_words(tn, LOT_MOTS) or LOT_RE.search(tn) or SANS_NUM_LOT_RE.search(tn):
         stats["lot / produit scellé"] += 1
+        return None
+    # REGLES.md : jamais d'accessoires (« Boitier de protection pour carte Pokémon Pikachu 173/165 » envoyée le 25/12)
+    if ACCESSOIRE_TITRE_RE.search(tn):
+        stats["accessoire (boîtier, étui…)"] += 1
+        return None
+    if find_words(tn, AUTRES_TCG_MOTS) or AUTRES_TCG_RE.search(tn):
+        stats["autre jeu que Pokémon"] += 1
         return None
     if cfg["ignorer_gradees"] and find_words(tn, GRADEE_MOTS):
         stats["carte gradée"] += 1
