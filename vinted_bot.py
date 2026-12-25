@@ -1469,6 +1469,9 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     if len(list(GRADE_RE.finditer(tn.replace("9 5", "9.5")))) >= 2 or find_words(
             tn, ["coppia", "paire", "pair", "duo", "trio", "gradate", "gradata", "carte gradate"]):
         plusieurs = True
+    # « Lot » dans une autre langue (« Lotto carte Pokémon psa 10 Pokémon jap ita » envoyée au bot 2 le 25/12)
+    if find_words(tn, ["lotto", "lotti", "lote", "lotes", "konvolut", "partij", "kavel", "sammlung", "bundle"]):
+        plusieurs = True
     # 4 noms d'espèces ou plus dans le titre = plusieurs slabs
     # (« 30ans Pokémon carte grade ccc Noctali Pikachu Dracaufeu lugia » envoyée au bot 2 le 06/12)
     # « Pokemon cards + psa 10 slab » (envoyée au bot 2 le 17/12) : cartes au pluriel + slab = lot
