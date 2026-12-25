@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette de composition intérieure est visible mais le code style n'est pas lisible sur les photos fournies.",
+ "points": [
+  "Étiquette intérieure présente mais le code style est masqué ou illisible.",
+  "Présence du marquage Nike Running sur les cordons de serrage conforme au modèle.",
+  "Logo Swoosh et tirettes de zip bien proportionnés et soignés.",
+  "Application stricte de la règle : absence de code style lisible = authentique false."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
