@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style correspond à un autre modèle Nike et la composition affichée est incorrecte pour un pantalon de running technique.",
+ "points": [
+  "L'étiquette intérieure indique une composition en coton (53%), ce qui est incohérent pour un pantalon de running technique Phenom Elite orienté 100% polyester/élasthanne.",
+  "Le code style visible sur l'étiquette ne correspond pas au modèle Nike Phenom Elite attendu.",
+  "Les finitions et les zips de cheville présentent des détails d'assemblage grossiers.",
+  "La typographie et la disposition des informations sur l'étiquette de composition diffèrent des standards officiels Nike."
+ ],
+ "code_style_lu": "DA1423-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
