@@ -1477,7 +1477,9 @@ def analyse_slab(item, base, cfg, vinted, budget, stats, cat=None):
     # deux notes dans le titre ou « coppia / paire / duo » = plusieurs slabs
     # (« Coppia Carte Pokémon Gradate PSA 10 & PSA 9 - Talonflame V SR & Tyranitar AR (JAP) » envoyée le 05/12)
     if len(list(GRADE_RE.finditer(tn.replace("9 5", "9.5")))) >= 2 or find_words(
-            tn, ["coppia", "paire", "pair", "duo", "trio", "gradate", "gradata", "carte gradate"]):
+            tn, ["coppia", "paire", "pair", "duo", "trio", "gradate", "gradata", "carte gradate",
+                 # « Triplette salameche carapuce bulbizarre ccc » envoyée au bot 2 le 27/12 (3 slabs)
+                 "triplette", "triplettes", "triplet", "trilogie", "tripack"]):
         plusieurs = True
     # « Lot » dans une autre langue (« Lotto carte Pokémon psa 10 Pokémon jap ita » envoyée au bot 2 le 25/12)
     if find_words(tn, ["lotto", "lotti", "lote", "lotes", "konvolut", "partij", "kavel", "sammlung", "bundle"]):
