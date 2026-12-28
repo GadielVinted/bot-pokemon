@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "statut": "refusé",
+ "raison": "Étiquette intérieure et code style non visibles (une seule photo, pas de description) : authenticité non vérifiable",
+ "points": [
+  "Une seule photo, étiquette intérieure absente",
+  "Étiquette carton vue de loin, code illisible",
+  "Cordons imprimés et zips de cheville d'aspect correct mais insuffisant"
+ ],
+ "par": "Claude"
+}
