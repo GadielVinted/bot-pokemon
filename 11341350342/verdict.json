@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Impossible de confirmer l'authenticité en l'absence de photo de l'étiquette intérieure et du code style.",
+ "points": [
+  "L'étiquette intérieure avec le code style n'est pas visible sur la photo fournie.",
+  "La coupe et le design général correspondent au modèle Nike Phenom Elite.",
+  "Les zips réfléchissants aux chevilles semblent conformes au modèle d'origine.",
+  "Le logo Swoosh réfléchissant est correctement positionné sur la cuisse."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
