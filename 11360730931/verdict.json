@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure et le code style ne sont pas visibles sur la photo fournie.",
+ "points": [
+  "L'étiquette de composition intérieure n'est pas montrée",
+  "Impossible de lire le code style sur les photos de l'annonce",
+  "Présence d'une étiquette cartonnée extérieure mais détails non vérifiables",
+  "Manque de photos sous plusieurs angles pour confirmer l'authentification"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
