@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Le code style n'est pas clairement lisible sur l'étiquette intérieure pour confirmer le modèle.",
+ "points": [
+  "L'étiquette intérieure est visible mais le code style complet n'est pas clairement identifiable sur les photos fournies.",
+  "Les détails de conception, comme les poches et le logo réfléchissant, correspondent au design des Nike Phenom Elite.",
+  "Présence d'usure et de petits accros sur le tissu qui n'affectent pas l'authentification.",
+  "Absence de signalement de contrefaçon évidente malgré l'impossibilité de vérifier le code style."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
