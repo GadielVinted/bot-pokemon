@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Le code style lu ne correspond pas au modèle Nike Phenom Elite Tokyo attendu.",
+ "points": [
+  "L'étiquette intérieure est visible mais le code style lu (FD8014-010) ne correspond pas au modèle annoncé.",
+  "Les détails esthétiques et graphiques correspondent à l'édition Tokyo mais le code style pose un doute sur la référence exacte.",
+  "Absence de certitude absolue sur la cohérence entre la référence interne et le modèle vendu.",
+  "Application stricte de la règle de non-authenticité en cas de code non cohérent."
+ ],
+ "code_style_lu": "FD8014-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
