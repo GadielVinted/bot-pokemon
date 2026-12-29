@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure blanche avec le code style n'est visible sur aucune photo, ce qui empêche une authentification définitive selon les règles strictes.",
+ "points": [
+  "Étiquette intérieure de composition et de code style non photographiée.",
+  "Présence d'un étiquetage cartonné et d'un emballage plastique Nike.",
+  "Logo Swoosh réfléchissant correctement positionné sur la cuisse.",
+  "Zips et bandes réfléchissantes aux chevilles conformes au design du modèle Phenom Elite."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
