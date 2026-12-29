@@ -1,0 +1,14 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure et le code de style ne sont visibles sur aucune photo.",
+ "points": [
+  "Les cinq photos fournies sont strictement identiques et montrent uniquement une vue d'ensemble du pantalon.",
+  "L'étiquette de composition intérieure avec le code style Nike est absente, empêchant toute vérification.",
+  "Le logo Swoosh et les cordons de serrage semblent visuellement conformes de loin, sans défaut grossier évident.",
+  "Les zips de cheville avec bandes réfléchissantes correspondent au design général de la gamme Phenom Elite.",
+  "Conformément à la règle stricte, l'absence de photo lisible du code style impose de déclarer l'article non authentifié."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}

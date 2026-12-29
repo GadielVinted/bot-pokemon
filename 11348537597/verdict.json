@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette blanche intérieure avec le code style est absente des photos, empêchant la validation selon la règle stricte.",
+ "points": [
+  "Aucune étiquette intérieure en tissu avec le code style (format XX0000-000) n'est fournie.",
+  "Le marquage thermocollé Dri-FIT intérieur indique une taille M conforme à l'annonce.",
+  "Les cordons de serrage avec lettrage 'NIKE RUNNING' et embouts sont cohérents avec le modèle Phenom Elite.",
+  "Les éléments réfléchissants (Swoosh, bandes de mollet) et la poche zippée arrière correspondent bien au modèle attendu."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}

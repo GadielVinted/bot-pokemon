@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Le pantalon présente des finitions qualitatives mais le code style exact n'apparaît pas sur les photos.",
+ "points": [
+  "L'étiquette de composition est présente (page 1/3), mais la vignette comportant le code de style à 9 caractères (ex. CU5512-xxx) située dessous n'est pas montrée.",
+  "Le Swoosh thermocollé ainsi que les cordons marqués « NIKE RUNNING » sont nets et conformes aux standards Nike.",
+  "La structure, l'assemblage des poches contrastées et les zips de cheville correspondent aux modèles Nike Phenom Elite.",
+  "Aucun défaut de fabrication ou signe manifeste de contrefaçon n'est relevé, mais la validation est impossible sans le code style lisible."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}

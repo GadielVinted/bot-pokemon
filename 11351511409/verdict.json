@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure indiquant le code de style n'est montrée sur aucune photo, empêchant l'authentification formelle.",
+ "points": [
+  "Absence de l'étiquette intérieure blanche de composition et de taille avec le code style.",
+  "La coupe, les empiècements thermocollés aux poches et les bandes réfléchissantes sont cohérents avec le modèle Nike Phenom Elite.",
+  "Le marquage 'NIKE RUNNING' sur les cordons et le Swoosh réfléchissant apparaissent nets et conformes.",
+  "Aucun signe évident de contrefaçon décelé sur les détails visibles."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}

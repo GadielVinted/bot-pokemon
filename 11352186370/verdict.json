@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure est surexposée par le flash, rendant le code de style totalement illisible pour certifier l'authenticité.",
+ "points": [
+  "L'étiquette blanche est présente mais le texte et le code de style sont brûlés par la lumière et illisibles.",
+  "La ceinture élastique 'NIKE RUNNING DIVISION' et les détails réfléchissants sont cohérents avec un pantalon Nike Phenom Elite.",
+  "Le Swoosh thermocollé réfléchissant et les zips aux chevilles présentent un aspect propre et conforme.",
+  "L'absence de code style lisible impose d'appliquer le principe de précaution strict sans qu'un signe flagrant de contrefaçon ne soit observé."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}

@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure de composition avec le code style est absente des photos, rendant l'authentification formelle impossible.",
+ "points": [
+  "Absence de photo de l'étiquette blanche intérieure indiquant le code de style du modèle.",
+  "Marquage thermocollé de taille (M) et composition sous la ceinture propre et bien imprimé.",
+  "Cordons de serrage griffés 'NIKE RUNNING' et zips de chevilles conformes au design du Phenom Elite.",
+  "Présence de l'étiquette cartonnée Move to Zero, mais le verso avec le code-barres n'est pas montré."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-latest)"
+}
