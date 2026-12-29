@@ -1,0 +1,11 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Ce n'est pas un pantalon : la photo montre un haut demi-zip Nike.",
+ "points": [
+  "Article photographié = haut manches longues demi-zip",
+  "Aucun pantalon visible",
+  "Ne correspond pas à un Phenom Elite pantalon"
+ ],
+ "par": "Claude"
+}
