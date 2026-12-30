@@ -300,6 +300,9 @@ ETRANGER_MOTS = ["versione", "edizione", "cristallo", "smeraldo", "argento", "es
                  "con", "macchia", "macchie", "schermo", "superiore", "inferiore", "graffi", "graffio", "difetto", "difetti",
                  # néerlandais (« Nintendo 3ds xl moederbord » = carte mère seule, envoyée le 19/12)
                  "moederbord", "moederbordje", "printplaat",
+                 # néerlandais (« (New) Nintendo 3DS (XL) Consoles (Aparte Verkoop), Games en meer: Persoonlijke Collectie »
+                 # = collection / plusieurs consoles et jeux, envoyée le 30/12)
+                 "verkoop", "aparte", "persoonlijke", "collectie", "verzameling", "en meer", "te koop", "spellen",
                  # allemand (« Nintendo Game Boy Advance SP Silber Tribal Edition », envoyée le 23/12)
                  "silber", "silbern", "grau", "blau", "rot", "gruen", "grun", "konsole"]
 
