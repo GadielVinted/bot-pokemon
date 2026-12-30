@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Code style CU5504-010 (coloris noir) sur un pantalon bleu, et étiquette en L alors que l'annonce dit M : étiquette incohérente.",
+ "points": [
+  "Code style lu : CU5504-010, suffixe -010 = noir, incohérent avec le coloris bleu",
+  "Étiquette intérieure indique taille L, annonce en M",
+  "Coupe, empiècements tissés et zips de cheville ressemblent au Phenom Elite",
+  "Une photo hors sujet (chat) dans l'annonce",
+  "Demander une photo nette de l'étiquette complète avant tout achat"
+ ],
+ "par": "Claude"
+}
