@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est visible sur aucune photo, empêchant l'authentification formelle.",
+ "points": [
+  "L'étiquette de composition et le code style sont absents des photos fournies.",
+  "Présence de cordons de serrage marqués 'NIKE RUNNING' cohérents avec le modèle, mais insuffisants pour valider l'authenticité.",
+  "Logo Swoosh réfléchissant présent sur la cuisse, aspect visuel global correct.",
+  "Absence de la photo de l'étiquette intérieure respectant la règle stricte d'authentification."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
