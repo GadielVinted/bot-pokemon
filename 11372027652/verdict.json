@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le code style correspond parfaitement au modèle Nike Phenom Elite attendu.",
+ "points": [
+  "Étiquette intérieure de composition et de taille clairement visible.",
+  "Code style CU5504-010 vérifié et cohérent avec le pantalon de running Nike Phenom Elite.",
+  "Logo Swoosh et typographies propres et bien proportionnés.",
+  "Cordons de serrage siglés Nike Running conformes aux spécifications du modèle."
+ ],
+ "code_style_lu": "CU5504-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
