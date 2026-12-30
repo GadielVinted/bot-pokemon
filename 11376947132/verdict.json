@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette contenant le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette de composition avec le code style n'apparaît sur aucune photo.",
+  "Le logo Swoosh et les impressions thermocollées semblent propres.",
+  "Les zips et bandes réfléchissantes au bas des jambes correspondent au modèle.",
+  "La coupe et les empiècements perforés sont cohérents avec un pantalon de running."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
