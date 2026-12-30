@@ -871,11 +871,16 @@ def telecharger_photos(item, maxi=3, vinted=None, base=None):
 IA_QUOTA_KO = {}
 
 
-def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
+def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None, sans_lite=False):
     cle = os.environ.get("GEMINI_API_KEY")
     if not cle or not cfg.get("verification_ia", True):
         return None
     modeles = [cfg.get("modele_ia") or "gemini-flash-latest", "gemini-flash-lite-latest"]
+    if sans_lite:
+        # slabs : gemini-flash-lite laisse passer des faux (16/12, puis 30/12 « PSA 10 Dewgong #084 » envoyée à 8 h 29
+        # par flash-lite et jugée « faux évident » par gemini-flash à 9 h 03) -> modèle principal seulement,
+        # l'annonce est réessayée plus tard quand son quota revient
+        modeles = modeles[:1]
     if all(time.time() < IA_QUOTA_KO.get(m, 0) for m in modeles):
         return {"erreur": "IA indisponible (quota Gemini épuisé)"}
     images = telecharger_photos(item, 4, vinted, base)
@@ -888,7 +893,7 @@ def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None):
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": m, "data": d}} for m, d in images]
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
-    for modele in dict.fromkeys([cfg.get("modele_ia") or "gemini-flash-latest", "gemini-flash-lite-latest"]):
+    for modele in dict.fromkeys(modeles):
         # quota Gemini épuisé : on ne réessaie pas ce modèle pendant 15 min (sinon le bot 2 passe
         # tout son run en 429 et dépasse le délai du workflow ; les annonces sont réessayées plus tard)
         if time.time() < IA_QUOTA_KO.get(modele, 0):
@@ -1579,7 +1584,8 @@ NB : les certificats PSA récents ont 9 chiffres, c'est normal et ce n'est PAS �
 def verifier_slab_ia(item, societe, cfg, vinted, base):
     note_txt = "Seule la note 10 est acceptée." if societe == "PSA" else "Toutes les notes sont acceptées."
     return verifier_ia(item, {"name": "", "numero": ""}, cfg, vinted, base,
-                       prompt=SLAB_PROMPT.format(titre=item.get("title", ""), societe=societe, note_txt=note_txt))
+                       prompt=SLAB_PROMPT.format(titre=item.get("title", ""), societe=societe, note_txt=note_txt),
+                       sans_lite=True)
 
 
 # Vendeurs dont un slab a été jugé « faux probable » par l'IA pendant ce run : leurs autres slabs sont refusés.
