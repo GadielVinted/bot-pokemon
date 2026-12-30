@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure et le code style ne sont visibles sur aucune photo.",
+ "points": [
+  "Étiquette de composition et code style absents des photos.",
+  "Présence d'une photo suspecte montrant de multiples colis prêts à l'envoi, typique de la revente de contrefaçons.",
+  "Impossibilité de vérifier la typographie interne et la cohérence du code style."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
