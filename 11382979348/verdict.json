@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Impossible de vérifier le code style car l'étiquette intérieure comportant la référence n'est pas visible sur les photos.",
+ "points": [
+  "Design général et logos cohérents avec le modèle Nike Phenom Elite",
+  "Présence du marquage Dri-FIT et des perforations caractéristiques à l'intérieur de la taille",
+  "Absence totale de photo montrant l'étiquette blanche comportant le code style officiel au format Nike",
+  "Application stricte de la règle exigeant la lecture du code style pour valider l'authentification"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
