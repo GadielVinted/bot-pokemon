@@ -1,0 +1,12 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "L'étiquette de composition et le code style sont absents des photos.",
+  "La dernière photo montre un paysage urbain sans rapport avec le vêtement.",
+  "Impossibilité de vérifier l'authenticité selon la règle stricte en l'absence de code style."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
