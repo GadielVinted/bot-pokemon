@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le pantalon présente tous les détails de conception authentiques du modèle Nike Phenom Elite avec un code style valide et cohérent.",
+ "points": [
+  "Présence des étiquettes intérieures avec un code style Nike valide (DM4621-010).",
+  "Cordons de serrage spécifiques comportant l'inscription 'NIKE RUNNING' parfaitement nette.",
+  "Logo Swoosh réfléchissant bien positionné et proportionné sur la cuisse.",
+  "Zips aux chevilles et bandes réfléchissantes conformes au design technique de la gamme Phenom Elite."
+ ],
+ "code_style_lu": "DM4621-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
