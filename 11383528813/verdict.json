@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style affiché sur l'étiquette ne correspond pas au format standard Nike (2 lettres + 4 chiffres + tiret + 3 chiffres).",
+ "points": [
+  "Format du code style incorrect et non conforme aux standards Nike",
+  "Étiquette intérieure avec des références de type SKU/interne inhabituelles",
+  "Typographie et mise en page de l'étiquette de composition suspectes",
+  "Absence de code produit valide pour authentifier le modèle Phenom Elite"
+ ],
+ "code_style_lu": "100991-1023028",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
