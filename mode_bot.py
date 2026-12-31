@@ -115,6 +115,10 @@ FAMILLES_SANS_MOT_BAS = {"Nike Phenom Elite (bas)", "Nike Phenom Elite (pantalon
 def taille_m(item, tn):
     _m, taille = taille_et_marque(item)
     premiere = vb.norm(taille.split("/")[0]) if taille else ""
+    # 31/12 : une autre taille écrite dans le titre (« taille L ») l'emporte sur le champ Vinted
+    autre = re.search(r"(?:taille|size|\bt)\s*:?\s*(xxs|xs|s|l|xl|xxl|xxxl|2xl|3xl)(?![a-z0-9])", tn)
+    if autre:
+        return False
     if premiere:
         return premiere == TAILLE.lower()
     return bool(re.search(r"(?:taille|size|t)\s*m(?![a-z])", tn))
