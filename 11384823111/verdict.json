@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "L'article présente toutes les caractéristiques conformes et le code style correspond bien au modèle Nike Phenom Elite.",
+ "points": [
+  "Étiquette intérieure et code style CU5504-010 parfaitement visibles et cohérents avec le modèle Nike Phenom Elite.",
+  "Typographie des impressions Dri-FIT et des étiquettes nette et sans défaut.",
+  "Présence des zips de cheville caractéristiques et bien proportionnés sur le bas des jambes.",
+  "Cordons de serrage conformes avec finitions propres et fidèles au modèle d'origine."
+ ],
+ "code_style_lu": "CU5504-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
