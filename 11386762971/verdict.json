@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "Le code style n'est pas lisible sur les étiquettes malgré leur présence.",
+ "points": [
+  "Étiquette intérieure présente mais code style flou et illisible",
+  "Présence de l'étiquette thermocollée au dos avec la taille M",
+  "Cordons de serrage avec marquage 'NIKE RUNNING' conformes au modèle",
+  "Zips et empiècements caractéristiques de la gamme Phenom Elite présents"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
