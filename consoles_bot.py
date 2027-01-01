@@ -212,7 +212,9 @@ MOTS_JEU = ["jeu", "jeux", "game", "games", "trilogy", "trilogie", "collection",
             # « Ninja Gaiden Sigma Plus - PS Vita » (jeu seul) envoyé le 16/12
             "ninja gaiden", "dead or alive", "dynasty warriors", "one piece", "attack on titan", "monster hunter",
             # « The Legend of Heroes Trails of Cold Steel II – PS Vita – Édition limitée » (jeu seul) envoyé le 18/12
-            "legend of heroes", "trails of", "cold steel", "trails in the sky", "ys", "persona 4"]
+            "legend of heroes", "trails of", "cold steel", "trails in the sky", "ys", "persona 4",
+            # « rainbow skies playstation vita / ps vita » (jeu seul) envoyé le 01/01
+            "rainbow skies", "rainbow moon"]
 # plateformes / vocabulaire console : un titre « Nom du jeu: sous-titre » qui ne commence par aucun de ces mots est un jeu
 MOTS_PLATEFORME = ["ps vita", "psvita", "vita", "psp", "playstation", "ps4", "ps5", "xbox", "switch", "nintendo", "3ds",
                    "2ds", "ds", "ds lite", "game boy", "gameboy", "gba", "gbc", "gamecube", "game cube", "steam deck",
@@ -246,6 +248,28 @@ def titre_jeu_tiret(titre):
     for m in sorted(MOTS_PLATEFORME, key=len, reverse=True):
         reste = reste.replace(" " + m + " ", " ")
     return bool(apres.strip()) and not reste.strip()
+
+
+# mots qui peuvent précéder « PS Vita » / « PSP » dans une vraie annonce de console
+MOTS_AVANT_CONSOLE = ["vends", "vend", "vente", "ma", "mon", "une", "un", "la", "le", "les", "de", "du", "superbe", "magnifique",
+                      "belle", "tres", "tbe", "be", "etat", "parfait", "parfaite", "ancienne", "rare", "collector", "originale",
+                      "original", "authentique", "avec", "et", "en", "sous", "blister", "boite", "boitier", "pack", "officielle",
+                      "modele", "model", "fat", "wifi", "3g"]
+
+
+def prefixe_jeu_portable(titre, nom):
+    """« rainbow skies playstation vita » (01/01) : au moins 2 mots inconnus AVANT la plateforme = nom d'un jeu (PS Vita / PSP)."""
+    if nom not in ("PS Vita", "PSP"):
+        return False
+    tn = vb.norm(titre or "")
+    if vb.find_words(tn, ["console", "consoles"]):
+        return False
+    mots = tn.split()
+    debut = next((i for i, m in enumerate(mots) if m in ("ps", "psvita", "vita", "psp", "playstation", "sony")), None)
+    if not debut:
+        return False
+    inconnus = [m for m in mots[:debut] if m not in MOTS_AVANT_CONSOLE + MOTS_DESCRIPTIFS and not m.isdigit()]
+    return len(inconnus) >= 2
 
 
 def titre_de_jeu(titre):
@@ -368,7 +392,7 @@ def main():
             prix = vb.amount(item.get("total_item_price")) or vb.amount(item.get("price"))
             if not prix:
                 continue
-            if type_console and (est_un_jeu(tn) or titre_de_jeu(item.get("title"))):
+            if type_console and (est_un_jeu(tn) or titre_de_jeu(item.get("title")) or prefixe_jeu_portable(item.get("title"), nom)):
                 stats["jeu, pas la console"] += 1
                 continue
             if etranger(item.get("title")):
