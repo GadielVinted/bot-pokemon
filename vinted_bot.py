@@ -886,6 +886,16 @@ def verifier_ia(item, est, cfg, vinted=None, base=None, prompt=None, sans_lite=F
     images = telecharger_photos(item, 4, vinted, base)
     if not images:
         return {"erreur": "pas de photo"}
+    # 01/01 : « Mega Tenefix et Tyranocif 226/236 » envoyée alors que la page de l'annonce répondait 429 :
+    # l'IA n'avait vu que la vignette de la recherche (recto seul). REGLES.md (07/12) : toutes les photos
+    # (recto + verso) -> l'annonce est réessayée au passage suivant.
+    if len(images) < 2 and vinted and base:
+        try:
+            import verif_photos
+            if verif_photos.DERNIER_CODE.get("code") == 429:
+                return {"erreur": "photos de l'annonce indisponibles (Vinted 429)"}
+        except Exception:
+            pass
     prompt = prompt or IA_PROMPT.format(titre=item.get("title", ""), nom=est["name"], numero=est["numero"])
     # Gemini croit être en 2024 : il jugeait « anachroniques » (donc fausses) des PSA/cartes datées 2025-2026 (11/12)
     prompt += ("\nIMPORTANT : nous sommes le " + time.strftime("%d/%m/%Y") + ". Une année 2025 ou "

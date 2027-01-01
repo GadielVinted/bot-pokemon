@@ -50,13 +50,18 @@ def preparer():
         _git("reset", "-q", "--hard", f"origin/{BRANCHE}", check=False)
 
 
+DERNIER_CODE = {"code": None}
+
+
 def photos_annonce(vinted, base, item_id):
     """URLs des photos (grand format) trouvées sur la page de l'annonce, avec 3 essais (Vinted refuse parfois)."""
     out = []
+    DERNIER_CODE["code"] = None
     for essai in range(3):
         try:
             s, _, _ = vinted._session(base, fresh=essai == 2) if essai == 2 else vinted._session(base)
             r = s.get(f"{base}/items/{item_id}", timeout=20, headers={"Accept": "text/html,application/xhtml+xml"})
+            DERNIER_CODE["code"] = r.status_code
             page = r.text.replace("\\u002F", "/").replace("\\/", "/")
         except Exception:
             time.sleep(2 + 3 * essai)
