@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure et le code style ne sont pas clairement lisibles sur les photos fournies, ce qui ne permet pas de garantir l'authenticité selon la règle stricte.",
+ "points": [
+  "L'étiquette blanche intérieure est présente mais le code style n'est pas lisible en gros plan.",
+  "La présence d'une photo hors-sujet (profil utilisateur) nuit à la fiabilité de l'annonce.",
+  "Les détails des zips et des coutures semblent corrects mais insuffisants pour valider sans le code.",
+  "Application de la règle stricte : absence de lecture claire du code style menant à un refus."
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
