@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "faux",
+ "raison": "Le code style sur l'étiquette intérieure ne correspond pas au format standard Nike.",
+ "points": [
+  "Étiquette intérieure présente mais avec un format de code style non conforme (2403SAA - NFS au lieu du format habituel 6 chiffres-3 chiffres).",
+  "Police et typographie sur l'étiquette non conformes aux standards officiels Nike.",
+  "Présence d'un logo de vendeur tiers sur l'une des images.",
+  "Incohérence globale des codes d'authentification par rapport au modèle Phenom Elite attendu."
+ ],
+ "code_style_lu": "2403SAA - NFS",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
