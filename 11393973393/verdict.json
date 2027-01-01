@@ -1,0 +1,13 @@
+{
+ "authentique": true,
+ "statut": "authentique",
+ "raison": "Le code style correspond exactement au modèle Nike Phenom Elite et tous les détails de conception concordent.",
+ "points": [
+  "Étiquette intérieure parfaitement lisible avec le code style DQ4740-010 correspondant au modèle recherché.",
+  "Présence de la poche arrière zippée caractéristique et des zips aux chevilles conformes aux spécifications d'origine.",
+  "Logo Swoosh réfléchissant correctement positionné sur la cuisse gauche avec des proportions exactes.",
+  "Cordons de serrage plats et taille élastiquée avec marquage Nike discret conformes aux visuels authentiques."
+ ],
+ "code_style_lu": "DQ4740-010",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
