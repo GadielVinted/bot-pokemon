@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'étiquette intérieure avec le code style n'est pas visible sur les photos fournies.",
+ "points": [
+  "Étiquette de composition et code style absents des photos",
+  "Présence des cordons griffés 'NIKE RUNNING' cohérents avec le modèle",
+  "Zips de cheville et tirettes de poches conformes au design d'origine",
+  "Impossibilité de vérifier le code style exact conformément aux règles strictes"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
