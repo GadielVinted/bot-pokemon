@@ -1,0 +1,13 @@
+{
+ "authentique": false,
+ "statut": "probable",
+ "raison": "L'absence de photo de l'étiquette intérieure empêche de confirmer l'authenticité selon les règles strictes.",
+ "points": [
+  "Étiquette intérieure de composition non visible sur les photos fournies",
+  "Code style impossible à lire pour vérification",
+  "Impossible de vérifier la typographie des étiquettes",
+  "Photos insuffisantes pour valider tous les points d'authentification"
+ ],
+ "code_style_lu": "",
+ "par": "Gemini (gemini-flash-lite-latest)"
+}
